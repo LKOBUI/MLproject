@@ -1,0 +1,17 @@
+# Edge cases: no missing values, only numeric columns. See auto_mpg.yaml for what each key means.
+name: california_housing
+path: ml_datasets/01_numerical_regression/california_housing.csv
+read: {}                            # comma-separated with a header row: pandas defaults
+target: MedHouseVal
+
+ordinal_columns: {}
+sentinels: {}
+valid_ranges: {}
+exclude_columns: []
+keep_columns: []
+duplicate_key_columns: []
+conflict_strategy: most_complete
+valid_categories: {}
+category_mappings: {}
+mnar_suspected: {}
+placeholder_tokens: null

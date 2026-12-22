@@ -1,0 +1,18 @@
+# Edge cases: categorical (binary) target, categorical missing values (Embarked), a column over
+# 50% missing (Cabin), an ID column and a free-text column. See auto_mpg.yaml for each key.
+name: titanic
+path: ml_datasets/03_mixed_classification/titanic.csv
+read: {}
+target: Survived
+
+ordinal_columns: {}
+sentinels: {}
+valid_ranges: {}
+exclude_columns: [PassengerId]      # a row number: numeric, so R1.9 cannot catch it
+keep_columns: []                    # Name (free text) and Ticket (mostly unique) are excluded by R1.9
+duplicate_key_columns: []
+conflict_strategy: most_complete
+valid_categories: {}
+category_mappings: {}
+mnar_suspected: {}                  # e.g. {Cabin: true} if you believe it is missing for a reason
+placeholder_tokens: null

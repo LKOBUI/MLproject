@@ -1,0 +1,25 @@
+# Edge case: zeros that mean "missing" (sentinels, R1.3) and no header row. Binary target.
+# See auto_mpg.yaml for what each key means.
+name: pima_diabetes
+path: ml_datasets/03_mixed_classification/pima_indians_diabetes.csv
+read:
+  header: null                      # without this, the first patient becomes the header
+  names: [Pregnancies, Glucose, BloodPressure, SkinThickness, Insulin, BMI, DiabetesPedigreeFunction, Age, Outcome]
+target: Outcome
+
+ordinal_columns: {}
+sentinels:                          # a measured value of 0 is impossible for these
+  Glucose: [0]
+  BloodPressure: [0]
+  SkinThickness: [0]
+  Insulin: [0]
+  BMI: [0]
+valid_ranges: {}
+exclude_columns: []
+keep_columns: []
+duplicate_key_columns: []
+conflict_strategy: most_complete
+valid_categories: {}
+category_mappings: {}
+mnar_suspected: {}
+placeholder_tokens: null

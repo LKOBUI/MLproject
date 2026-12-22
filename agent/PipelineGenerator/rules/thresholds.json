@@ -1,0 +1,43 @@
+{
+  "_about": [
+    "All numbers from Rule.ipynb section 0.2, in one place. Change them here only.",
+    "Rules and the registry refer to a threshold as \"$NAME\".",
+    "Values written as text (2p/n, 4/n, 2*sqrt(p/n)) are formulas that the step 9 code will compute."
+  ],
+  "thresholds": {
+    "RANDOM_STATE":            {"value": 42,           "steps": "all", "meaning": "G8: random_state everywhere"},
+    "MIN_UNIQUE_CONTINUOUS":   {"value": 10,           "steps": [1, 8, 9], "meaning": "a numeric column with more unique values than this is continuous"},
+    "NUMERIC_PARSE_RATIO":     {"value": 0.95,         "steps": [1], "meaning": "a text column is converted to numeric when this share parses as numbers"},
+    "DATETIME_PARSE_RATIO":    {"value": 0.90,         "steps": [1], "meaning": "a text column is converted to datetime when this share parses as dates"},
+    "MIXED_TYPE_RANGE":        {"value": [0.05, 0.95], "steps": [1], "meaning": "share of values parsing as numbers that marks a mixed column (low included, high excluded)"},
+    "ID_UNIQUE_RATIO":         {"value": 0.5,          "steps": [1], "meaning": "a categorical column with n_unique / n_rows above this is an identifier"},
+    "TYPO_SIMILARITY":         {"value": 0.8,          "steps": [3], "meaning": "similarity for typo correction"},
+    "MISSING_TOGETHER_CORR":   {"value": 0.5,          "steps": [4], "meaning": "missingness correlation that means 'missing together'"},
+    "MCAR_ALPHA":              {"value": 0.05,         "steps": [4, 6], "meaning": "significance level for Little's MCAR test"},
+    "COLUMN_DROP_MISSING_PCT": {"value": 50,           "steps": [6], "meaning": "column drop candidate (only with your confirmation)"},
+    "LISTWISE_MAX_ROWS_PCT":   {"value": 5,            "steps": [6], "meaning": "listwise deletion allowed only if rows with any missing value are at most this %"},
+    "TEST_SIZE":               {"value": 0.2,          "steps": [5], "meaning": "share of rows in the test set"},
+    "RARE_MIN_FREQ":           {"value": 0.01,         "steps": [7], "meaning": "category frequency below this is rare"},
+    "HIGH_CARDINALITY":        {"value": 15,           "steps": [7], "meaning": "more levels than this means no dummy encoding"},
+    "INTERACTION_ALPHA":       {"value": 0.05,         "steps": [7], "meaning": "significance level for the common-slope test"},
+    "SKEW_BOXCOX":             {"value": 1.0,          "steps": [8], "meaning": "abs(skew) above this makes a Box-Cox candidate"},
+    "LAMBDA_GRID":             {"value": {"start": -3, "stop": 3, "step": 0.25}, "steps": [8], "meaning": "lambda values searched"},
+    "NONLINEAR_ALPHA":         {"value": 0.05,         "steps": [8], "meaning": "significance level for the X^2 term test"},
+    "Z_THRESHOLD":             {"value": 3.0,          "steps": [9], "meaning": "Z-score"},
+    "MODIFIED_Z_THRESHOLD":    {"value": 3.5,          "steps": [9], "meaning": "Modified Z-score"},
+    "IQR_K":                   {"value": 1.5,          "steps": [9], "meaning": "IQR and boxplot whiskers"},
+    "MAHALANOBIS_ALPHA":       {"value": 0.025,        "steps": [9], "meaning": "flag when D^2 > chi2(p, 0.975)"},
+    "LOF_NEIGHBORS":           {"value": 20,           "steps": [9], "meaning": "Local Outlier Factor neighbours"},
+    "STRONG_OUTLIER_METHODS":  {"value": 3,            "steps": [9], "meaning": "a row flagged by at least this many of the 6 X-methods is a strong outlier"},
+    "STUDENTIZED_RESID":       {"value": 3,            "steps": [9], "meaning": "abs(studentized residual)"},
+    "LEVERAGE":                {"value": "2p/n",       "steps": [9], "meaning": "hat value"},
+    "COOKS_D":                 {"value": "4/n",        "steps": [9], "meaning": "Cook's distance"},
+    "DFFITS":                  {"value": "2*sqrt(p/n)", "steps": [9], "meaning": "abs(DFFITS)"},
+    "VIF_MODERATE":            {"value": 5,            "steps": [10], "meaning": "VIF level: moderate"},
+    "VIF_HIGH":                {"value": 10,           "steps": [10], "meaning": "VIF level: high"},
+    "GVIF_HIGH":               {"value": 3.16,         "steps": [10], "meaning": "GVIF^(1/(2df)) for dummy groups (sqrt(10))"},
+    "CORR_HIGH":               {"value": 0.8,          "steps": [10], "meaning": "abs(pairwise correlation)"},
+    "CONDITION_NUMBER_HIGH":   {"value": 30,           "steps": [10], "meaning": "condition number"},
+    "SPARSE_ZERO_SHARE":       {"value": 0.5,          "steps": [11], "meaning": "MaxAbs scaling only when more than this share of values is zero"}
+  }
+}

@@ -1,0 +1,24 @@
+# Dataset config. One file per dataset; the scripts never change.
+# Required: name, path, target. Everything else is optional (empty = no answer yet).
+
+name: auto_mpg                      # output goes to output/auto_mpg/
+path: ml_datasets/02_mixed_reg_or_clf/auto+mpg/auto-mpg.data   # relative to agent/
+read:                               # passed to pandas.read_csv (read_excel for .xls/.xlsx)
+  sep: '\s+'                        # columns split by spaces
+  header: null                      # the file has no header row
+  names: [mpg, cylinders, displacement, horsepower, weight, acceleration, model_year, origin, car_name]
+  # Do not add na_values: ['?'] here. Step 1 finds placeholders itself (R1.2) and records them.
+target: mpg
+
+# ---- Your answers to the open items of Rule.ipynb ----
+ordinal_columns: {}         # R1.11  {column: [lowest, ..., highest]}
+sentinels: {}               # R1.3   {column: [values that mean "missing"]}, e.g. {weight: [-999]}
+valid_ranges: {}            # R1.7   {column: [min, max]}, e.g. {mpg: [5, 60]}
+exclude_columns: []         # R1.9   columns you exclude (IDs, columns that leak the target)
+keep_columns: []            # R1.9   columns R1.9 would exclude but you keep
+duplicate_key_columns: []   # R2.4   key columns, if the data has an ID or key
+conflict_strategy: most_complete    # R2.4   most_complete | latest | earliest | most_frequent | combine
+valid_categories: {}        # R3.3   {column: [correct spellings]}; switches R3.3 to the valid-list mode
+category_mappings: {}       # R3.4   {column: {old: new}}
+mnar_suspected: {}          # R4.7   {column: true/false}, from your domain knowledge
+placeholder_tokens: null    # R1.2   null = the tool's default list ("?", "n/a", "unknown", ...)

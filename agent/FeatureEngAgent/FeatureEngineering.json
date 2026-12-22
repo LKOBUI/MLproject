@@ -1,0 +1,1830 @@
+{
+  "metadata": {
+    "name": "FeatureEngineering",
+    "version": "1.0.0",
+    "description": "Declarative catalog of feature engineering stages, techniques, implementation references, and validation guidance for tabular and specialized ML datasets.",
+    "purpose": "Configuration and knowledge source for a human-in-the-loop feature engineering workflow.",
+    "design_principles": [
+      "Keep feature engineering decisions separate from model training.",
+      "Fit data-dependent transformations on training data only.",
+      "Apply identical fitted transformations to validation, test, and production data.",
+      "Prevent target leakage and preserve reproducibility.",
+      "Require human approval for destructive or domain-sensitive transformations."
+    ],
+    "notes": [
+      "Library references are suggested implementation references, not mandatory dependencies.",
+      "Some methods require additional packages.",
+      "Method availability and parameters may vary by library version."
+    ]
+  },
+  "execution_guidelines": {
+    "default_order": [
+      "feature_understanding_and_profiling",
+      "missing_value_treatment",
+      "outlier_detection_and_treatment",
+      "feature_transformation",
+      "feature_scaling_and_normalization",
+      "categorical_encoding",
+      "feature_construction",
+      "datetime_feature_engineering",
+      "text_feature_engineering",
+      "feature_discretization",
+      "feature_selection",
+      "dimensionality_reduction",
+      "time_series_feature_engineering",
+      "imbalance_handling",
+      "feature_validation_and_monitoring"
+    ],
+    "data_split_rules": [
+      "Split data before fitting imputers, scalers, encoders, selectors, or dimensionality reducers.",
+      "Use training-fold-only fitting inside cross-validation.",
+      "Do not use target-derived statistics from validation or test rows.",
+      "For time-series data, use chronological splits and avoid future information in features."
+    ],
+    "human_review_required_for": [
+      "Dropping columns or rows",
+      "Outlier removal or capping",
+      "Target encoding",
+      "Feature selection",
+      "Dimensionality reduction",
+      "Synthetic resampling",
+      "Domain-specific feature construction"
+    ],
+    "default_exclusions": [
+      "Do not scale or encode the target variable unless explicitly requested.",
+      "Do not apply SMOTE or other resampling to validation or test data.",
+      "Do not use t-SNE or UMAP embeddings as default predictive features without validation.",
+      "Do not infer that correlation implies causation."
+    ]
+  },
+  "stages": [
+    {
+      "stage_id": "FE01",
+      "key": "feature_understanding_and_profiling",
+      "name": "Feature Understanding and Profiling",
+      "objective": "Understand feature types, quality, distributions, and suitability before transforming data.",
+      "applies_to": [
+        "tabular",
+        "time_series",
+        "text"
+      ],
+      "methods": [
+        {
+          "method_id": "FE01_M01",
+          "name": "Data Type Detection",
+          "description": "Identify numeric, categorical, boolean, datetime, text, and identifier-like columns.",
+          "functions": [
+            "pandas.DataFrame.dtypes",
+            "pandas.api.types.is_numeric_dtype",
+            "pandas.api.types.is_datetime64_any_dtype"
+          ],
+          "parameters": []
+        },
+        {
+          "method_id": "FE01_M02",
+          "name": "Descriptive Statistics",
+          "description": "Compute count, mean, standard deviation, quantiles, minimum, and maximum.",
+          "functions": [
+            "pandas.DataFrame.describe"
+          ],
+          "parameters": [
+            "include",
+            "percentiles"
+          ]
+        },
+        {
+          "method_id": "FE01_M03",
+          "name": "Unique Value and Cardinality Analysis",
+          "description": "Measure distinct values and identify high-cardinality columns.",
+          "functions": [
+            "pandas.Series.nunique",
+            "pandas.Series.value_counts"
+          ],
+          "parameters": [
+            "dropna"
+          ]
+        },
+        {
+          "method_id": "FE01_M04",
+          "name": "Missingness Profiling",
+          "description": "Measure missing counts and proportions by feature.",
+          "functions": [
+            "pandas.Series.isna",
+            "pandas.Series.mean"
+          ],
+          "parameters": []
+        },
+        {
+          "method_id": "FE01_M05",
+          "name": "Constant and Near-Constant Detection",
+          "description": "Identify features with no or very little variance.",
+          "functions": [
+            "sklearn.feature_selection.VarianceThreshold"
+          ],
+          "parameters": [
+            "threshold"
+          ]
+        },
+        {
+          "method_id": "FE01_M06",
+          "name": "Distribution Analysis",
+          "description": "Inspect skewness, kurtosis, and empirical distribution.",
+          "functions": [
+            "pandas.Series.skew",
+            "pandas.Series.kurt"
+          ],
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "stage_id": "FE02",
+      "key": "missing_value_treatment",
+      "name": "Missing Value Treatment",
+      "objective": "Handle missing values while preserving data semantics and avoiding leakage.",
+      "applies_to": [
+        "tabular",
+        "time_series"
+      ],
+      "methods": [
+        {
+          "method_id": "FE02_M01",
+          "name": "Mean Imputation",
+          "description": "Replace missing numeric values with the training-set mean.",
+          "functions": [
+            "sklearn.impute.SimpleImputer"
+          ],
+          "parameters": [
+            "strategy='mean'"
+          ],
+          "constraints": [
+            "Numeric features only; sensitive to outliers."
+          ]
+        },
+        {
+          "method_id": "FE02_M02",
+          "name": "Median Imputation",
+          "description": "Replace missing numeric values with the training-set median.",
+          "functions": [
+            "sklearn.impute.SimpleImputer"
+          ],
+          "parameters": [
+            "strategy='median'"
+          ],
+          "constraints": [
+            "Numeric features only; often robust to skew and outliers."
+          ]
+        },
+        {
+          "method_id": "FE02_M03",
+          "name": "Mode Imputation",
+          "description": "Replace missing categorical or numeric values with the most frequent value.",
+          "functions": [
+            "sklearn.impute.SimpleImputer"
+          ],
+          "parameters": [
+            "strategy='most_frequent'"
+          ]
+        },
+        {
+          "method_id": "FE02_M04",
+          "name": "Constant Imputation",
+          "description": "Replace missing values with a defined sentinel or category.",
+          "functions": [
+            "sklearn.impute.SimpleImputer"
+          ],
+          "parameters": [
+            "strategy='constant'",
+            "fill_value"
+          ]
+        },
+        {
+          "method_id": "FE02_M05",
+          "name": "KNN Imputation",
+          "description": "Estimate missing values from nearby samples.",
+          "functions": [
+            "sklearn.impute.KNNImputer"
+          ],
+          "parameters": [
+            "n_neighbors",
+            "weights",
+            "metric"
+          ],
+          "constraints": [
+            "Scale numeric features appropriately; computationally expensive on large data."
+          ]
+        },
+        {
+          "method_id": "FE02_M06",
+          "name": "Iterative Imputation (MICE-style)",
+          "description": "Model each incomplete feature using other features iteratively.",
+          "functions": [
+            "sklearn.impute.IterativeImputer"
+          ],
+          "parameters": [
+            "estimator",
+            "max_iter",
+            "initial_strategy",
+            "random_state"
+          ],
+          "constraints": [
+            "Enable experimental IterativeImputer where required by the installed scikit-learn version."
+          ]
+        },
+        {
+          "method_id": "FE02_M07",
+          "name": "Forward Fill",
+          "description": "Carry the last observed value forward in ordered time-series data.",
+          "functions": [
+            "pandas.DataFrame.ffill"
+          ],
+          "parameters": [
+            "limit"
+          ],
+          "constraints": [
+            "Sort by entity and timestamp first; do not fill across unrelated entities."
+          ]
+        },
+        {
+          "method_id": "FE02_M08",
+          "name": "Backward Fill",
+          "description": "Use the next observed value to fill missing values in ordered data.",
+          "functions": [
+            "pandas.DataFrame.bfill"
+          ],
+          "parameters": [
+            "limit"
+          ],
+          "constraints": [
+            "Can leak future information; avoid for forecasting features."
+          ]
+        },
+        {
+          "method_id": "FE02_M09",
+          "name": "Missingness Indicator",
+          "description": "Add a binary feature indicating whether the original value was missing.",
+          "functions": [
+            "sklearn.impute.MissingIndicator",
+            "sklearn.impute.SimpleImputer"
+          ],
+          "parameters": [
+            "features",
+            "missing_values",
+            "add_indicator"
+          ]
+        }
+      ]
+    },
+    {
+      "stage_id": "FE03",
+      "key": "outlier_detection_and_treatment",
+      "name": "Outlier Detection and Treatment",
+      "objective": "Identify unusual observations and choose a justified treatment without automatically deleting valid extremes.",
+      "applies_to": [
+        "tabular",
+        "time_series"
+      ],
+      "methods": [
+        {
+          "method_id": "FE03_M01",
+          "name": "Z-Score Detection",
+          "description": "Flag values by standard-deviation distance from the mean.",
+          "functions": [
+            "scipy.stats.zscore"
+          ],
+          "parameters": [
+            "axis",
+            "ddof",
+            "nan_policy"
+          ],
+          "constraints": [
+            "Assumes a meaningful mean and standard deviation; sensitive to skew and extreme values."
+          ]
+        },
+        {
+          "method_id": "FE03_M02",
+          "name": "Modified Z-Score (MAD)",
+          "description": "Use median and median absolute deviation for robust outlier scoring.",
+          "functions": [
+            "scipy.stats.median_abs_deviation"
+          ],
+          "parameters": [
+            "axis",
+            "scale",
+            "nan_policy"
+          ]
+        },
+        {
+          "method_id": "FE03_M03",
+          "name": "IQR Detection",
+          "description": "Flag values outside configurable interquartile fences.",
+          "functions": [
+            "pandas.Series.quantile"
+          ],
+          "parameters": [
+            "lower_quantile",
+            "upper_quantile",
+            "iqr_multiplier"
+          ]
+        },
+        {
+          "method_id": "FE03_M04",
+          "name": "Winsorization",
+          "description": "Cap tails at selected quantiles instead of removing rows.",
+          "functions": [
+            "scipy.stats.mstats.winsorize"
+          ],
+          "parameters": [
+            "limits",
+            "inclusive",
+            "inplace"
+          ]
+        },
+        {
+          "method_id": "FE03_M05",
+          "name": "Quantile Capping and Flooring",
+          "description": "Clip values to lower and upper training quantiles.",
+          "functions": [
+            "pandas.Series.clip"
+          ],
+          "parameters": [
+            "lower",
+            "upper"
+          ]
+        },
+        {
+          "method_id": "FE03_M06",
+          "name": "Trimming",
+          "description": "Remove observations outside approved bounds.",
+          "functions": [
+            "pandas.DataFrame.loc"
+          ],
+          "parameters": [
+            "lower_bound",
+            "upper_bound"
+          ],
+          "constraints": [
+            "Destructive operation; require human approval and document row counts."
+          ]
+        },
+        {
+          "method_id": "FE03_M07",
+          "name": "Isolation Forest Detection",
+          "description": "Detect multivariate anomalies using isolation trees.",
+          "functions": [
+            "sklearn.ensemble.IsolationForest"
+          ],
+          "parameters": [
+            "n_estimators",
+            "max_samples",
+            "contamination",
+            "random_state"
+          ]
+        },
+        {
+          "method_id": "FE03_M08",
+          "name": "Local Outlier Factor",
+          "description": "Identify local density deviations among neighboring observations.",
+          "functions": [
+            "sklearn.neighbors.LocalOutlierFactor"
+          ],
+          "parameters": [
+            "n_neighbors",
+            "contamination",
+            "metric"
+          ],
+          "constraints": [
+            "For novelty detection on unseen data, configure novelty=True."
+          ]
+        }
+      ]
+    },
+    {
+      "stage_id": "FE04",
+      "key": "feature_transformation",
+      "name": "Feature Transformation",
+      "objective": "Change feature scale or distribution to support modeling assumptions and improve numerical behavior.",
+      "applies_to": [
+        "tabular"
+      ],
+      "methods": [
+        {
+          "method_id": "FE04_M01",
+          "name": "Log Transformation",
+          "description": "Apply log or log1p to positive or nonnegative skewed data.",
+          "functions": [
+            "numpy.log",
+            "numpy.log1p"
+          ],
+          "parameters": [
+            "offset"
+          ],
+          "constraints": [
+            "Check domain; standard log requires positive values."
+          ]
+        },
+        {
+          "method_id": "FE04_M02",
+          "name": "Square Root Transformation",
+          "description": "Reduce right skew for nonnegative values.",
+          "functions": [
+            "numpy.sqrt"
+          ],
+          "parameters": []
+        },
+        {
+          "method_id": "FE04_M03",
+          "name": "Reciprocal Transformation",
+          "description": "Apply reciprocal transformation to suitable nonzero values.",
+          "functions": [
+            "numpy.reciprocal"
+          ],
+          "parameters": [
+            "offset"
+          ],
+          "constraints": [
+            "Undefined at zero; changes interpretation and can amplify values near zero."
+          ]
+        },
+        {
+          "method_id": "FE04_M04",
+          "name": "Box-Cox Transformation",
+          "description": "Estimate a power transformation for strictly positive data.",
+          "functions": [
+            "scipy.stats.boxcox",
+            "sklearn.preprocessing.PowerTransformer"
+          ],
+          "parameters": [
+            "lmbda",
+            "method='box-cox'"
+          ],
+          "constraints": [
+            "Input must be strictly positive."
+          ]
+        },
+        {
+          "method_id": "FE04_M05",
+          "name": "Yeo-Johnson Transformation",
+          "description": "Power transformation that supports zero and negative values.",
+          "functions": [
+            "sklearn.preprocessing.PowerTransformer"
+          ],
+          "parameters": [
+            "method='yeo-johnson'",
+            "standardize"
+          ]
+        },
+        {
+          "method_id": "FE04_M06",
+          "name": "Quantile Transformation",
+          "description": "Map feature values to a uniform or normal distribution based on empirical quantiles.",
+          "functions": [
+            "sklearn.preprocessing.QuantileTransformer"
+          ],
+          "parameters": [
+            "n_quantiles",
+            "output_distribution",
+            "subsample",
+            "random_state"
+          ]
+        },
+        {
+          "method_id": "FE04_M07",
+          "name": "Rank Transformation",
+          "description": "Replace values with their rank or percentile rank.",
+          "functions": [
+            "pandas.Series.rank"
+          ],
+          "parameters": [
+            "method",
+            "ascending",
+            "pct"
+          ]
+        }
+      ]
+    },
+    {
+      "stage_id": "FE05",
+      "key": "feature_scaling_and_normalization",
+      "name": "Feature Scaling and Normalization",
+      "objective": "Place numeric features on comparable scales when required by the estimator.",
+      "applies_to": [
+        "tabular",
+        "text"
+      ],
+      "methods": [
+        {
+          "method_id": "FE05_M01",
+          "name": "Standardization (Z-Score Scaling)",
+          "description": "Center by mean and scale by standard deviation.",
+          "functions": [
+            "sklearn.preprocessing.StandardScaler"
+          ],
+          "parameters": [
+            "with_mean",
+            "with_std"
+          ]
+        },
+        {
+          "method_id": "FE05_M02",
+          "name": "Min-Max Scaling",
+          "description": "Scale values to a configured range.",
+          "functions": [
+            "sklearn.preprocessing.MinMaxScaler"
+          ],
+          "parameters": [
+            "feature_range",
+            "clip"
+          ]
+        },
+        {
+          "method_id": "FE05_M03",
+          "name": "MaxAbs Scaling",
+          "description": "Scale by maximum absolute value while preserving sparsity.",
+          "functions": [
+            "sklearn.preprocessing.MaxAbsScaler"
+          ],
+          "parameters": []
+        },
+        {
+          "method_id": "FE05_M04",
+          "name": "Robust Scaling",
+          "description": "Center by median and scale by quantile range.",
+          "functions": [
+            "sklearn.preprocessing.RobustScaler"
+          ],
+          "parameters": [
+            "with_centering",
+            "with_scaling",
+            "quantile_range"
+          ]
+        },
+        {
+          "method_id": "FE05_M05",
+          "name": "Vector Normalization",
+          "description": "Normalize each sample to an L1, L2, or max norm.",
+          "functions": [
+            "sklearn.preprocessing.Normalizer"
+          ],
+          "parameters": [
+            "norm"
+          ]
+        }
+      ]
+    },
+    {
+      "stage_id": "FE06",
+      "key": "categorical_encoding",
+      "name": "Categorical Feature Encoding",
+      "objective": "Convert categorical values into numeric representations suitable for estimators.",
+      "applies_to": [
+        "tabular",
+        "text"
+      ],
+      "methods": [
+        {
+          "method_id": "FE06_M01",
+          "name": "One-Hot Encoding",
+          "description": "Create indicator columns for category levels.",
+          "functions": [
+            "sklearn.preprocessing.OneHotEncoder"
+          ],
+          "parameters": [
+            "categories",
+            "drop",
+            "handle_unknown",
+            "min_frequency",
+            "max_categories"
+          ]
+        },
+        {
+          "method_id": "FE06_M02",
+          "name": "Ordinal Encoding",
+          "description": "Map categories to integer codes with a defined order where meaningful.",
+          "functions": [
+            "sklearn.preprocessing.OrdinalEncoder"
+          ],
+          "parameters": [
+            "categories",
+            "handle_unknown",
+            "unknown_value",
+            "encoded_missing_value"
+          ]
+        },
+        {
+          "method_id": "FE06_M03",
+          "name": "Label Encoding",
+          "description": "Encode target labels as integers; generally for y, not nominal input features.",
+          "functions": [
+            "sklearn.preprocessing.LabelEncoder"
+          ],
+          "parameters": [],
+          "constraints": [
+            "Do not use arbitrary integer labels for nominal input features."
+          ]
+        },
+        {
+          "method_id": "FE06_M04",
+          "name": "Binary Encoding",
+          "description": "Represent category codes using binary digits.",
+          "functions": [
+            "category_encoders.BinaryEncoder"
+          ],
+          "parameters": [
+            "cols",
+            "return_df"
+          ],
+          "dependencies": [
+            "category-encoders"
+          ]
+        },
+        {
+          "method_id": "FE06_M05",
+          "name": "Frequency Encoding",
+          "description": "Replace each category with its training-set frequency.",
+          "functions": [
+            "pandas.Series.map",
+            "pandas.Series.value_counts"
+          ],
+          "parameters": [
+            "normalize"
+          ]
+        },
+        {
+          "method_id": "FE06_M06",
+          "name": "Count Encoding",
+          "description": "Replace each category with its training-set count.",
+          "functions": [
+            "pandas.Series.map",
+            "pandas.Series.value_counts"
+          ],
+          "parameters": []
+        },
+        {
+          "method_id": "FE06_M07",
+          "name": "Target Encoding",
+          "description": "Encode categories using target statistics with leakage-safe cross-fitting.",
+          "functions": [
+            "sklearn.preprocessing.TargetEncoder",
+            "category_encoders.TargetEncoder"
+          ],
+          "parameters": [
+            "target_type",
+            "smooth",
+            "cv",
+            "shuffle",
+            "random_state"
+          ],
+          "constraints": [
+            "Use cross-fitting or out-of-fold encoding; never calculate encodings using validation/test targets."
+          ]
+        },
+        {
+          "method_id": "FE06_M08",
+          "name": "Weight of Evidence Encoding",
+          "description": "Encode categories using log odds, commonly for binary classification.",
+          "functions": [
+            "category_encoders.WOEEncoder"
+          ],
+          "parameters": [
+            "regularization",
+            "random_state"
+          ],
+          "dependencies": [
+            "category-encoders"
+          ]
+        },
+        {
+          "method_id": "FE06_M09",
+          "name": "Hash Encoding",
+          "description": "Map categories into a fixed number of hashed columns.",
+          "functions": [
+            "category_encoders.HashingEncoder"
+          ],
+          "parameters": [
+            "n_components",
+            "hash_method"
+          ],
+          "dependencies": [
+            "category-encoders"
+          ]
+        },
+        {
+          "method_id": "FE06_M10",
+          "name": "Leave-One-Out Encoding",
+          "description": "Use target statistics excluding the current training observation.",
+          "functions": [
+            "category_encoders.LeaveOneOutEncoder"
+          ],
+          "parameters": [
+            "sigma",
+            "random_state"
+          ],
+          "dependencies": [
+            "category-encoders"
+          ]
+        }
+      ]
+    },
+    {
+      "stage_id": "FE07",
+      "key": "feature_construction",
+      "name": "Feature Construction",
+      "objective": "Create informative variables from existing variables using domain knowledge and mathematically meaningful combinations.",
+      "applies_to": [
+        "tabular",
+        "time_series"
+      ],
+      "methods": [
+        {
+          "method_id": "FE07_M01",
+          "name": "Polynomial Features",
+          "description": "Generate powers and interaction terms up to a selected degree.",
+          "functions": [
+            "sklearn.preprocessing.PolynomialFeatures"
+          ],
+          "parameters": [
+            "degree",
+            "interaction_only",
+            "include_bias",
+            "order"
+          ]
+        },
+        {
+          "method_id": "FE07_M02",
+          "name": "Interaction Features",
+          "description": "Create products or other joint terms between selected features.",
+          "functions": [
+            "sklearn.preprocessing.PolynomialFeatures"
+          ],
+          "parameters": [
+            "interaction_only",
+            "degree"
+          ]
+        },
+        {
+          "method_id": "FE07_M03",
+          "name": "Ratio Features",
+          "description": "Create ratios between meaningful measurements with zero-denominator handling.",
+          "functions": [
+            "numpy.divide"
+          ],
+          "parameters": [
+            "numerator",
+            "denominator",
+            "zero_division_policy"
+          ]
+        },
+        {
+          "method_id": "FE07_M04",
+          "name": "Difference Features",
+          "description": "Create differences between related measurements or time points.",
+          "functions": [
+            "pandas.Series.diff",
+            "numpy.subtract"
+          ],
+          "parameters": [
+            "periods"
+          ]
+        },
+        {
+          "method_id": "FE07_M05",
+          "name": "Aggregation Features",
+          "description": "Create group-level count, mean, sum, min, max, or standard deviation features.",
+          "functions": [
+            "pandas.DataFrame.groupby",
+            "pandas.core.groupby.DataFrameGroupBy.agg"
+          ],
+          "parameters": [
+            "group_keys",
+            "aggregation_functions"
+          ]
+        },
+        {
+          "method_id": "FE07_M06",
+          "name": "Domain-Specific Features",
+          "description": "Construct features using documented subject-matter rules.",
+          "functions": [
+            "user_defined"
+          ],
+          "parameters": [
+            "formula",
+            "input_features",
+            "units",
+            "assumptions"
+          ],
+          "constraints": [
+            "Require human review and a documented rationale."
+          ]
+        }
+      ]
+    },
+    {
+      "stage_id": "FE08",
+      "key": "datetime_feature_engineering",
+      "name": "DateTime Feature Engineering",
+      "objective": "Extract calendar, clock, duration, and cyclical information from timestamps.",
+      "applies_to": [
+        "tabular",
+        "time_series"
+      ],
+      "methods": [
+        {
+          "method_id": "FE08_M01",
+          "name": "Calendar Component Extraction",
+          "description": "Extract year, month, day, quarter, day of week, week, hour, minute, and second.",
+          "functions": [
+            "pandas.Series.dt"
+          ],
+          "parameters": [
+            "components"
+          ]
+        },
+        {
+          "method_id": "FE08_M02",
+          "name": "Weekend and Holiday Indicators",
+          "description": "Create boolean indicators for weekends and known holidays.",
+          "functions": [
+            "pandas.Series.dt.dayofweek",
+            "holidays"
+          ],
+          "parameters": [
+            "holiday_calendar",
+            "country_or_region"
+          ],
+          "dependencies": [
+            "holidays (optional)"
+          ]
+        },
+        {
+          "method_id": "FE08_M03",
+          "name": "Date Difference and Duration",
+          "description": "Calculate elapsed time between timestamps or from a reference date.",
+          "functions": [
+            "pandas.Series.diff",
+            "pandas.to_datetime"
+          ],
+          "parameters": [
+            "unit",
+            "reference_timestamp"
+          ]
+        },
+        {
+          "method_id": "FE08_M04",
+          "name": "Cyclical Encoding",
+          "description": "Encode periodic components using sine and cosine.",
+          "functions": [
+            "numpy.sin",
+            "numpy.cos"
+          ],
+          "parameters": [
+            "period"
+          ]
+        },
+        {
+          "method_id": "FE08_M05",
+          "name": "Time Since Event",
+          "description": "Calculate elapsed time since a domain event or previous event.",
+          "functions": [
+            "pandas.Series.diff"
+          ],
+          "parameters": [
+            "event_timestamp",
+            "unit"
+          ],
+          "constraints": [
+            "Use only events available at prediction time."
+          ]
+        }
+      ]
+    },
+    {
+      "stage_id": "FE09",
+      "key": "text_feature_engineering",
+      "name": "Text Feature Engineering",
+      "objective": "Convert text into cleaned, structured, or vectorized representations.",
+      "applies_to": [
+        "text"
+      ],
+      "methods": [
+        {
+          "method_id": "FE09_M01",
+          "name": "Text Cleaning and Normalization",
+          "description": "Normalize whitespace, case, punctuation, and selected character patterns.",
+          "functions": [
+            "re.sub",
+            "str.lower",
+            "str.strip"
+          ],
+          "parameters": [
+            "lowercase",
+            "remove_punctuation",
+            "custom_patterns"
+          ]
+        },
+        {
+          "method_id": "FE09_M02",
+          "name": "Tokenization",
+          "description": "Split text into tokens.",
+          "functions": [
+            "nltk.tokenize",
+            "spacy.lang"
+          ],
+          "parameters": [
+            "language",
+            "tokenizer"
+          ],
+          "dependencies": [
+            "nltk or spacy"
+          ]
+        },
+        {
+          "method_id": "FE09_M03",
+          "name": "Stopword Removal",
+          "description": "Remove language-specific common tokens when appropriate.",
+          "functions": [
+            "nltk.corpus.stopwords",
+            "spacy.lang"
+          ],
+          "parameters": [
+            "language",
+            "custom_stopwords"
+          ]
+        },
+        {
+          "method_id": "FE09_M04",
+          "name": "Stemming and Lemmatization",
+          "description": "Reduce words to stems or dictionary lemmas.",
+          "functions": [
+            "nltk.stem",
+            "spacy.tokens.Token.lemma_"
+          ],
+          "parameters": [
+            "language",
+            "algorithm"
+          ],
+          "dependencies": [
+            "nltk or spacy"
+          ]
+        },
+        {
+          "method_id": "FE09_M05",
+          "name": "N-Gram Features",
+          "description": "Generate contiguous token sequences.",
+          "functions": [
+            "sklearn.feature_extraction.text.CountVectorizer"
+          ],
+          "parameters": [
+            "ngram_range",
+            "min_df",
+            "max_df"
+          ]
+        },
+        {
+          "method_id": "FE09_M06",
+          "name": "Bag of Words",
+          "description": "Represent documents by token counts.",
+          "functions": [
+            "sklearn.feature_extraction.text.CountVectorizer"
+          ],
+          "parameters": [
+            "max_features",
+            "min_df",
+            "max_df",
+            "binary"
+          ]
+        },
+        {
+          "method_id": "FE09_M07",
+          "name": "TF-IDF",
+          "description": "Represent documents using term frequency-inverse document frequency.",
+          "functions": [
+            "sklearn.feature_extraction.text.TfidfVectorizer"
+          ],
+          "parameters": [
+            "ngram_range",
+            "max_features",
+            "min_df",
+            "max_df",
+            "sublinear_tf"
+          ]
+        },
+        {
+          "method_id": "FE09_M08",
+          "name": "Word or Sentence Embeddings",
+          "description": "Map text to dense semantic vectors using a pretrained embedding model.",
+          "functions": [
+            "sentence_transformers.SentenceTransformer.encode"
+          ],
+          "parameters": [
+            "model_name",
+            "batch_size",
+            "normalize_embeddings"
+          ],
+          "dependencies": [
+            "sentence-transformers or another embedding provider"
+          ]
+        }
+      ]
+    },
+    {
+      "stage_id": "FE10",
+      "key": "feature_selection",
+      "name": "Feature Selection",
+      "objective": "Select a compact, relevant feature subset while controlling redundancy and overfitting.",
+      "applies_to": [
+        "tabular"
+      ],
+      "methods": [
+        {
+          "method_id": "FE10_M01",
+          "name": "Variance Threshold",
+          "description": "Remove features with variance below a configured threshold.",
+          "functions": [
+            "sklearn.feature_selection.VarianceThreshold"
+          ],
+          "parameters": [
+            "threshold"
+          ]
+        },
+        {
+          "method_id": "FE10_M02",
+          "name": "Correlation-Based Selection",
+          "description": "Identify highly correlated features and apply a documented retention rule.",
+          "functions": [
+            "pandas.DataFrame.corr"
+          ],
+          "parameters": [
+            "method",
+            "threshold"
+          ]
+        },
+        {
+          "method_id": "FE10_M03",
+          "name": "Variance Inflation Factor",
+          "description": "Quantify linear multicollinearity among regressors.",
+          "functions": [
+            "statsmodels.stats.outliers_influence.variance_inflation_factor"
+          ],
+          "parameters": [
+            "exog",
+            "feature_index"
+          ],
+          "constraints": [
+            "Include an intercept where appropriate; assess with domain context and model purpose."
+          ]
+        },
+        {
+          "method_id": "FE10_M04",
+          "name": "Mutual Information",
+          "description": "Estimate dependency between each feature and target.",
+          "functions": [
+            "sklearn.feature_selection.mutual_info_regression",
+            "sklearn.feature_selection.mutual_info_classif"
+          ],
+          "parameters": [
+            "discrete_features",
+            "n_neighbors",
+            "random_state"
+          ]
+        },
+        {
+          "method_id": "FE10_M05",
+          "name": "Chi-Square Selection",
+          "description": "Score nonnegative categorical/count features against a classification target.",
+          "functions": [
+            "sklearn.feature_selection.chi2"
+          ],
+          "parameters": [
+            "X",
+            "y"
+          ],
+          "constraints": [
+            "Input features must be nonnegative."
+          ]
+        },
+        {
+          "method_id": "FE10_M06",
+          "name": "ANOVA F-Test",
+          "description": "Score numeric features for association with a categorical target.",
+          "functions": [
+            "sklearn.feature_selection.f_classif"
+          ],
+          "parameters": [
+            "X",
+            "y"
+          ]
+        },
+        {
+          "method_id": "FE10_M07",
+          "name": "F-Test for Regression",
+          "description": "Score linear relationship between numeric features and a continuous target.",
+          "functions": [
+            "sklearn.feature_selection.f_regression"
+          ],
+          "parameters": [
+            "X",
+            "y",
+            "center"
+          ]
+        },
+        {
+          "method_id": "FE10_M08",
+          "name": "Recursive Feature Elimination",
+          "description": "Recursively remove features using an estimator's importance or coefficients.",
+          "functions": [
+            "sklearn.feature_selection.RFE"
+          ],
+          "parameters": [
+            "estimator",
+            "n_features_to_select",
+            "step"
+          ]
+        },
+        {
+          "method_id": "FE10_M09",
+          "name": "Sequential Feature Selection",
+          "description": "Add or remove features according to cross-validated estimator performance.",
+          "functions": [
+            "sklearn.feature_selection.SequentialFeatureSelector"
+          ],
+          "parameters": [
+            "estimator",
+            "n_features_to_select",
+            "direction",
+            "scoring",
+            "cv"
+          ]
+        },
+        {
+          "method_id": "FE10_M10",
+          "name": "L1 Regularization Selection",
+          "description": "Use sparse coefficients from Lasso or L1-regularized models.",
+          "functions": [
+            "sklearn.linear_model.Lasso",
+            "sklearn.feature_selection.SelectFromModel"
+          ],
+          "parameters": [
+            "alpha",
+            "threshold",
+            "max_iter"
+          ]
+        },
+        {
+          "method_id": "FE10_M11",
+          "name": "Tree-Based Feature Importance",
+          "description": "Rank features using fitted tree or ensemble importance.",
+          "functions": [
+            "sklearn.feature_selection.SelectFromModel",
+            "sklearn.ensemble.RandomForestRegressor"
+          ],
+          "parameters": [
+            "threshold",
+            "estimator"
+          ]
+        }
+      ]
+    },
+    {
+      "stage_id": "FE11",
+      "key": "dimensionality_reduction",
+      "name": "Dimensionality Reduction",
+      "objective": "Represent features in a lower-dimensional space when justified by performance, noise reduction, or computational constraints.",
+      "applies_to": [
+        "tabular",
+        "text"
+      ],
+      "methods": [
+        {
+          "method_id": "FE11_M01",
+          "name": "Principal Component Analysis",
+          "description": "Project centered numeric features onto orthogonal directions of maximum variance.",
+          "functions": [
+            "sklearn.decomposition.PCA"
+          ],
+          "parameters": [
+            "n_components",
+            "svd_solver",
+            "whiten",
+            "random_state"
+          ]
+        },
+        {
+          "method_id": "FE11_M02",
+          "name": "Kernel PCA",
+          "description": "Perform nonlinear dimensionality reduction using a kernel.",
+          "functions": [
+            "sklearn.decomposition.KernelPCA"
+          ],
+          "parameters": [
+            "n_components",
+            "kernel",
+            "gamma",
+            "degree"
+          ]
+        },
+        {
+          "method_id": "FE11_M03",
+          "name": "Linear Discriminant Analysis",
+          "description": "Find supervised projections that separate classes.",
+          "functions": [
+            "sklearn.discriminant_analysis.LinearDiscriminantAnalysis"
+          ],
+          "parameters": [
+            "solver",
+            "shrinkage",
+            "n_components"
+          ],
+          "constraints": [
+            "Classification use; fit only on training data."
+          ]
+        },
+        {
+          "method_id": "FE11_M04",
+          "name": "Independent Component Analysis",
+          "description": "Separate statistically independent components.",
+          "functions": [
+            "sklearn.decomposition.FastICA"
+          ],
+          "parameters": [
+            "n_components",
+            "algorithm",
+            "whiten",
+            "random_state"
+          ]
+        },
+        {
+          "method_id": "FE11_M05",
+          "name": "Truncated SVD",
+          "description": "Reduce sparse or high-dimensional matrices without centering.",
+          "functions": [
+            "sklearn.decomposition.TruncatedSVD"
+          ],
+          "parameters": [
+            "n_components",
+            "algorithm",
+            "n_iter",
+            "random_state"
+          ]
+        },
+        {
+          "method_id": "FE11_M06",
+          "name": "Factor Analysis",
+          "description": "Model observed variables using latent factors and noise.",
+          "functions": [
+            "sklearn.decomposition.FactorAnalysis"
+          ],
+          "parameters": [
+            "n_components",
+            "rotation",
+            "max_iter",
+            "random_state"
+          ]
+        },
+        {
+          "method_id": "FE11_M07",
+          "name": "UMAP",
+          "description": "Nonlinear manifold embedding, mainly for exploration; predictive use requires validation.",
+          "functions": [
+            "umap.UMAP"
+          ],
+          "parameters": [
+            "n_neighbors",
+            "min_dist",
+            "n_components",
+            "metric",
+            "random_state"
+          ],
+          "dependencies": [
+            "umap-learn"
+          ]
+        },
+        {
+          "method_id": "FE11_M08",
+          "name": "t-SNE",
+          "description": "Nonlinear embedding primarily for visualization, not a default predictive feature transform.",
+          "functions": [
+            "sklearn.manifold.TSNE"
+          ],
+          "parameters": [
+            "n_components",
+            "perplexity",
+            "learning_rate",
+            "max_iter",
+            "random_state"
+          ],
+          "constraints": [
+            "Primarily visualization; not a default train/test feature transformation."
+          ]
+        }
+      ]
+    },
+    {
+      "stage_id": "FE12",
+      "key": "feature_discretization",
+      "name": "Feature Discretization and Binning",
+      "objective": "Convert continuous variables into intervals when this improves interpretability or model behavior.",
+      "applies_to": [
+        "tabular"
+      ],
+      "methods": [
+        {
+          "method_id": "FE12_M01",
+          "name": "Equal-Width Binning",
+          "description": "Divide a numeric range into intervals of equal width.",
+          "functions": [
+            "pandas.cut"
+          ],
+          "parameters": [
+            "bins",
+            "right",
+            "include_lowest"
+          ]
+        },
+        {
+          "method_id": "FE12_M02",
+          "name": "Equal-Frequency or Quantile Binning",
+          "description": "Create bins with approximately equal observation counts.",
+          "functions": [
+            "pandas.qcut"
+          ],
+          "parameters": [
+            "q",
+            "duplicates"
+          ]
+        },
+        {
+          "method_id": "FE12_M03",
+          "name": "K-Means Binning",
+          "description": "Use one-dimensional cluster centers to define intervals.",
+          "functions": [
+            "sklearn.cluster.KMeans"
+          ],
+          "parameters": [
+            "n_clusters",
+            "random_state",
+            "n_init"
+          ]
+        },
+        {
+          "method_id": "FE12_M04",
+          "name": "Decision-Tree Binning",
+          "description": "Learn supervised cut points from a decision tree.",
+          "functions": [
+            "sklearn.tree.DecisionTreeRegressor",
+            "sklearn.tree.DecisionTreeClassifier"
+          ],
+          "parameters": [
+            "max_leaf_nodes",
+            "min_samples_leaf",
+            "random_state"
+          ],
+          "constraints": [
+            "Supervised; fit only within training folds."
+          ]
+        },
+        {
+          "method_id": "FE12_M05",
+          "name": "Domain-Based Binning",
+          "description": "Create bins using business or scientific thresholds.",
+          "functions": [
+            "pandas.cut"
+          ],
+          "parameters": [
+            "bin_edges",
+            "labels"
+          ],
+          "constraints": [
+            "Require documented domain rationale."
+          ]
+        }
+      ]
+    },
+    {
+      "stage_id": "FE13",
+      "key": "imbalance_handling",
+      "name": "Imbalanced Dataset Handling",
+      "objective": "Address class imbalance for classification tasks; this stage is not a general feature transformation.",
+      "applies_to": [
+        "tabular",
+        "classification"
+      ],
+      "methods": [
+        {
+          "method_id": "FE13_M01",
+          "name": "Random Oversampling",
+          "description": "Duplicate minority-class training observations.",
+          "functions": [
+            "imblearn.over_sampling.RandomOverSampler"
+          ],
+          "parameters": [
+            "sampling_strategy",
+            "random_state"
+          ],
+          "dependencies": [
+            "imbalanced-learn"
+          ]
+        },
+        {
+          "method_id": "FE13_M02",
+          "name": "Random Undersampling",
+          "description": "Remove selected majority-class training observations.",
+          "functions": [
+            "imblearn.under_sampling.RandomUnderSampler"
+          ],
+          "parameters": [
+            "sampling_strategy",
+            "random_state"
+          ],
+          "dependencies": [
+            "imbalanced-learn"
+          ]
+        },
+        {
+          "method_id": "FE13_M03",
+          "name": "SMOTE",
+          "description": "Generate synthetic minority-class samples from nearest neighbors.",
+          "functions": [
+            "imblearn.over_sampling.SMOTE"
+          ],
+          "parameters": [
+            "sampling_strategy",
+            "k_neighbors",
+            "random_state"
+          ],
+          "dependencies": [
+            "imbalanced-learn"
+          ]
+        },
+        {
+          "method_id": "FE13_M04",
+          "name": "Borderline-SMOTE",
+          "description": "Generate synthetic samples near class boundaries.",
+          "functions": [
+            "imblearn.over_sampling.BorderlineSMOTE"
+          ],
+          "parameters": [
+            "sampling_strategy",
+            "k_neighbors",
+            "m_neighbors",
+            "random_state"
+          ],
+          "dependencies": [
+            "imbalanced-learn"
+          ]
+        },
+        {
+          "method_id": "FE13_M05",
+          "name": "ADASYN",
+          "description": "Generate more synthetic samples in locally difficult regions.",
+          "functions": [
+            "imblearn.over_sampling.ADASYN"
+          ],
+          "parameters": [
+            "sampling_strategy",
+            "n_neighbors",
+            "random_state"
+          ],
+          "dependencies": [
+            "imbalanced-learn"
+          ]
+        },
+        {
+          "method_id": "FE13_M06",
+          "name": "SMOTE-Tomek",
+          "description": "Combine synthetic oversampling with Tomek-link cleaning.",
+          "functions": [
+            "imblearn.combine.SMOTETomek"
+          ],
+          "parameters": [
+            "sampling_strategy",
+            "random_state"
+          ],
+          "dependencies": [
+            "imbalanced-learn"
+          ]
+        },
+        {
+          "method_id": "FE13_M07",
+          "name": "SMOTE-ENN",
+          "description": "Combine synthetic oversampling with Edited Nearest Neighbors cleaning.",
+          "functions": [
+            "imblearn.combine.SMOTEENN"
+          ],
+          "parameters": [
+            "sampling_strategy",
+            "random_state"
+          ],
+          "dependencies": [
+            "imbalanced-learn"
+          ]
+        },
+        {
+          "method_id": "FE13_M08",
+          "name": "Class Weighting",
+          "description": "Adjust estimator loss weights instead of resampling observations.",
+          "functions": [
+            "sklearn.utils.class_weight.compute_class_weight"
+          ],
+          "parameters": [
+            "class_weight",
+            "classes",
+            "y"
+          ],
+          "constraints": [
+            "Estimator-specific; not a feature transformation."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use only for classification.",
+        "Resample training folds only; never resample validation or test data."
+      ]
+    },
+    {
+      "stage_id": "FE14",
+      "key": "time_series_feature_engineering",
+      "name": "Time-Series Feature Engineering",
+      "objective": "Create historical, rolling, trend, seasonal, and frequency-domain features without using future observations.",
+      "applies_to": [
+        "time_series"
+      ],
+      "methods": [
+        {
+          "method_id": "FE14_M01",
+          "name": "Lag Features",
+          "description": "Create features from prior observations at specified lags.",
+          "functions": [
+            "pandas.Series.shift"
+          ],
+          "parameters": [
+            "periods",
+            "freq"
+          ]
+        },
+        {
+          "method_id": "FE14_M02",
+          "name": "Rolling Statistics",
+          "description": "Calculate rolling mean, standard deviation, min, max, or quantiles.",
+          "functions": [
+            "pandas.Series.rolling"
+          ],
+          "parameters": [
+            "window",
+            "min_periods",
+            "center",
+            "closed"
+          ]
+        },
+        {
+          "method_id": "FE14_M03",
+          "name": "Expanding Window Statistics",
+          "description": "Calculate cumulative statistics using observations available up to each time.",
+          "functions": [
+            "pandas.Series.expanding"
+          ],
+          "parameters": [
+            "min_periods"
+          ]
+        },
+        {
+          "method_id": "FE14_M04",
+          "name": "Exponentially Weighted Statistics",
+          "description": "Calculate exponentially weighted mean or variance.",
+          "functions": [
+            "pandas.Series.ewm"
+          ],
+          "parameters": [
+            "com",
+            "span",
+            "halflife",
+            "alpha",
+            "adjust"
+          ]
+        },
+        {
+          "method_id": "FE14_M05",
+          "name": "Trend and Seasonal Components",
+          "description": "Extract trend and seasonal components for analysis or feature creation.",
+          "functions": [
+            "statsmodels.tsa.seasonal.seasonal_decompose",
+            "statsmodels.tsa.seasonal.STL"
+          ],
+          "parameters": [
+            "model",
+            "period",
+            "robust"
+          ]
+        },
+        {
+          "method_id": "FE14_M06",
+          "name": "Autocorrelation Features",
+          "description": "Measure correlation between a series and lagged versions.",
+          "functions": [
+            "statsmodels.tsa.stattools.acf",
+            "pandas.Series.autocorr"
+          ],
+          "parameters": [
+            "nlags",
+            "fft",
+            "adjusted"
+          ]
+        },
+        {
+          "method_id": "FE14_M07",
+          "name": "Fourier Features",
+          "description": "Represent periodic patterns using sine and cosine terms.",
+          "functions": [
+            "numpy.sin",
+            "numpy.cos",
+            "numpy.fft.rfft"
+          ],
+          "parameters": [
+            "period",
+            "harmonics"
+          ]
+        },
+        {
+          "method_id": "FE14_M08",
+          "name": "Calendar and Event Features",
+          "description": "Add calendar, holiday, event, and known schedule indicators.",
+          "functions": [
+            "pandas.Series.dt"
+          ],
+          "parameters": [
+            "calendar",
+            "event_dates"
+          ]
+        }
+      ],
+      "constraints": [
+        "Sort by entity and timestamp.",
+        "Use shift/rolling operations that exclude future observations.",
+        "Use chronological validation."
+      ]
+    },
+    {
+      "stage_id": "FE15",
+      "key": "feature_validation_and_monitoring",
+      "name": "Feature Validation and Monitoring",
+      "objective": "Validate transformed features, detect leakage and drift, and monitor production stability.",
+      "applies_to": [
+        "tabular",
+        "time_series",
+        "text"
+      ],
+      "methods": [
+        {
+          "method_id": "FE15_M01",
+          "name": "Train-Test Feature Consistency",
+          "description": "Check feature names, order, data types, and transformation compatibility.",
+          "functions": [
+            "sklearn.utils.validation.check_is_fitted",
+            "pandas.DataFrame.dtypes"
+          ],
+          "parameters": []
+        },
+        {
+          "method_id": "FE15_M02",
+          "name": "Data Leakage Checks",
+          "description": "Review feature timestamps, target-derived fields, split boundaries, and preprocessing fit scope.",
+          "functions": [
+            "user_defined_validation"
+          ],
+          "parameters": [
+            "target_column",
+            "prediction_timestamp",
+            "feature_availability_rules"
+          ]
+        },
+        {
+          "method_id": "FE15_M03",
+          "name": "Distribution Drift",
+          "description": "Compare feature distributions between reference and current data.",
+          "functions": [
+            "scipy.stats.ks_2samp",
+            "scipy.stats.chisquare"
+          ],
+          "parameters": [
+            "feature_type",
+            "significance_level"
+          ]
+        },
+        {
+          "method_id": "FE15_M04",
+          "name": "Population Stability Index",
+          "description": "Quantify shifts in binned feature distributions.",
+          "functions": [
+            "user_defined_psi"
+          ],
+          "parameters": [
+            "bins",
+            "epsilon"
+          ]
+        },
+        {
+          "method_id": "FE15_M05",
+          "name": "Feature Stability Analysis",
+          "description": "Assess whether feature distributions and relationships remain stable across time or segments.",
+          "functions": [
+            "pandas.DataFrame.groupby",
+            "scipy.stats"
+          ],
+          "parameters": [
+            "time_column",
+            "segment_column"
+          ]
+        },
+        {
+          "method_id": "FE15_M06",
+          "name": "Feature Importance Review",
+          "description": "Review feature contribution and stability using model-based or model-agnostic techniques.",
+          "functions": [
+            "sklearn.inspection.permutation_importance"
+          ],
+          "parameters": [
+            "estimator",
+            "scoring",
+            "n_repeats",
+            "random_state"
+          ]
+        },
+        {
+          "method_id": "FE15_M07",
+          "name": "Transformation Diagnostics",
+          "description": "Compare distributions and summary statistics before and after transformations.",
+          "functions": [
+            "pandas.DataFrame.describe",
+            "scipy.stats.skew"
+          ],
+          "parameters": []
+        }
+      ]
+    }
+  ],
+  "task_type_guidance": {
+    "regression": {
+      "recommended_stages": [
+        "FE01",
+        "FE02",
+        "FE03",
+        "FE04",
+        "FE05",
+        "FE06",
+        "FE07",
+        "FE08",
+        "FE10",
+        "FE11",
+        "FE12",
+        "FE14",
+        "FE15"
+      ],
+      "notes": [
+        "Choose feature selection methods compatible with continuous targets.",
+        "Consider residual diagnostics after model fitting; residual analysis is model evaluation, not feature engineering."
+      ]
+    },
+    "classification": {
+      "recommended_stages": [
+        "FE01",
+        "FE02",
+        "FE03",
+        "FE04",
+        "FE05",
+        "FE06",
+        "FE07",
+        "FE08",
+        "FE09",
+        "FE10",
+        "FE11",
+        "FE12",
+        "FE13",
+        "FE15"
+      ],
+      "notes": [
+        "Use classification-appropriate scoring methods.",
+        "Apply imbalance handling only inside training folds."
+      ]
+    },
+    "time_series_forecasting": {
+      "recommended_stages": [
+        "FE01",
+        "FE02",
+        "FE03",
+        "FE04",
+        "FE05",
+        "FE07",
+        "FE08",
+        "FE10",
+        "FE12",
+        "FE14",
+        "FE15"
+      ],
+      "notes": [
+        "Use chronological splits.",
+        "Construct lag and rolling features using past data only.",
+        "Do not use backward fill or centered rolling windows if they expose future values."
+      ]
+    }
+  }
+}

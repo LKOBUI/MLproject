@@ -1,0 +1,23 @@
+# Edge cases: placeholder text ("unknown" in 6 columns, R1.2), a numeric sentinel (pdays = 999,
+# R1.3), duplicate rows (R2.2), semicolon-separated file. Binary target. See auto_mpg.yaml for each key.
+name: bank_additional
+path: ml_datasets/03_mixed_classification/bank+marketing/bank-additional/bank-additional-full.csv
+read:
+  sep: ';'
+target: y
+
+ordinal_columns: {}
+sentinels:
+  pdays: [999]                      # 999 = never contacted before; as missing it is ~96% of rows
+valid_ranges: {}
+exclude_columns: [duration]         # call length is known only after the call: it leaks the target
+keep_columns: []
+duplicate_key_columns: []
+conflict_strategy: most_complete
+valid_categories:
+  # Without this list, R3.3 (frequency mode) would merge basic.6y into basic.9y
+  # (similarity 0.875 >= 0.8, and basic.9y is more than twice as frequent).
+  education: [basic.4y, basic.6y, basic.9y, high.school, illiterate, professional.course, university.degree]
+category_mappings: {}
+mnar_suspected: {}
+placeholder_tokens: null

@@ -1,0 +1,203 @@
+{
+  "title": "Regression Models",
+  "version": "1.0",
+  "description": "Categorized catalog of statistical and machine-learning regression models, grouped by target-variable type and modeling family.",
+  "target_variable_categories": [
+    {
+      "category": "continuous",
+      "target_description": "A numeric target measured on a continuous scale.",
+      "model_families": [
+        {
+          "family": "linear_and_regularized_regression",
+          "models": [
+            "Ordinary Least Squares (OLS) / Simple Linear Regression",
+            "Multiple Linear Regression",
+            "Polynomial Regression",
+            "Ridge Regression",
+            "Lasso Regression",
+            "Elastic Net Regression",
+            "Weighted Least Squares (WLS)",
+            "Generalized Least Squares (GLS)",
+            "Recursive Least Squares (RLS)",
+            "Principal Component Regression (PCR)",
+            "Partial Least Squares (PLS)"
+          ]
+        },
+        {
+          "family": "generalized_linear_and_additive_models",
+          "models": [
+            "Gaussian Regression",
+            "Gamma Regression",
+            "Inverse Gaussian Regression",
+            "Tweedie Regression",
+            "Generalized Additive Model (GAM)",
+            "Generalized Additive Models for Location, Scale and Shape (GAMLSS)"
+          ]
+        },
+        {
+          "family": "robust_regression",
+          "models": [
+            "Huber Regression",
+            "M-Estimator Regression",
+            "MM-Estimator Regression",
+            "Theil-Sen Regression",
+            "RANSAC Regression",
+            "Least Absolute Deviations (LAD) Regression",
+            "Least Trimmed Squares (LTS) Regression"
+          ]
+        },
+        {
+          "family": "nonlinear_regression",
+          "models": [
+            "Nonlinear Least Squares Regression",
+            "Exponential Regression",
+            "Logarithmic Regression",
+            "Power Regression",
+            "Sigmoid Regression",
+            "Michaelis-Menten Regression",
+            "Gompertz Regression",
+            "Logistic Growth Regression"
+          ]
+        },
+        {
+          "family": "quantile_and_distributional_regression",
+          "models": [
+            "Quantile Regression",
+            "Median Regression",
+            "Expectile Regression",
+            "Distributional Regression"
+          ]
+        },
+        {
+          "family": "tree_ensemble_and_boosting_regression",
+          "models": [
+            "Decision Tree Regression",
+            "Random Forest Regression",
+            "Extra Trees Regression",
+            "Gradient Boosting Regression",
+            "AdaBoost Regression",
+            "Histogram-Based Gradient Boosting Regression",
+            "XGBoost Regression",
+            "LightGBM Regression",
+            "CatBoost Regression"
+          ]
+        },
+        {
+          "family": "kernel_and_instance_based_regression",
+          "models": [
+            "Support Vector Regression (SVR): Linear Kernel",
+            "Support Vector Regression (SVR): Polynomial Kernel",
+            "Support Vector Regression (SVR): RBF Kernel",
+            "Support Vector Regression (SVR): Sigmoid Kernel",
+            "K-Nearest Neighbors (KNN) Regression",
+            "Radius Neighbors Regression"
+          ]
+        },
+        {
+          "family": "bayesian_and_neural_network_regression",
+          "models": [
+            "Bayesian Linear Regression",
+            "Bayesian Ridge Regression",
+            "Multi-Layer Perceptron (MLP) Regression",
+            "Deep Neural Network (DNN) Regression"
+          ]
+        }
+      ]
+    },
+    {
+      "category": "categorical",
+      "target_description": "A categorical target. These are commonly called classification models, although logistic/probit models are regression models in the statistical sense.",
+      "subcategories": [
+        {
+          "category": "binary",
+          "examples": [
+            "Yes/No",
+            "0/1",
+            "Pass/Fail"
+          ],
+          "models": [
+            "Binary Logistic Regression",
+            "Probit Regression",
+            "Complementary Log-Log Regression",
+            "Conditional Logistic Regression",
+            "Penalized Logistic Regression",
+            "Linear Discriminant Analysis (LDA)",
+            "Quadratic Discriminant Analysis (QDA)"
+          ]
+        },
+        {
+          "category": "multiclass_nominal",
+          "examples": [
+            "Class A/Class B/Class C"
+          ],
+          "models": [
+            "Multinomial Logistic Regression",
+            "One-vs-Rest Logistic Regression",
+            "Multinomial Probit Regression",
+            "LDA",
+            "QDA",
+            "Multinomial Naive Bayes"
+          ]
+        },
+        {
+          "category": "ordinal",
+          "examples": [
+            "Low/Medium/High",
+            "Poor/Average/Good"
+          ],
+          "models": [
+            "Ordinal Logistic Regression (Proportional Odds / Cumulative Logit)",
+            "Partial Proportional Odds Model",
+            "Ordinal Probit Regression (Cumulative Probit)",
+            "Adjacent-Category Logit Model",
+            "Continuation-Ratio Model",
+            "Cumulative Link Model"
+          ]
+        }
+      ],
+      "general_note": "Tree, ensemble, support-vector, nearest-neighbor and neural-network classifiers can also model categorical targets, but are not listed exhaustively here."
+    },
+    {
+      "category": "count",
+      "target_description": "Non-negative integer-valued target data.",
+      "models": [
+        "Poisson Regression",
+        "Quasi-Poisson Regression",
+        "Negative Binomial Regression",
+        "Zero-Inflated Poisson Regression",
+        "Zero-Inflated Negative Binomial Regression",
+        "Hurdle Poisson Regression",
+        "Hurdle Negative Binomial Regression"
+      ]
+    },
+    {
+      "category": "time_series_and_dynamic",
+      "target_description": "Regression models that account for temporal dependence or lagged variables.",
+      "models": [
+        "Autoregressive (AR) Model",
+        "Autoregressive Distributed Lag (ARDL) Model",
+        "Dynamic Regression",
+        "ARIMAX",
+        "SARIMAX",
+        "Vector Autoregression (VAR)",
+        "Vector Error Correction Model (VECM)"
+      ]
+    },
+    {
+      "category": "specialized_outcomes",
+      "target_description": "Models for censored, truncated or time-to-event outcomes.",
+      "models": [
+        "Tobit Regression",
+        "Censored Regression",
+        "Truncated Regression",
+        "Cox Proportional Hazards Regression"
+      ]
+    }
+  ],
+  "notes": [
+    "Logistic and probit regression model categorical outcomes; they are commonly grouped under classification in machine-learning workflows.",
+    "Poisson and negative-binomial regression model count outcomes, not ordinary continuous outcomes.",
+    "Cox proportional hazards regression is a survival-analysis model, not ordinary regression for a continuous target.",
+    "Some names describe model families or formulations rather than a single estimator implementation."
+  ]
+}

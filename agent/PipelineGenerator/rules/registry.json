@@ -1,0 +1,127 @@
+{
+  "_about": [
+    "Every tool the pipeline calls, for steps 1-5 (phase 1). Phases 2 and 3 add the tools of steps 6-11.",
+    "path is relative to agent/FeatureEngAgent/. module is an installed Python package path.",
+    "status: READY, TODO (the stub raises NotImplementedError) or NEEDS PACKAGE. A READY tool with requires_package",
+    "  counts as NEEDS PACKAGE while that package is not installed. Only READY tools are called or offered (G5).",
+    "params: arguments every call gets. \"$NAME\" is a threshold from thresholds.json. A call can add or override arguments.",
+    "accepts: which columns to pass. used_by: the component that calls it. rules: the rules it serves."
+  ],
+  "tools": {
+    "FeatureTypeIdentification": {
+      "step": 1, "used_by": "profiler", "status": "READY",
+      "path": "FeatureTypeIdentification/FeatureTypeIdentification.py", "function": "FeatureTypeIdentification",
+      "accepts": "all columns (row_id is the index, so it is left out)",
+      "params": {"verbose": false, "max_categorical_unique": "$MIN_UNIQUE_CONTINUOUS",
+                 "datetime_threshold": "$DATETIME_PARSE_RATIO", "numeric_threshold": "$NUMERIC_PARSE_RATIO"},
+      "returns": "report DataFrame indexed by column: feature_type, subtype, dtype, n_unique, reason",
+      "rules": ["R1.8", "R1.9", "R1.10", "R1.11", "R1.12", "R1.13"]
+    },
+    "numeric_parse_ratio": {
+      "step": 1, "used_by": "profiler", "status": "READY",
+      "path": "FeatureTypeIdentification/FeatureTypeIdentification.py", "function": "numeric_parse_ratio",
+      "accepts": "one text column (Series)", "params": {},
+      "returns": "share of values that parse as numbers", "rules": ["R1.4", "R1.6"]
+    },
+    "datetime_parse_ratio": {
+      "step": 1, "used_by": "profiler", "status": "READY",
+      "path": "FeatureTypeIdentification/FeatureTypeIdentification.py", "function": "datetime_parse_ratio",
+      "accepts": "one text column (Series)", "params": {},
+      "returns": "share of values that parse as dates", "rules": ["R1.5"]
+    },
+    "UnknownCategoryHandling": {
+      "step": 1, "used_by": "profiler", "status": "READY",
+      "path": "CategoricalDataCleaning/UnknownCategoryHandling.py", "function": "UnknownCategoryHandling",
+      "accepts": "text columns", "params": {"strategy": "nan"},
+      "returns": "(copy with placeholders as NaN, report with tokens_found per column)", "rules": ["R1.2"]
+    },
+    "convert_feature_types": {
+      "step": 1, "used_by": "executor", "status": "READY",
+      "path": "FeatureTypeIdentification/FeatureTypeIdentification.py", "function": "convert_feature_types",
+      "accepts": "a report with feature_type and subtype for the columns to convert", "params": {},
+      "returns": "converted copy", "rules": ["R1.4", "R1.5"]
+    },
+    "ExactDuplicateDetection": {
+      "step": 2, "used_by": "profiler", "status": "READY",
+      "path": "DuplicateDataDetectionandTretment/DuplicateDetection.py", "function": "ExactDuplicateDetection",
+      "accepts": "all columns except the excluded ones", "params": {},
+      "returns": "dict: n_duplicates, n_rows_involved, n_groups, mask", "rules": ["R2.1", "R2.2"]
+    },
+    "PartialDuplicateDetection": {
+      "step": 2, "used_by": "profiler", "status": "READY",
+      "path": "DuplicateDataDetectionandTretment/DuplicateDetection.py", "function": "PartialDuplicateDetection",
+      "accepts": "all columns except the excluded ones",
+      "params": {"ignore_case": true, "strip_whitespace": true, "round_decimals": null},
+      "returns": "dict: n_duplicates, n_new_vs_exact, mask", "rules": ["R2.3"]
+    },
+    "CompositeKeyDuplication": {
+      "step": 2, "used_by": "profiler", "status": "READY",
+      "path": "DuplicateDataDetectionandTretment/DuplicateDetection.py", "function": "CompositeKeyDuplication",
+      "accepts": "the analysed columns plus duplicate_key_columns from the config", "params": {},
+      "returns": "dict: n_duplicate_keys, conflicting_keys, conflict_columns", "rules": ["R2.4"]
+    },
+    "KeepFirst": {
+      "step": 2, "used_by": "none", "status": "READY",
+      "path": "DuplicateDataDetectionandTretment/DuplicateTreatment.py", "function": "KeepFirst",
+      "params": {},
+      "note": "Not called: it resets the index (losing row_id) and saves a file. The executor drops planner.json duplicates.removed_row_ids instead, which removes the same rows.",
+      "rules": ["R2.2"]
+    },
+    "ResolveConflictingRecords": {
+      "step": 2, "used_by": "executor", "status": "READY",
+      "path": "DuplicateDataDetectionandTretment/DuplicateTreatment.py", "function": "ResolveConflictingRecords",
+      "accepts": "data with row_id as a column, key columns from the config", "params": {"fmt": "csv"},
+      "note": "It also saves a copy of the data; the executor points it to output/<name>/tool_files/.",
+      "rules": ["R2.4"]
+    },
+    "LabelInconsistencyCorrection": {
+      "step": 3, "used_by": "profiler", "status": "READY",
+      "path": "CategoricalDataCleaning/LabelInconsistencyCorrection.py", "function": "LabelInconsistencyCorrection",
+      "accepts": "base.categories.columns_checked (R3.1)",
+      "params": {"case": "preserve", "remove_accents": true, "separators": false, "strip_punct": false},
+      "note": "case=preserve and no separator or punctuation changes, so only labels that differ by case, spaces or accents change (R3.2).",
+      "rules": ["R3.2"]
+    },
+    "TypographicalCorrection": {
+      "step": 3, "used_by": "profiler", "status": "READY",
+      "path": "CategoricalDataCleaning/TypographicalCorrection.py", "function": "TypographicalCorrection",
+      "accepts": "base.categories.columns_checked, after the label fixes",
+      "params": {"threshold": "$TYPO_SIMILARITY", "min_ratio": 2.0},
+      "note": "Uses rapidfuzz when installed, otherwise difflib.",
+      "rules": ["R3.3"]
+    },
+    "CategoryConsolidation": {
+      "step": 3, "used_by": "executor", "status": "READY",
+      "path": "CategoricalDataCleaning/CategoryConsolidation.py", "function": "CategoryConsolidation",
+      "accepts": "a mapping {column: {old: new}}", "params": {},
+      "note": "Applies label_fixes and typo_fixes exactly (case_insensitive=False) and your consolidation mapping (case_insensitive=True).",
+      "rules": ["R3.2", "R3.3", "R3.4"]
+    },
+    "MissingValueDetection": {
+      "step": 4, "used_by": "profiler", "status": "READY",
+      "path": "DataCleaning/MissingValue.py", "function": "MissingValueDetection",
+      "accepts": "all columns except the excluded ones (endog=None, exog=data)", "params": {"show": false},
+      "note": "Its matrix, heatmap and dendrogram plots need missingno.",
+      "rules": ["R4.2", "R4.3", "R4.8"]
+    },
+    "MCARAssessment": {
+      "step": 4, "used_by": "profiler", "status": "READY", "requires_package": "pyampute",
+      "path": "DataCleaning/MissingValue.py", "function": "MCARAssessment",
+      "accepts": "all columns except the excluded ones; it keeps the numeric ones", "params": {"alpha": "$MCAR_ALPHA"},
+      "rules": ["R4.5"]
+    },
+    "MARAssessment": {
+      "step": 4, "used_by": "profiler", "status": "TODO",
+      "path": "DataCleaning/MissingValue.py", "function": "MARAssessment", "params": {}, "rules": ["R4.6"]
+    },
+    "MNARAssessment": {
+      "step": 4, "used_by": "profiler", "status": "TODO",
+      "path": "DataCleaning/MissingValue.py", "function": "MNARAssessment", "params": {}, "rules": ["R4.7"]
+    },
+    "train_test_split": {
+      "step": 5, "used_by": "planner", "status": "READY",
+      "module": "sklearn.model_selection", "function": "train_test_split",
+      "accepts": "row_ids (and the target for stratify)", "params": {}, "rules": ["R5.2", "R5.3"]
+    }
+  }
+}

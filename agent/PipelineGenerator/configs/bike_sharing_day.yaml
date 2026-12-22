@@ -1,0 +1,21 @@
+# Edge case: a datetime column (dteday) -> has_time_order = true and a time-ordered split (R5.4).
+# See auto_mpg.yaml for what each key means.
+name: bike_sharing_day
+path: ml_datasets/02_mixed_reg_or_clf/bike+sharing+dataset/day.csv
+read: {}
+target: cnt
+
+ordinal_columns: {}
+sentinels: {}
+valid_ranges: {}
+exclude_columns:
+  - instant                         # a row number
+  - casual                          # casual + registered = cnt: both leak the target
+  - registered
+keep_columns: []
+duplicate_key_columns: []
+conflict_strategy: most_complete
+valid_categories: {}
+category_mappings: {}
+mnar_suspected: {}
+placeholder_tokens: null

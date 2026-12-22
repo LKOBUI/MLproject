@@ -1,0 +1,453 @@
+{
+  "dataset": {
+    "name": "pima_diabetes",
+    "path": "ml_datasets/03_mixed_classification/pima_indians_diabetes.csv",
+    "target": "Outcome",
+    "n_rows": 768,
+    "n_columns": 9
+  },
+  "base": {
+    "types": {
+      "n_rows": 768,
+      "n_columns": 9,
+      "target": "Outcome",
+      "target_type": "binary",
+      "has_time_order": false,
+      "time_columns": [],
+      "columns": {
+        "Pregnancies": {
+          "dtype": "int64",
+          "feature_type": "Numerical",
+          "subtype": "discrete",
+          "type_reason": "int64 dtype, 17 unique values",
+          "n_unique": 17,
+          "n_non_missing": 768,
+          "unique_ratio": 0.0221,
+          "is_text": false,
+          "numeric_parse_ratio": 0.0,
+          "datetime_parse_ratio": 0.0,
+          "placeholder_counts": {},
+          "placeholder_total": 0,
+          "placeholder_tokens_found": [],
+          "sentinel_counts": {},
+          "sentinel_total": 0,
+          "out_of_range_row_ids": [],
+          "is_target": false,
+          "is_ordered_category": false,
+          "config_ordinal": false,
+          "config_role": "auto",
+          "role": "regressor",
+          "rule_type": "continuous",
+          "mixed_type": false,
+          "exclude_reason": null
+        },
+        "Glucose": {
+          "dtype": "int64",
+          "feature_type": "Numerical",
+          "subtype": "discrete",
+          "type_reason": "int64 dtype, 136 unique values",
+          "n_unique": 136,
+          "n_non_missing": 768,
+          "unique_ratio": 0.1771,
+          "is_text": false,
+          "numeric_parse_ratio": 0.0,
+          "datetime_parse_ratio": 0.0,
+          "placeholder_counts": {},
+          "placeholder_total": 0,
+          "placeholder_tokens_found": [],
+          "sentinel_counts": {
+            "0": 5
+          },
+          "sentinel_total": 5,
+          "out_of_range_row_ids": [],
+          "is_target": false,
+          "is_ordered_category": false,
+          "config_ordinal": false,
+          "config_role": "auto",
+          "role": "regressor",
+          "rule_type": "continuous",
+          "mixed_type": false,
+          "exclude_reason": null
+        },
+        "BloodPressure": {
+          "dtype": "int64",
+          "feature_type": "Numerical",
+          "subtype": "discrete",
+          "type_reason": "int64 dtype, 47 unique values",
+          "n_unique": 47,
+          "n_non_missing": 768,
+          "unique_ratio": 0.0612,
+          "is_text": false,
+          "numeric_parse_ratio": 0.0,
+          "datetime_parse_ratio": 0.0,
+          "placeholder_counts": {},
+          "placeholder_total": 0,
+          "placeholder_tokens_found": [],
+          "sentinel_counts": {
+            "0": 35
+          },
+          "sentinel_total": 35,
+          "out_of_range_row_ids": [],
+          "is_target": false,
+          "is_ordered_category": false,
+          "config_ordinal": false,
+          "config_role": "auto",
+          "role": "regressor",
+          "rule_type": "continuous",
+          "mixed_type": false,
+          "exclude_reason": null
+        },
+        "SkinThickness": {
+          "dtype": "int64",
+          "feature_type": "Numerical",
+          "subtype": "discrete",
+          "type_reason": "int64 dtype, 51 unique values",
+          "n_unique": 51,
+          "n_non_missing": 768,
+          "unique_ratio": 0.0664,
+          "is_text": false,
+          "numeric_parse_ratio": 0.0,
+          "datetime_parse_ratio": 0.0,
+          "placeholder_counts": {},
+          "placeholder_total": 0,
+          "placeholder_tokens_found": [],
+          "sentinel_counts": {
+            "0": 227
+          },
+          "sentinel_total": 227,
+          "out_of_range_row_ids": [],
+          "is_target": false,
+          "is_ordered_category": false,
+          "config_ordinal": false,
+          "config_role": "auto",
+          "role": "regressor",
+          "rule_type": "continuous",
+          "mixed_type": false,
+          "exclude_reason": null
+        },
+        "Insulin": {
+          "dtype": "int64",
+          "feature_type": "Numerical",
+          "subtype": "discrete",
+          "type_reason": "int64 dtype, 186 unique values",
+          "n_unique": 186,
+          "n_non_missing": 768,
+          "unique_ratio": 0.2422,
+          "is_text": false,
+          "numeric_parse_ratio": 0.0,
+          "datetime_parse_ratio": 0.0,
+          "placeholder_counts": {},
+          "placeholder_total": 0,
+          "placeholder_tokens_found": [],
+          "sentinel_counts": {
+            "0": 374
+          },
+          "sentinel_total": 374,
+          "out_of_range_row_ids": [],
+          "is_target": false,
+          "is_ordered_category": false,
+          "config_ordinal": false,
+          "config_role": "auto",
+          "role": "regressor",
+          "rule_type": "continuous",
+          "mixed_type": false,
+          "exclude_reason": null
+        },
+        "BMI": {
+          "dtype": "float64",
+          "feature_type": "Numerical",
+          "subtype": "continuous",
+          "type_reason": "float64 dtype, 248 unique values",
+          "n_unique": 248,
+          "n_non_missing": 768,
+          "unique_ratio": 0.3229,
+          "is_text": false,
+          "numeric_parse_ratio": 0.0,
+          "datetime_parse_ratio": 0.0,
+          "placeholder_counts": {},
+          "placeholder_total": 0,
+          "placeholder_tokens_found": [],
+          "sentinel_counts": {
+            "0": 11
+          },
+          "sentinel_total": 11,
+          "out_of_range_row_ids": [],
+          "is_target": false,
+          "is_ordered_category": false,
+          "config_ordinal": false,
+          "config_role": "auto",
+          "role": "regressor",
+          "rule_type": "continuous",
+          "mixed_type": false,
+          "exclude_reason": null
+        },
+        "DiabetesPedigreeFunction": {
+          "dtype": "float64",
+          "feature_type": "Numerical",
+          "subtype": "continuous",
+          "type_reason": "float64 dtype, 517 unique values",
+          "n_unique": 517,
+          "n_non_missing": 768,
+          "unique_ratio": 0.6732,
+          "is_text": false,
+          "numeric_parse_ratio": 0.0,
+          "datetime_parse_ratio": 0.0,
+          "placeholder_counts": {},
+          "placeholder_total": 0,
+          "placeholder_tokens_found": [],
+          "sentinel_counts": {},
+          "sentinel_total": 0,
+          "out_of_range_row_ids": [],
+          "is_target": false,
+          "is_ordered_category": false,
+          "config_ordinal": false,
+          "config_role": "auto",
+          "role": "regressor",
+          "rule_type": "continuous",
+          "mixed_type": false,
+          "exclude_reason": null
+        },
+        "Age": {
+          "dtype": "int64",
+          "feature_type": "Numerical",
+          "subtype": "discrete",
+          "type_reason": "int64 dtype, 52 unique values",
+          "n_unique": 52,
+          "n_non_missing": 768,
+          "unique_ratio": 0.0677,
+          "is_text": false,
+          "numeric_parse_ratio": 0.0,
+          "datetime_parse_ratio": 0.0,
+          "placeholder_counts": {},
+          "placeholder_total": 0,
+          "placeholder_tokens_found": [],
+          "sentinel_counts": {},
+          "sentinel_total": 0,
+          "out_of_range_row_ids": [],
+          "is_target": false,
+          "is_ordered_category": false,
+          "config_ordinal": false,
+          "config_role": "auto",
+          "role": "regressor",
+          "rule_type": "continuous",
+          "mixed_type": false,
+          "exclude_reason": null
+        },
+        "Outcome": {
+          "dtype": "int64",
+          "feature_type": "Boolean",
+          "subtype": "binary",
+          "type_reason": "two values from yes/no vocabulary",
+          "n_unique": 2,
+          "n_non_missing": 768,
+          "unique_ratio": 0.0026,
+          "is_text": false,
+          "numeric_parse_ratio": 0.0,
+          "datetime_parse_ratio": 0.0,
+          "placeholder_counts": {},
+          "placeholder_total": 0,
+          "placeholder_tokens_found": [],
+          "sentinel_counts": {},
+          "sentinel_total": 0,
+          "out_of_range_row_ids": [],
+          "is_target": true,
+          "is_ordered_category": false,
+          "config_ordinal": false,
+          "config_role": "auto",
+          "role": "target",
+          "rule_type": "boolean",
+          "mixed_type": false,
+          "exclude_reason": null
+        }
+      },
+      "notes": []
+    },
+    "duplicates": {
+      "columns_compared": [
+        "Pregnancies",
+        "Glucose",
+        "BloodPressure",
+        "SkinThickness",
+        "Insulin",
+        "BMI",
+        "DiabetesPedigreeFunction",
+        "Age",
+        "Outcome"
+      ],
+      "n_exact_duplicates": 0,
+      "exact_groups": [],
+      "extra_copy_row_ids": [],
+      "n_partial_only": 0,
+      "partial_groups": [],
+      "key_conflicts": null,
+      "notes": [
+        "No duplicate_key_columns in the config: key conflicts not checked (R2.4)"
+      ]
+    },
+    "categories": {
+      "columns_checked": [],
+      "label_variants": {},
+      "label_mapping": {},
+      "typo_candidates": {},
+      "typo_mapping": {},
+      "category_counts": {},
+      "notes": [
+        "No text categorical columns (R3.1): nothing to check"
+      ]
+    },
+    "missing": {
+      "columns_analysed": [
+        "Pregnancies",
+        "Glucose",
+        "BloodPressure",
+        "SkinThickness",
+        "Insulin",
+        "BMI",
+        "DiabetesPedigreeFunction",
+        "Age",
+        "Outcome"
+      ],
+      "total_missing_cells": 652,
+      "rows_with_missing": 376,
+      "rows_with_missing_pct": 48.96,
+      "columns": {
+        "Glucose": {
+          "missing_count": 5,
+          "missing_pct": 0.65,
+          "mnar_suspected": null
+        },
+        "BloodPressure": {
+          "missing_count": 35,
+          "missing_pct": 4.56,
+          "mnar_suspected": null
+        },
+        "SkinThickness": {
+          "missing_count": 227,
+          "missing_pct": 29.56,
+          "mnar_suspected": null
+        },
+        "Insulin": {
+          "missing_count": 374,
+          "missing_pct": 48.7,
+          "mnar_suspected": null
+        },
+        "BMI": {
+          "missing_count": 11,
+          "missing_pct": 1.43,
+          "mnar_suspected": null
+        }
+      },
+      "numeric_has_missing": true,
+      "categorical_has_missing": false,
+      "target_missing_row_ids": [],
+      "missing_together": [
+        {
+          "columns": [
+            "Insulin",
+            "SkinThickness"
+          ],
+          "corr": 0.665
+        }
+      ],
+      "patterns": {
+        "n_patterns": 11,
+        "top": [
+          {
+            "missing_in": [],
+            "rows": 392
+          },
+          {
+            "missing_in": [
+              "SkinThickness",
+              "Insulin"
+            ],
+            "rows": 192
+          },
+          {
+            "missing_in": [
+              "Insulin"
+            ],
+            "rows": 140
+          },
+          {
+            "missing_in": [
+              "BloodPressure",
+              "SkinThickness",
+              "Insulin"
+            ],
+            "rows": 26
+          },
+          {
+            "missing_in": [
+              "BloodPressure",
+              "SkinThickness",
+              "Insulin",
+              "BMI"
+            ],
+            "rows": 7
+          },
+          {
+            "missing_in": [
+              "Glucose",
+              "Insulin"
+            ],
+            "rows": 4
+          },
+          {
+            "missing_in": [
+              "SkinThickness",
+              "Insulin",
+              "BMI"
+            ],
+            "rows": 2
+          },
+          {
+            "missing_in": [
+              "BloodPressure",
+              "Insulin"
+            ],
+            "rows": 2
+          },
+          {
+            "missing_in": [
+              "Insulin",
+              "BMI"
+            ],
+            "rows": 1
+          },
+          {
+            "missing_in": [
+              "Glucose"
+            ],
+            "rows": 1
+          }
+        ]
+      },
+      "is_mcar": null,
+      "mcar": {
+        "test": "Little",
+        "alpha": 0.05,
+        "p_value": null,
+        "note": "MCARAssessment: NEEDS PACKAGE -> fact stored as null (G9)"
+      },
+      "mar": {
+        "status": "TODO",
+        "note": "R4.6: rule written later"
+      },
+      "plots": {
+        "pie": {
+          "Glucose": "plots/step4/base/pie_Glucose.png",
+          "BloodPressure": "plots/step4/base/pie_BloodPressure.png",
+          "SkinThickness": "plots/step4/base/pie_SkinThickness.png",
+          "Insulin": "plots/step4/base/pie_Insulin.png",
+          "BMI": "plots/step4/base/pie_BMI.png"
+        },
+        "bar": "plots/step4/base/missing_pct_bar.png"
+      },
+      "notes": [
+        "MCARAssessment: NEEDS PACKAGE -> fact stored as null (G9)"
+      ]
+    }
+  },
+  "schemas": {}
+}

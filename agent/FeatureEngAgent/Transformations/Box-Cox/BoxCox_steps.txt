@@ -1,0 +1,74 @@
+Combined Steps: Box-Cox Transformation Using scipy.stats.boxcox_llf()
+(source: "Box-Cox transformation steps.pdf"; API in boxcox_llf.py shown in [ ])
+
+1. Variable Identification                                  [VariableIdentification]
+   - Identify numerical independent variables (regressors: X1, X2, ..., Xn).
+   - Identify the dependent variable (target: Y).
+   - Select continuous numerical variables for transformation.
+
+2. Data Validation                                          [DataValidation]
+   - Check missing values (NaN).
+   - Check infinite values (+Inf, -Inf).
+   - Check zero and negative values.
+   - Ensure all selected variables contain strictly positive values.
+   - Apply a suitable positive shift where necessary.
+
+3. Original Distribution Analysis                           [DistributionAnalysis(label="original")]
+   - Calculate mean, median, standard deviation.
+   - Calculate skewness and kurtosis.
+   - Generate histogram and KDE plots.
+   - Record distribution statistics for all selected regressors and target.
+
+4. Lambda Optimization                                      [LambdaOptimization]
+   - Define candidate lambda range (e.g., -3 to +3), step 0.25.
+   - Generate candidate lambda values.
+   - Calculate log-likelihood using scipy.stats.boxcox_llf(lambda, data) independently
+     for each selected regressor and target.
+   - Identify the lambda that maximizes log-likelihood for each variable.
+   - Store individual optimal lambda values.
+
+5. Apply Box-Cox Transformation                             [ApplyBoxCox]
+   - Apply Box-Cox transformation using the optimal lambda for each selected regressor.
+   - Apply Box-Cox transformation using the optimal lambda for the target variable.
+   - Preserve original variables.
+   - Store lambda and shift parameters.
+
+6. Post-Transformation Distribution Analysis                [PostTransformationAnalysis]
+   - Calculate transformed mean, median and standard deviation.
+   - Calculate transformed skewness and kurtosis.
+   - Generate histogram and KDE plots.
+   - Compare original and transformed distributions.
+   - Evaluate reduction in skewness.
+   - Perform normality testing if required.
+
+7. Multicollinearity Analysis                               [MulticollinearityAnalysis]
+   - Calculate correlation matrix after transformation.
+   - Compare original and transformed correlation matrices.
+   - Calculate VIF for transformed regressors.
+   - Identify highly correlated regressors.
+
+8. Regression Model Validation                              [RegressionModelValidation]
+   - Train multiple linear regression using transformed regressors and target.
+     Default models: statsmodels OLS and sklearn LinearRegression.
+     User-provided models: [UserProvidedRegressionsModels]  -> TODO
+   - Evaluate R², Adjusted R², RMSE and MAE.
+   - Perform residual analysis.
+   - Check residual normality, linearity and heteroscedasticity.
+   - Compare model performance before and after transformation.
+
+9. Inverse Transformation                                   [InverseTransformation]
+   - Retrieve the stored target lambda.
+   - Apply inverse Box-Cox transformation to predicted target values.
+   - Reverse the positive shift, if applied.
+   - Evaluate predictions on the original target scale.
+
+Important: Optimize lambda independently for every variable. boxcox_llf() estimates the
+likelihood for a specified lambda; use an optimization or grid-search procedure to identify
+the maximum-likelihood lambda.
+
+Run all steps: BoxCoxPipeline(df, target="<target column>")
+Plots saved to out_dir (default "boxcox_plots"):
+  hist_kde_original.png, lambda_loglikelihood.png, hist_kde_transformed.png,
+  hist_kde_before_after.png, qq_before_after.png, skewness_before_after.png,
+  correlation_before_after.png, residual_analysis_before_after.png,
+  actual_vs_predicted_original_scale.png

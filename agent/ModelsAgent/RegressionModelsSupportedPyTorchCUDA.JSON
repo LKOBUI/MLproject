@@ -1,0 +1,291 @@
+{
+  "title": "Regression Models Supported by PyTorch CUDA",
+  "version": "1.0",
+  "description": "Practical implementation map for running regression algorithms or their core tensor computations on NVIDIA GPUs using PyTorch CUDA or other GPU libraries.",
+  "support_levels": {
+    "pytorch_native_primitives": "PyTorch supplies GPU tensor operations, autograd and optimizers needed to build the estimator; this does not mean a dedicated estimator class is built in.",
+    "custom_pytorch_implementation": "The algorithm can be implemented with CUDA tensors, but its estimator logic must be written by the developer.",
+    "external_gpu_library": "Use a separate library with its own GPU backend; it is not a PyTorch estimator.",
+    "not_a_standard_pytorch_cuda_workflow": "No generally used native PyTorch CUDA estimator; specialized implementation or CPU-oriented statistical software is typically more practical."
+  },
+  "models": [
+    {
+      "model": "Simple Linear Regression / OLS",
+      "family": "linear",
+      "support": "pytorch_native_primitives",
+      "notes": "Can use CUDA matrix operations or optimize a differentiable least-squares loss. Classical OLS inference needs additional calculations."
+    },
+    {
+      "model": "Multiple Linear Regression / OLS",
+      "family": "linear",
+      "support": "pytorch_native_primitives",
+      "notes": "Use CUDA tensor operations; coefficient inference is not automatically provided."
+    },
+    {
+      "model": "Polynomial Regression",
+      "family": "linear_basis_expansion",
+      "support": "pytorch_native_primitives",
+      "notes": "Create polynomial features on the GPU and fit a linear model."
+    },
+    {
+      "model": "Ridge Regression",
+      "family": "regularized_linear",
+      "support": "pytorch_native_primitives",
+      "notes": "Implement L2 penalty or solve the regularized linear system."
+    },
+    {
+      "model": "Lasso Regression",
+      "family": "regularized_linear",
+      "support": "custom_pytorch_implementation",
+      "notes": "Use a suitable optimizer/proximal method; ordinary gradient descent with an L1 penalty is not identical to every solver's behavior."
+    },
+    {
+      "model": "Elastic Net Regression",
+      "family": "regularized_linear",
+      "support": "custom_pytorch_implementation",
+      "notes": "Combine L1 and L2 penalties; solver details matter."
+    },
+    {
+      "model": "Weighted Least Squares",
+      "family": "linear",
+      "support": "pytorch_native_primitives",
+      "notes": "Implement weighted objective or weighted matrix formulation."
+    },
+    {
+      "model": "Generalized Least Squares",
+      "family": "linear",
+      "support": "custom_pytorch_implementation",
+      "notes": "Requires covariance structure estimation and matrix operations."
+    },
+    {
+      "model": "Bayesian Linear Regression",
+      "family": "bayesian",
+      "support": "custom_pytorch_implementation",
+      "notes": "Can implement posterior calculations or use a probabilistic programming library with verified CUDA support."
+    },
+    {
+      "model": "Bayesian Ridge Regression",
+      "family": "bayesian",
+      "support": "custom_pytorch_implementation",
+      "notes": "Requires prior and posterior/optimization implementation."
+    },
+    {
+      "model": "Gaussian Regression (GLM)",
+      "family": "glm",
+      "support": "pytorch_native_primitives",
+      "notes": "Implement likelihood/loss and link function with CUDA tensors."
+    },
+    {
+      "model": "Binomial / Logistic Regression",
+      "family": "glm_classification",
+      "support": "pytorch_native_primitives",
+      "notes": "Binary or multinomial likelihood can be optimized with CUDA tensors."
+    },
+    {
+      "model": "Poisson Regression",
+      "family": "count_glm",
+      "support": "pytorch_native_primitives",
+      "notes": "Implement Poisson negative log-likelihood and link function."
+    },
+    {
+      "model": "Negative Binomial Regression",
+      "family": "count_glm",
+      "support": "custom_pytorch_implementation",
+      "notes": "Implement parameterization, dispersion estimation and likelihood carefully."
+    },
+    {
+      "model": "Gamma Regression",
+      "family": "glm",
+      "support": "custom_pytorch_implementation",
+      "notes": "Implement Gamma likelihood/deviance and a valid link function."
+    },
+    {
+      "model": "Inverse Gaussian Regression",
+      "family": "glm",
+      "support": "custom_pytorch_implementation",
+      "notes": "Implement likelihood and link function."
+    },
+    {
+      "model": "Tweedie Regression",
+      "family": "glm",
+      "support": "custom_pytorch_implementation",
+      "notes": "Requires careful treatment of Tweedie power parameter and likelihood."
+    },
+    {
+      "model": "Huber Regression",
+      "family": "robust",
+      "support": "pytorch_native_primitives",
+      "notes": "Use Huber loss with a linear predictor."
+    },
+    {
+      "model": "LAD / Median Regression",
+      "family": "quantile",
+      "support": "pytorch_native_primitives",
+      "notes": "Use absolute-error or pinball loss; optimization and inference require care."
+    },
+    {
+      "model": "Quantile Regression",
+      "family": "quantile",
+      "support": "pytorch_native_primitives",
+      "notes": "Pinball loss is straightforward to implement on CUDA."
+    },
+    {
+      "model": "Expectile Regression",
+      "family": "quantile",
+      "support": "custom_pytorch_implementation",
+      "notes": "Implement asymmetric squared-error objective."
+    },
+    {
+      "model": "Exponential / Logarithmic / Power Regression",
+      "family": "nonlinear",
+      "support": "pytorch_native_primitives",
+      "notes": "Implement parameterized functions and optimize with autograd; check domain constraints."
+    },
+    {
+      "model": "Sigmoid / Michaelis-Menten / Gompertz Regression",
+      "family": "nonlinear",
+      "support": "pytorch_native_primitives",
+      "notes": "Implement nonlinear function and optimize parameters with autograd."
+    },
+    {
+      "model": "Nonlinear Least Squares",
+      "family": "nonlinear",
+      "support": "pytorch_native_primitives",
+      "notes": "Use differentiable residual loss and an optimizer; this is not the same as providing a full statistical NLS package."
+    },
+    {
+      "model": "RANSAC Regression",
+      "family": "robust",
+      "support": "custom_pytorch_implementation",
+      "notes": "Sampling, consensus scoring and refitting must be implemented."
+    },
+    {
+      "model": "Theil-Sen Regression",
+      "family": "robust",
+      "support": "custom_pytorch_implementation",
+      "notes": "Pairwise slope/median procedure is computationally intensive and not a standard PyTorch estimator."
+    },
+    {
+      "model": "Decision Tree Regression",
+      "family": "tree",
+      "support": "external_gpu_library",
+      "notes": "Use a GPU tree library such as RAPIDS cuML where supported; not a standard native PyTorch estimator."
+    },
+    {
+      "model": "Random Forest Regression",
+      "family": "tree_ensemble",
+      "support": "external_gpu_library",
+      "notes": "Use a GPU tree library such as RAPIDS cuML where supported."
+    },
+    {
+      "model": "Extra Trees Regression",
+      "family": "tree_ensemble",
+      "support": "external_gpu_library",
+      "notes": "GPU availability depends on library and estimator version; verify current support."
+    },
+    {
+      "model": "Gradient Boosting Regression",
+      "family": "boosting",
+      "support": "external_gpu_library",
+      "notes": "Use a library with a supported GPU backend; conventional scikit-learn GradientBoostingRegressor is CPU-oriented."
+    },
+    {
+      "model": "XGBoost Regression",
+      "family": "boosting",
+      "support": "external_gpu_library",
+      "notes": "XGBoost provides its own CUDA-enabled tree training; this is not PyTorch."
+    },
+    {
+      "model": "LightGBM Regression",
+      "family": "boosting",
+      "support": "external_gpu_library",
+      "notes": "LightGBM has separate GPU support; backend/build and device configuration matter."
+    },
+    {
+      "model": "CatBoost Regression",
+      "family": "boosting",
+      "support": "external_gpu_library",
+      "notes": "CatBoost provides its own GPU training backend."
+    },
+    {
+      "model": "Linear / RBF / Polynomial SVR",
+      "family": "support_vector",
+      "support": "external_gpu_library",
+      "notes": "Use a GPU implementation such as cuML where supported, or build a custom differentiable formulation; PyTorch has no standard SVR estimator."
+    },
+    {
+      "model": "KNN Regression",
+      "family": "instance_based",
+      "support": "pytorch_native_primitives",
+      "notes": "Distance calculations and neighbor selection can use CUDA tensors; memory use can be substantial."
+    },
+    {
+      "model": "Radius Neighbors Regression",
+      "family": "instance_based",
+      "support": "custom_pytorch_implementation",
+      "notes": "Implement radius-based neighbor search; efficient indexing is nontrivial."
+    },
+    {
+      "model": "MLP / DNN Regression",
+      "family": "neural_network",
+      "support": "pytorch_native_primitives",
+      "notes": "Standard PyTorch modules and optimizers support CUDA."
+    },
+    {
+      "model": "RNN / LSTM / GRU Regression",
+      "family": "neural_network_time_series",
+      "support": "pytorch_native_primitives",
+      "notes": "PyTorch recurrent layers support CUDA when the installed build and hardware are compatible."
+    },
+    {
+      "model": "GAM / spline regression",
+      "family": "additive",
+      "support": "custom_pytorch_implementation",
+      "notes": "Basis functions and penalized fitting can be implemented with CUDA tensors."
+    },
+    {
+      "model": "PCR / PLS Regression",
+      "family": "dimension_reduction",
+      "support": "custom_pytorch_implementation",
+      "notes": "Linear algebra operations can run on CUDA; iterative algorithms and numerical stability need attention."
+    },
+    {
+      "model": "AR / ARDL / Dynamic Regression",
+      "family": "time_series",
+      "support": "custom_pytorch_implementation",
+      "notes": "Lag construction and optimization can use CUDA; classical statistical inference is separate."
+    },
+    {
+      "model": "ARIMAX / SARIMAX",
+      "family": "time_series",
+      "support": "not_a_standard_pytorch_cuda_workflow",
+      "notes": "Statsmodels is a common CPU-oriented choice; a GPU implementation requires custom state-space/likelihood work."
+    },
+    {
+      "model": "VAR / VECM",
+      "family": "time_series",
+      "support": "custom_pytorch_implementation",
+      "notes": "Core matrix operations can use CUDA; full estimation, diagnostics and inference need implementation."
+    },
+    {
+      "model": "Tobit / censored / truncated regression",
+      "family": "specialized_statistical",
+      "support": "custom_pytorch_implementation",
+      "notes": "Likelihood optimization can use CUDA tensors, but censoring/truncation likelihood and inference must be implemented."
+    },
+    {
+      "model": "Cox Proportional Hazards Regression",
+      "family": "survival",
+      "support": "custom_pytorch_implementation",
+      "notes": "Differentiable partial likelihood can be implemented on CUDA; ties, baseline hazard and inference require additional work."
+    }
+  ],
+  "implementation_notes": [
+    "PyTorch CUDA is a tensor-computation and automatic-differentiation platform, not a catalog of built-in classical statistical estimators.",
+    "The label pytorch_native_primitives means the model can be built from PyTorch CUDA primitives; it does not imply a ready-made estimator API.",
+    "External GPU libraries such as XGBoost, LightGBM, CatBoost and RAPIDS cuML train through their own GPU backends and are not PyTorch models.",
+    "GPU support depends on the installed package version, build options, CUDA runtime, driver and hardware. Verify compatibility in the target environment.",
+    "Classical statistical outputs such as coefficient standard errors, p-values, confidence intervals, ANOVA and diagnostic tests need separate implementation or a statistical package.",
+    "For small tabular datasets, CPU implementations may be faster due to GPU transfer and launch overhead."
+  ]
+}
