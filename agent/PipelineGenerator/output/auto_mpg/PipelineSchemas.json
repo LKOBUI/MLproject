@@ -1,0 +1,2659 @@
+{
+  "dataset": {
+    "name": "auto_mpg",
+    "path": "ml_datasets/02_mixed_reg_or_clf/auto+mpg/auto-mpg.data",
+    "target": "mpg",
+    "target_type": "continuous",
+    "n_rows": 398
+  },
+  "sources": {
+    "facts": "profile.json",
+    "choices": "planner.json"
+  },
+  "steps_included": [
+    "data_validation",
+    "duplicates",
+    "categorical_cleaning",
+    "missing_treatment",
+    "encoding",
+    "transformation"
+  ],
+  "steps_not_included_yet": [
+    "outliers",
+    "multicollinearity",
+    "scaling"
+  ],
+  "shared_steps": {
+    "data_validation": {
+      "source": "planner.json#data_validation (choices), profile.json#base.types (facts)",
+      "executor": "executor.apply_stage1",
+      "invalid_data": {
+        "n_nan_cells": 0,
+        "n_invalid_cells": 6,
+        "n_rows": 6,
+        "columns": {
+          "horsepower": {
+            "nan": 0,
+            "invalid": 6,
+            "values": {
+              "?": "6 placeholder"
+            }
+          }
+        }
+      },
+      "invalid_to_nan": {
+        "horsepower": {
+          "?": [32, 126, 330, 336, 354, 374]
+        }
+      },
+      "nan_at_read": {},
+      "placeholders_to_nan": {
+        "horsepower": [
+          "?"
+        ]
+      },
+      "sentinels_to_nan": {},
+      "range_to_nan": {},
+      "convert": {
+        "horsepower": "numeric"
+      },
+      "category_codes": {},
+      "category_labels": {
+        "origin": {
+          "1": "usa",
+          "2": "europe",
+          "3": "japan"
+        }
+      },
+      "exclude": {
+        "car_name": "identifier or free text (R1.9); keep it with keep_columns in the config"
+      },
+      "columns": {
+        "mpg": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "target",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "cylinders": {
+          "type": "Categorical",
+          "rule_type": "nominal",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "displacement": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "horsepower": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": false
+        },
+        "weight": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "acceleration": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "model_year": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "origin": {
+          "type": "Categorical",
+          "rule_type": "nominal",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "car_name": {
+          "type": "Categorical",
+          "rule_type": "nominal",
+          "role": "exclude",
+          "kind_of_column": "categorical",
+          "valid": true
+        }
+      },
+      "rules": [
+        "R1.2",
+        "R1.4",
+        "R1.9",
+        "R1.16",
+        "R1.17",
+        "R1.22",
+        "R1.23",
+        "R1.25",
+        "R1.26",
+        "R1.18"
+      ]
+    },
+    "duplicates": {
+      "source": "planner.json#duplicates (choices), profile.json#base.duplicates (facts)",
+      "executor": "executor.apply_stage2",
+      "method": "none",
+      "n_exact_duplicates": 0,
+      "exact_groups": [],
+      "removed_row_ids": [],
+      "n_removed": 0,
+      "rules": [
+        "R2.2"
+      ]
+    },
+    "categorical_cleaning": {
+      "source": "planner.json#categorical_cleaning (choices), profile.json#base.categories (facts)",
+      "executor": "executor.apply_stage3",
+      "changes_data": false,
+      "apply": [],
+      "columns_changed": [],
+      "note": null,
+      "columns_checked": [],
+      "rules": []
+    },
+    "split": {
+      "source": "planner.json#split",
+      "method": "random",
+      "n_train": 318,
+      "n_test": 80,
+      "removed_missing_target_row_ids": [],
+      "split_file": {
+        "path": "split_info.pkl",
+        "format": "pickle: dict; train_row_ids and test_row_ids are sorted int64 numpy arrays",
+        "keys": [
+          "train_row_ids",
+          "test_row_ids",
+          "method",
+          "test_size",
+          "random_state",
+          "stratify_by",
+          "sort_by",
+          "dataset"
+        ],
+        "sha256": "6af529eacffce31fd5dc9daebaa7cfe07db0d4f5f82dde4aee07b5c01a6e1ecf",
+        "load": "from planner import load_split; split = load_split('output/<name>')"
+      },
+      "use": "fit every imputer on train rows, apply it to test rows (G3)"
+    }
+  },
+  "missing_treatment": {
+    "needs": [
+      "data_validation"
+    ],
+    "note": "The cells to fill come from data validation (step 1). The duplicates step is applied first, so rows it removes are not filled (removed_by_duplicates).",
+    "missing_values_found": true,
+    "locations": {
+      "horsepower": {
+        "row_ids": [32, 126, 330, 336, 354, 374],
+        "n": 6,
+        "by_source": {
+          "nan_at_read": [],
+          "invalid": {
+            "?": [32, 126, 330, 336, 354, 374]
+          },
+          "sentinel": [],
+          "out_of_range": []
+        },
+        "removed_by_duplicates": 0,
+        "cells_to_fill": 6
+      }
+    },
+    "methods": [
+      "mean",
+      "median",
+      "mode"
+    ],
+    "skipped": {
+      "knn": "KNNImputation: TODO (KNN imputer, distance-based: on hold (your decision). Moved to KNNImputerDistanceBasedMissingValueTreatment/ because it needs feature scaling / normalization, which does not exist yet when missing values are treated. The code works; your rule will add it to planner.json later.)",
+      "drop": "MissingValueRemoval: TODO (Drop missing values: on hold (your decision, R6.16). The code works; set status to READY and R6.16 kind to choice to use it.)",
+      "mice": "IterativeImputation: TODO (MICE: on hold (your decision, R6.21). The file is a TODO stub.)",
+      "regression": "PredictiveModelBasedImputation: TODO (Regression imputation: the code works but is on hold (your decision, R6.21). Set status to READY to use it.)"
+    },
+    "not_treated": {},
+    "checks": {
+      "horsepower": "match"
+    }
+  },
+  "encoding": {
+    "status": "planned",
+    "columns": [
+      "cylinders",
+      "origin"
+    ],
+    "column_details": {
+      "cylinders": {
+        "rule_type": "nominal",
+        "uvr": 0.0126,
+        "categorical_source": "you: categorical",
+        "categories": [3, 4, 5, 6, 8],
+        "n_categories": 5,
+        "codes": [
+          {
+            "category": 3,
+            "code": 0
+          },
+          {
+            "category": 4,
+            "code": 1
+          },
+          {
+            "category": 5,
+            "code": 2
+          },
+          {
+            "category": 6,
+            "code": 3
+          },
+          {
+            "category": 8,
+            "code": 4
+          }
+        ],
+        "labels": {},
+        "test_only_categories": [],
+        "missing_cells": 0
+      },
+      "origin": {
+        "rule_type": "nominal",
+        "uvr": 0.0075,
+        "categorical_source": "you: categorical",
+        "categories": [1, 2, 3],
+        "n_categories": 3,
+        "codes": [
+          {
+            "category": 1,
+            "code": 0
+          },
+          {
+            "category": 2,
+            "code": 1
+          },
+          {
+            "category": 3,
+            "code": 2
+          }
+        ],
+        "labels": {
+          "1": "usa",
+          "2": "europe",
+          "3": "japan"
+        },
+        "test_only_categories": [],
+        "missing_cells": 0
+      }
+    },
+    "numeric_regressors_kept": [
+      "displacement",
+      "horsepower",
+      "weight",
+      "acceleration",
+      "model_year"
+    ],
+    "options": {
+      "onehot": {
+        "tool": "OneHotEncoder",
+        "params": {
+          "drop": "first",
+          "sparse_output": false,
+          "handle_unknown": "ignore"
+        },
+        "encoding_id": "E01",
+        "module": "sklearn.preprocessing",
+        "function": "OneHotEncoder",
+        "per_column": false,
+        "encoded_columns": [
+          "cylinders_4",
+          "cylinders_5",
+          "cylinders_6",
+          "cylinders_8",
+          "origin_2",
+          "origin_3"
+        ],
+        "expected_regressor_columns": 11,
+        "on_unseen_category": "all its columns are 0 (the same as the dropped reference category)"
+      }
+    },
+    "possible_datasets": {
+      "onehot": 1
+    },
+    "skipped": {
+      "ordinal": "OrdinalEncoder: ON HOLD (Your decision: One-Hot Encoding is the only active encoder. The sklearn tool works; set status to READY and R7.14 kind to choice to use it again.)",
+      "label": "LabelEncoder: ON HOLD (Your decision: One-Hot Encoding is the only active encoder. The sklearn tool works; set status to READY and R7.15 kind to choice to use it again.)",
+      "target": "TargetEncoder: TODO (On hold (your Encoding rule: todo, Heald).)",
+      "binary": "BinaryEncoding: TODO (On hold (your Encoding rule: todo, Heald). No sklearn encoder; FeatureEngAgent has BinaryEncoding.)",
+      "frequency": "FrequencyEncoding: TODO (On hold (your Encoding rule: todo, Heald). No sklearn encoder; FeatureEngAgent has FrequencyEncoding.)",
+      "hashing": "FeatureHasher: TODO (On hold (your Encoding rule: todo, Heald).)",
+      "dict_vectorizer": "DictVectorizer: TODO (On hold (your Encoding rule: todo, Heald).)"
+    },
+    "rules": [
+      "R7.12",
+      "R7.13",
+      "R7.17",
+      "R7.18"
+    ],
+    "facts_used": [
+      "base.types.columns.*.role",
+      "base.types.columns.*.rule_type",
+      "planner:data_validation.categorical.status",
+      "planner:encoding.columns"
+    ],
+    "needs": [
+      "data_validation",
+      "duplicates",
+      "categorical_cleaning",
+      "missing_treatment",
+      "split"
+    ],
+    "fit_on": "train",
+    "apply_to": "test",
+    "n_train": 318,
+    "n_test": 80,
+    "identical_options": [],
+    "total_possible_datasets": 1,
+    "distinct_datasets": 1,
+    "notes": [
+      "onehot drop='first': k-1 columns per variable; the first train category is the reference (all its columns 0) and gets no column: {'cylinders': 3, 'origin': 1}. The design matrix keeps full rank with an intercept",
+      "onehot handle_unknown='ignore' with drop='first': a test category not seen in train is all 0, the same as the reference category (sklearn warns when it happens)"
+    ],
+    "problems": []
+  },
+  "transformation": {
+    "status": "planned",
+    "computed_on": {
+      "data": "B5",
+      "rows": "train",
+      "n_train": 318,
+      "split_file": "split_info.pkl",
+      "missing_values": "left out per column (observed train values only)",
+      "note": "Lambda and statistics use train rows only (R8.9). The same lambdas are used for every missing value dataset M01..: imputed cells never enter the fit (R12.19). The Executor applies them after step 5 (encoding) to the continuous columns of the train and test rows (ApplyBoxCoxLambda); the encoded columns are never transformed. test_check shows the test rows are > 0 (R8.18)."
+    },
+    "candidates": {
+      "displacement": "regressor",
+      "horsepower": "regressor",
+      "weight": "regressor",
+      "acceleration": "regressor",
+      "model_year": "regressor",
+      "mpg": "target"
+    },
+    "train_check": {
+      "displacement": {
+        "n": 318,
+        "n_missing": 0,
+        "min": 68.0,
+        "strictly_positive": true
+      },
+      "horsepower": {
+        "n": 318,
+        "n_missing": 5,
+        "min": 46.0,
+        "strictly_positive": true
+      },
+      "weight": {
+        "n": 318,
+        "n_missing": 0,
+        "min": 1613.0,
+        "strictly_positive": true
+      },
+      "acceleration": {
+        "n": 318,
+        "n_missing": 0,
+        "min": 8.0,
+        "strictly_positive": true
+      },
+      "model_year": {
+        "n": 318,
+        "n_missing": 0,
+        "min": 70.0,
+        "strictly_positive": true
+      },
+      "mpg": {
+        "n": 318,
+        "n_missing": 0,
+        "min": 9.0,
+        "strictly_positive": true
+      }
+    },
+    "test_check": {
+      "displacement": {
+        "n": 80,
+        "n_missing": 0,
+        "min": 86.0,
+        "strictly_positive": true
+      },
+      "horsepower": {
+        "n": 80,
+        "n_missing": 1,
+        "min": 52.0,
+        "strictly_positive": true
+      },
+      "weight": {
+        "n": 80,
+        "n_missing": 0,
+        "min": 1795.0,
+        "strictly_positive": true
+      },
+      "acceleration": {
+        "n": 80,
+        "n_missing": 0,
+        "min": 8.5,
+        "strictly_positive": true
+      },
+      "model_year": {
+        "n": 80,
+        "n_missing": 0,
+        "min": 70.0,
+        "strictly_positive": true
+      },
+      "mpg": {
+        "n": 80,
+        "n_missing": 0,
+        "min": 10.0,
+        "strictly_positive": true
+      }
+    },
+    "problems": [],
+    "eligible": {
+      "displacement": "regressor",
+      "horsepower": "regressor",
+      "weight": "regressor",
+      "acceleration": "regressor",
+      "model_year": "regressor",
+      "mpg": "target"
+    },
+    "not_eligible": {},
+    "options": {
+      "boxcox": {
+        "config_flag": "B",
+        "tool": "BoxCoxAutoLambda",
+        "file": "FeatureEngAgent/Transformations/Box-Cox/box-cox.py",
+        "api": "scipy.stats.boxcox",
+        "lambda": "found automatically (maximum likelihood), one per variable",
+        "apply_tool": "ApplyBoxCoxLambda",
+        "apply_file": "FeatureEngAgent/Transformations/Box-Cox/box-cox.py",
+        "inverse_tool": "InverseBoxCox",
+        "inverse_file": "FeatureEngAgent/Transformations/Box-Cox/box-cox.py",
+        "fit_on": "train rows"
+      }
+    },
+    "lambda_naming": {
+      "rule": "<variable>_lambda",
+      "suffix": "_lambda",
+      "example": "displacement_lambda",
+      "used_in": [
+        "transformation.lambdas.<method>.<variable>.name",
+        "transformation.datasets.<id>.lambdas",
+        "transformation.distribution_metrics.after.<method>.<variable>.lambda_name"
+      ],
+      "rule_id": "R8.20"
+    },
+    "lambdas": {
+      "boxcox": {
+        "displacement": {
+          "name": "displacement_lambda",
+          "lambda": -0.26995446258939,
+          "log_likelihood_at_lambda": -1423.0713023143453,
+          "n_fit": 318,
+          "lambda_search": "automatic (maximum likelihood)"
+        },
+        "horsepower": {
+          "name": "horsepower_lambda",
+          "lambda": -0.44480222185649065,
+          "log_likelihood_at_lambda": -1088.2660923896258,
+          "n_fit": 313,
+          "lambda_search": "automatic (maximum likelihood)"
+        },
+        "weight": {
+          "name": "weight_lambda",
+          "lambda": -0.2574526418510244,
+          "log_likelihood_at_lambda": -2124.1834902397472,
+          "n_fit": 318,
+          "lambda_search": "automatic (maximum likelihood)"
+        },
+        "acceleration": {
+          "name": "acceleration_lambda",
+          "lambda": 0.5619377462508618,
+          "log_likelihood_at_lambda": -321.1335201322121,
+          "n_fit": 318,
+          "lambda_search": "automatic (maximum likelihood)"
+        },
+        "model_year": {
+          "name": "model_year_lambda",
+          "lambda": 1.5952342285709278,
+          "log_likelihood_at_lambda": -407.0106445353234,
+          "n_fit": 318,
+          "lambda_search": "automatic (maximum likelihood)"
+        },
+        "mpg": {
+          "name": "mpg_lambda",
+          "lambda": 0.15709071345792458,
+          "log_likelihood_at_lambda": -645.2049339132722,
+          "n_fit": 318,
+          "lambda_search": "automatic (maximum likelihood)"
+        }
+      }
+    },
+    "failed": {
+      "boxcox": {}
+    },
+    "configuration_table": [
+      {
+        "no": 1,
+        "B": 0,
+        "R": 0,
+        "T": 0,
+        "valid": true,
+        "output": "Original dataset only",
+        "dataset_id": "T01",
+        "available": true,
+        "reason": null
+      },
+      {
+        "no": 2,
+        "B": 0,
+        "R": 0,
+        "T": 1,
+        "valid": false,
+        "output": "No transformation method selected",
+        "dataset_id": null,
+        "available": false,
+        "reason": null
+      },
+      {
+        "no": 3,
+        "B": 0,
+        "R": 1,
+        "T": 0,
+        "valid": false,
+        "output": "No transformation method selected",
+        "dataset_id": null,
+        "available": false,
+        "reason": null
+      },
+      {
+        "no": 4,
+        "B": 0,
+        "R": 1,
+        "T": 1,
+        "valid": false,
+        "output": "No transformation method selected",
+        "dataset_id": null,
+        "available": false,
+        "reason": null
+      },
+      {
+        "no": 9,
+        "B": 1,
+        "R": 0,
+        "T": 0,
+        "valid": true,
+        "output": "Original dataset only",
+        "dataset_id": "T01",
+        "available": true,
+        "reason": "same dataset as row 1 (baseline)"
+      },
+      {
+        "no": 10,
+        "B": 1,
+        "R": 0,
+        "T": 1,
+        "valid": true,
+        "output": "Target-transformed dataset",
+        "dataset_id": "T10",
+        "available": true,
+        "reason": null
+      },
+      {
+        "no": 11,
+        "B": 1,
+        "R": 1,
+        "T": 0,
+        "valid": true,
+        "output": "Regressor-transformed dataset",
+        "dataset_id": "T11",
+        "available": true,
+        "reason": null
+      },
+      {
+        "no": 12,
+        "B": 1,
+        "R": 1,
+        "T": 1,
+        "valid": true,
+        "output": "Regressors + target transformed",
+        "dataset_id": null,
+        "available": false,
+        "reason": "ON HOLD (your decision, R8.21)",
+        "on_hold": true
+      }
+    ],
+    "datasets": {
+      "T01": {
+        "variant": "original X + original y",
+        "method": "none",
+        "baseline": true,
+        "config_rows": [1, 9],
+        "regressors_transformed": [],
+        "target_transformed": false,
+        "lambdas": {}
+      },
+      "T10": {
+        "variant": "original X + transformed y",
+        "method": "boxcox",
+        "baseline": false,
+        "config_rows": [10],
+        "regressors_transformed": [],
+        "target_transformed": true,
+        "lambdas": {
+          "mpg_lambda": 0.15709071345792458
+        },
+        "fit_on": "train rows",
+        "apply_to_test": "the same lambdas (R8.9)",
+        "distribution_plots": "transformation.distribution_plots.boxcox"
+      },
+      "T11": {
+        "variant": "transformed X + original y",
+        "method": "boxcox",
+        "baseline": false,
+        "config_rows": [11],
+        "regressors_transformed": [
+          "displacement",
+          "horsepower",
+          "weight",
+          "acceleration",
+          "model_year"
+        ],
+        "target_transformed": false,
+        "lambdas": {
+          "displacement_lambda": -0.26995446258939,
+          "horsepower_lambda": -0.44480222185649065,
+          "weight_lambda": -0.2574526418510244,
+          "acceleration_lambda": 0.5619377462508618,
+          "model_year_lambda": 1.5952342285709278
+        },
+        "fit_on": "train rows",
+        "apply_to_test": "the same lambdas (R8.9)",
+        "distribution_plots": "transformation.distribution_plots.boxcox"
+      }
+    },
+    "on_hold": {
+      "T12": "transformed X + transformed y: ON HOLD (your decision, R8.21). Your table plans X only (T11), y only (T10) and none (T01). The tools work (ApplyBoxCoxLambda); add (1, 1) to planner.VARIANTS to plan it again."
+    },
+    "possible_datasets": {
+      "baseline": 1,
+      "boxcox": 2,
+      "total": 3
+    },
+    "distribution_metrics": {
+      "computed_on": "train rows of B5 (missing values left out per column)",
+      "skewness": "scipy.stats.skew (normal = 0)",
+      "kurtosis": "scipy.stats.kurtosis(fisher=False), Pearson (normal = 3)",
+      "result_rule": "improved = abs(skewness) reduced and kurtosis closer to 3; not_improved = neither; inconclusive = only one (R8.11)",
+      "source": "transformation.statistical_validation.records (same values)",
+      "alpha": 0.05,
+      "before": {
+        "displacement": {
+          "role": "regressor",
+          "skewness": 0.7087264725122958,
+          "kurtosis": 2.2804930088785285
+        },
+        "horsepower": {
+          "role": "regressor",
+          "skewness": 1.0878963430718862,
+          "kurtosis": 3.7481871530664006
+        },
+        "weight": {
+          "role": "regressor",
+          "skewness": 0.5005995377553415,
+          "kurtosis": 2.2061978547880368
+        },
+        "acceleration": {
+          "role": "regressor",
+          "skewness": 0.26335572768169746,
+          "kurtosis": 3.236343438534084
+        },
+        "model_year": {
+          "role": "regressor",
+          "skewness": -0.06528647623576038,
+          "kurtosis": 1.8707236215546046
+        },
+        "mpg": {
+          "role": "target",
+          "skewness": 0.46473163189460265,
+          "kurtosis": 2.434479874181235
+        }
+      },
+      "after": {
+        "boxcox": {
+          "mpg": {
+            "lambda_name": "mpg_lambda",
+            "lambda": 0.15709071345792458,
+            "skewness_before": 0.46473163189460265,
+            "skewness_after": -0.015741251569397475,
+            "kurtosis_before": 2.434479874181235,
+            "kurtosis_after": 2.1202528063578927,
+            "absolute_skewness_reduced": true,
+            "kurtosis_distance_to_3_reduced": false,
+            "distribution_validation_result": "inconclusive"
+          },
+          "displacement": {
+            "lambda_name": "displacement_lambda",
+            "lambda": -0.26995446258939,
+            "skewness_before": 0.7087264725122958,
+            "skewness_after": 0.06582649793298247,
+            "kurtosis_before": 2.2804930088785285,
+            "kurtosis_after": 1.6369559288457782,
+            "absolute_skewness_reduced": true,
+            "kurtosis_distance_to_3_reduced": false,
+            "distribution_validation_result": "inconclusive"
+          },
+          "horsepower": {
+            "lambda_name": "horsepower_lambda",
+            "lambda": -0.44480222185649065,
+            "skewness_before": 1.0878963430718862,
+            "skewness_after": 0.022387672314482368,
+            "kurtosis_before": 3.7481871530664006,
+            "kurtosis_after": 2.619461794403633,
+            "absolute_skewness_reduced": true,
+            "kurtosis_distance_to_3_reduced": true,
+            "distribution_validation_result": "improved"
+          },
+          "weight": {
+            "lambda_name": "weight_lambda",
+            "lambda": -0.2574526418510244,
+            "skewness_before": 0.5005995377553415,
+            "skewness_after": 0.026658184906722546,
+            "kurtosis_before": 2.2061978547880368,
+            "kurtosis_after": 1.8921940210782364,
+            "absolute_skewness_reduced": true,
+            "kurtosis_distance_to_3_reduced": false,
+            "distribution_validation_result": "inconclusive"
+          },
+          "acceleration": {
+            "lambda_name": "acceleration_lambda",
+            "lambda": 0.5619377462508618,
+            "skewness_before": 0.26335572768169746,
+            "skewness_after": 0.007584523356778233,
+            "kurtosis_before": 3.236343438534084,
+            "kurtosis_after": 3.2101912351854818,
+            "absolute_skewness_reduced": true,
+            "kurtosis_distance_to_3_reduced": true,
+            "distribution_validation_result": "improved"
+          },
+          "model_year": {
+            "lambda_name": "model_year_lambda",
+            "lambda": 1.5952342285709278,
+            "skewness_before": -0.06528647623576038,
+            "skewness_after": -0.0286620425254593,
+            "kurtosis_before": 1.8707236215546046,
+            "kurtosis_after": 1.8658422123995007,
+            "absolute_skewness_reduced": true,
+            "kurtosis_distance_to_3_reduced": false,
+            "distribution_validation_result": "inconclusive"
+          }
+        }
+      }
+    },
+    "statistical_validation": {
+      "module": "FeatureEngAgent/Transformations/TransformationsStatisticalValidation.py",
+      "computed_on": "train rows (missing values left out per column)",
+      "alpha": 0.05,
+      "kurtosis": "Pearson (scipy.stats.kurtosis(fisher=False)); normal = 3",
+      "distribution_tests": [
+        {
+          "no": 1,
+          "test": "Skewness",
+          "api": "scipy.stats.skew()",
+          "purpose": "Measure distribution asymmetry",
+          "priority": "Mandatory"
+        },
+        {
+          "no": 2,
+          "test": "Kurtosis",
+          "api": "scipy.stats.kurtosis()",
+          "purpose": "Measure distribution tail characteristics",
+          "priority": "Mandatory"
+        },
+        {
+          "no": 3,
+          "test": "Shapiro-Wilk Test",
+          "api": "scipy.stats.shapiro()",
+          "purpose": "Test normality",
+          "priority": "Recommended"
+        },
+        {
+          "no": 4,
+          "test": "D'Agostino-Pearson K^2 Test",
+          "api": "scipy.stats.normaltest()",
+          "purpose": "Test normality using skewness and kurtosis",
+          "priority": "Recommended"
+        },
+        {
+          "no": 5,
+          "test": "Anderson-Darling Test",
+          "api": "scipy.stats.anderson()",
+          "purpose": "Evaluate goodness of fit to normal distribution",
+          "priority": "Recommended"
+        },
+        {
+          "no": 6,
+          "test": "Jarque-Bera Test",
+          "api": "scipy.stats.jarque_bera()",
+          "purpose": "Test normality based on skewness and kurtosis",
+          "priority": "Recommended"
+        }
+      ],
+      "comparison_methods": [
+        {
+          "no": 1,
+          "method": "Mean",
+          "api": "np.mean()",
+          "purpose": "Compare central tendency"
+        },
+        {
+          "no": 2,
+          "method": "Median",
+          "api": "np.median()",
+          "purpose": "Compare central tendency"
+        },
+        {
+          "no": 3,
+          "method": "Standard Deviation",
+          "api": "np.std()",
+          "purpose": "Compare dispersion"
+        },
+        {
+          "no": 4,
+          "method": "Interquartile Range",
+          "api": "scipy.stats.iqr()",
+          "purpose": "Compare distribution spread"
+        },
+        {
+          "no": 5,
+          "method": "Minimum / Maximum",
+          "api": "np.min(), np.max()",
+          "purpose": "Compare data range"
+        }
+      ],
+      "result_rule": "improved = abs(skewness) reduced and kurtosis closer to 3; not_improved = neither; inconclusive = only one, or a value missing (R8.11)",
+      "columns": [
+        "dataset_id",
+        "dataset_variant",
+        "variable_name",
+        "variable_role",
+        "transformation_method",
+        "transformation_applied",
+        "lambda_value",
+        "transformation_status",
+        "skip_or_failure_reason",
+        "skewness_before",
+        "skewness_after",
+        "kurtosis_before",
+        "kurtosis_after",
+        "mean_before",
+        "mean_after",
+        "std_before",
+        "std_after",
+        "variance_before",
+        "variance_after",
+        "iqr_before",
+        "iqr_after",
+        "minimum_before",
+        "minimum_after",
+        "maximum_before",
+        "maximum_after",
+        "shapiro_wilk_statistic_before",
+        "shapiro_wilk_pvalue_before",
+        "dagostino_k2_statistic_before",
+        "dagostino_k2_pvalue_before",
+        "anderson_darling_statistic_before",
+        "anderson_darling_critical_values_before",
+        "anderson_darling_significance_levels_before",
+        "jarque_bera_statistic_before",
+        "jarque_bera_pvalue_before",
+        "shapiro_wilk_statistic_after",
+        "shapiro_wilk_pvalue_after",
+        "dagostino_k2_statistic_after",
+        "dagostino_k2_pvalue_after",
+        "anderson_darling_statistic_after",
+        "anderson_darling_critical_values_after",
+        "anderson_darling_significance_levels_after",
+        "jarque_bera_statistic_after",
+        "jarque_bera_pvalue_after",
+        "absolute_skewness_reduced",
+        "kurtosis_distance_to_3_reduced",
+        "normality_test_summary_before",
+        "normality_test_summary_after",
+        "distribution_validation_result",
+        "validation_notes"
+      ],
+      "records": {
+        "ref": "planner.json#transformation.statistical_validation.records",
+        "n_records": 18
+      }
+    },
+    "distribution_plots": {
+      "module": "FeatureEngAgent/Transformations/TransformationsDistributionValidationPlots.py",
+      "plot_types": [
+        {
+          "no": 1,
+          "plot": "Histogram + KDE Plot",
+          "purpose": "Evaluate distribution shape and skewness",
+          "comparison": "Original vs Box-Cox transformed regressor",
+          "expected": "Reduced skewness and more symmetric distribution"
+        },
+        {
+          "no": 2,
+          "plot": "Q-Q Plot",
+          "purpose": "Evaluate deviation from normal distribution",
+          "comparison": "Original vs Box-Cox transformed regressor",
+          "expected": "Points closer to theoretical reference line"
+        },
+        {
+          "no": 3,
+          "plot": "Box Plot",
+          "purpose": "Compare median, IQR and outliers",
+          "comparison": "Original vs Box-Cox transformed regressor",
+          "expected": "Better visibility of distribution spread and extreme values"
+        },
+        {
+          "no": 4,
+          "plot": "Skewness Comparison Plot",
+          "purpose": "Evaluate improvement in distribution asymmetry",
+          "comparison": "Original vs transformed skewness",
+          "expected": "Absolute skewness closer to 0"
+        },
+        {
+          "no": 5,
+          "plot": "Kurtosis Comparison Plot",
+          "purpose": "Evaluate changes in tail heaviness",
+          "comparison": "Original vs transformed kurtosis",
+          "expected": "Kurtosis closer to 3 (Pearson)"
+        }
+      ],
+      "read_by": "Models agent and LLM reviewer",
+      "boxcox": {
+        "folder": "plots/step8/boxcox",
+        "variables": {
+          "displacement": {
+            "hist_kde": "plots/step8/boxcox/hist_kde_displacement.png",
+            "qq": "plots/step8/boxcox/qq_displacement.png",
+            "box": "plots/step8/boxcox/box_displacement.png"
+          },
+          "horsepower": {
+            "hist_kde": "plots/step8/boxcox/hist_kde_horsepower.png",
+            "qq": "plots/step8/boxcox/qq_horsepower.png",
+            "box": "plots/step8/boxcox/box_horsepower.png"
+          },
+          "weight": {
+            "hist_kde": "plots/step8/boxcox/hist_kde_weight.png",
+            "qq": "plots/step8/boxcox/qq_weight.png",
+            "box": "plots/step8/boxcox/box_weight.png"
+          },
+          "acceleration": {
+            "hist_kde": "plots/step8/boxcox/hist_kde_acceleration.png",
+            "qq": "plots/step8/boxcox/qq_acceleration.png",
+            "box": "plots/step8/boxcox/box_acceleration.png"
+          },
+          "model_year": {
+            "hist_kde": "plots/step8/boxcox/hist_kde_model_year.png",
+            "qq": "plots/step8/boxcox/qq_model_year.png",
+            "box": "plots/step8/boxcox/box_model_year.png"
+          },
+          "mpg": {
+            "hist_kde": "plots/step8/boxcox/hist_kde_mpg.png",
+            "qq": "plots/step8/boxcox/qq_mpg.png",
+            "box": "plots/step8/boxcox/box_mpg.png"
+          }
+        },
+        "skewness_comparison": "plots/step8/boxcox/skewness_comparison.png",
+        "kurtosis_comparison": "plots/step8/boxcox/kurtosis_comparison.png"
+      }
+    },
+    "regression_validation": {
+      "status": "TODO: run by the Models agent",
+      "run_by": "Models agent",
+      "when": "After transforming the selected regressors, refit the regression model and compare the following:",
+      "compare": "each transformed dataset (transformation.datasets) against T01, the original baseline",
+      "tests": [
+        {
+          "test": "Breusch-Pagan",
+          "purpose": "Heteroscedasticity",
+          "desired_result": "No significant evidence",
+          "suggested_api": "statsmodels.stats.diagnostic.het_breuschpagan"
+        },
+        {
+          "test": "White Test",
+          "purpose": "Heteroscedasticity",
+          "desired_result": "No significant evidence",
+          "suggested_api": "statsmodels.stats.diagnostic.het_white"
+        },
+        {
+          "test": "Ramsey RESET",
+          "purpose": "Functional-form specification",
+          "desired_result": "No significant evidence of misspecification",
+          "suggested_api": "statsmodels.stats.diagnostic.linear_reset"
+        },
+        {
+          "test": "VIF",
+          "purpose": "Multicollinearity",
+          "desired_result": "Acceptable VIF",
+          "suggested_api": "statsmodels.stats.outliers_influence.variance_inflation_factor",
+          "thresholds": {
+            "moderate": 5,
+            "high": 10
+          }
+        },
+        {
+          "test": "Cook's Distance",
+          "purpose": "Influential observations",
+          "desired_result": "No problematic influence",
+          "suggested_api": "statsmodels OLSInfluence(results).cooks_distance",
+          "threshold": "4/n"
+        },
+        {
+          "test": "Durbin-Watson",
+          "purpose": "Residual autocorrelation",
+          "desired_result": "Around 2, where applicable",
+          "suggested_api": "statsmodels.stats.stattools.durbin_watson"
+        },
+        {
+          "test": "Residual normality",
+          "purpose": "Residual distribution",
+          "desired_result": "Approximately normal, especially for small-sample inference",
+          "suggested_api": "scipy.stats.shapiro / scipy.stats.jarque_bera on the residuals"
+        }
+      ],
+      "target_transformed": "When the target is transformed (T10; T12 X+y on hold, R8.21), compare errors on the original scale: back-transform the predictions with InverseBoxCox (box-cox.py) and the target lambda in transformation.lambdas."
+    },
+    "regression_diagnostic_plots": {
+      "status": "TODO: run by the Models agent (needs a fitted model)",
+      "run_by": "Models agent",
+      "when": "Generate these after applying transformations and refitting the regression model.",
+      "plots": [
+        {
+          "no": 6,
+          "plot": "Residuals vs Fitted Plot",
+          "purpose": "Detect nonlinearity and heteroscedasticity",
+          "expected": "Random scatter around zero"
+        },
+        {
+          "no": 7,
+          "plot": "Scale-Location Plot",
+          "purpose": "Evaluate constant residual variance",
+          "expected": "Approximately horizontal pattern"
+        },
+        {
+          "no": 8,
+          "plot": "Residual Q-Q Plot",
+          "purpose": "Evaluate residual normality",
+          "expected": "Points approximately follow reference line"
+        },
+        {
+          "no": 9,
+          "plot": "Cook's Distance Plot",
+          "purpose": "Identify influential observations",
+          "expected": "No excessively influential observations"
+        }
+      ]
+    },
+    "skipped": {
+      "yeo_johnson": "YeoJohnsonTransformation: TODO (Power / target transformation: supports zero and negative values)",
+      "quantile": "QuantileTransformation: TODO (Distribution transformations: QuantileTransformer (as a target transformation: not planned))",
+      "normal_score": "NormalScoreTransformation: TODO (Distribution transformations: scipy.stats.norm.ppf())",
+      "rank": "RankTransformation: TODO (Distribution transformations: scipy.stats.rankdata())",
+      "ecdf": "EmpiricalCDFTransformation: TODO (Distribution transformations: scipy.stats.ecdf())",
+      "gaussian": "GaussianTransformation: TODO (Distribution transformations: QuantileTransformer(output_distribution='normal'))",
+      "uniform": "UniformTransformation: TODO (Distribution transformations: QuantileTransformer(output_distribution='uniform'))",
+      "absolute": "AbsoluteTransformation: NOT PLANNED (Mathematical transformations: |x|)",
+      "exponential": "ExponentialTransformation: NOT PLANNED (Mathematical transformations: e^x)",
+      "square": "SquareTransformation: NOT PLANNED (Mathematical transformations: x^2)",
+      "cube": "CubeTransformation: NOT PLANNED (Mathematical transformations: x^3)",
+      "polynomial": "PolynomialTransformation: NOT PLANNED (Mathematical transformations: x^n)",
+      "interaction": "InteractionTransformation: NOT PLANNED (Mathematical transformations: x1 * x2)",
+      "spline": "SplineTransformation: NOT PLANNED (Mathematical transformations: piecewise polynomial)",
+      "binning": "BinningDiscretization: NOT PLANNED (Mathematical transformations: continuous to intervals)",
+      "first_differencing": "FirstDifferencing: NOT PLANNED (Time-series transformations: remove linear trend)",
+      "seasonal_differencing": "SeasonalDifferencing: NOT PLANNED (Time-series transformations: remove seasonal patterns)",
+      "lag": "LagTransformation: NOT PLANNED (Time-series transformations: create historical features)",
+      "rolling_mean": "RollingMean: NOT PLANNED (Time-series transformations: smooth fluctuations)",
+      "rolling_std": "RollingStandardDeviation: NOT PLANNED (Time-series transformations: measure volatility)",
+      "pct_change": "PercentageChange: NOT PLANNED (Time-series transformations: measure relative changes)",
+      "log_returns": "LogReturns: NOT PLANNED (Time-series transformations: financial time-series analysis)"
+    },
+    "rules": [
+      "R8.2",
+      "R8.3",
+      "R8.12",
+      "R8.14",
+      "R8.4",
+      "R8.5"
+    ],
+    "facts_used": [
+      "base.types.columns.*.role",
+      "base.types.columns.*.rule_type",
+      "planner:data_validation.categorical.status",
+      "base.types.target_type",
+      "planner:transformation.train_check.*.strictly_positive",
+      "planner:transformation.eligible"
+    ]
+  },
+  "combinations": {
+    "missing_treatment": [
+      "M01 mean",
+      "M02 median",
+      "M03 mode"
+    ],
+    "encoding": [
+      "E01 onehot"
+    ],
+    "transformation": [
+      "T01 none",
+      "T10 boxcox: original X + transformed y",
+      "T11 boxcox: transformed X + original y"
+    ],
+    "chain": "missing_treatment (step 4) -> encoding (step 5) -> transformation (step 6)",
+    "formula": "3 missing value dataset(s) x 1 encoding option(s) x 3 transformation dataset(s) = 9",
+    "schema_ids": "M01-E01-T01 .. M03-E01-T11",
+    "distinct_note": "every schema gives a different dataset",
+    "transformation_note": "3 transformation datasets, not 3 lambda values: T01 none, then standard Box-Cox on y (T10) or X (T11), one lambda per variable, fitted on the observed train values and used for every missing value dataset (R12.19). On hold: T12 (R8.21).",
+    "distinct_datasets": 9
+  },
+  "total_possible_datasets": 9,
+  "Ndtst": 9,
+  "schemas": [
+    {
+      "schema_id": "M01-E01-T01",
+      "parent": "base",
+      "missing_treatment": "mean",
+      "encoding": "onehot",
+      "transformation": "T01",
+      "steps": [
+        {
+          "order": 1,
+          "stage": "data_validation",
+          "ref": "shared_steps.data_validation"
+        },
+        {
+          "order": 2,
+          "stage": "duplicates",
+          "ref": "shared_steps.duplicates"
+        },
+        {
+          "order": 3,
+          "stage": "categorical_cleaning",
+          "ref": "shared_steps.categorical_cleaning"
+        },
+        {
+          "order": 4,
+          "stage": "missing_treatment",
+          "tool": "MeanMedianModeImputer",
+          "path": "MissingValueTreatmentMethods/MeanMedianModeImputer.py",
+          "function": "MeanMedianModeImputer",
+          "params": {
+            "method": "mean"
+          },
+          "columns": [
+            "displacement",
+            "horsepower",
+            "weight",
+            "acceleration",
+            "model_year"
+          ],
+          "fill": {
+            "horsepower": "missing_treatment.locations.horsepower"
+          },
+          "fit_on": "train",
+          "apply_to": "test",
+          "split": "shared_steps.split"
+        },
+        {
+          "order": 5,
+          "stage": "encoding",
+          "option": "encoding.options.onehot",
+          "tool": "OneHotEncoder",
+          "module": "sklearn.preprocessing",
+          "function": "OneHotEncoder",
+          "params": {
+            "drop": "first",
+            "sparse_output": false,
+            "handle_unknown": "ignore"
+          },
+          "per_column": false,
+          "columns": [
+            "cylinders",
+            "origin"
+          ],
+          "keep": [
+            "displacement",
+            "horsepower",
+            "weight",
+            "acceleration",
+            "model_year"
+          ],
+          "expected_regressor_columns": 11,
+          "fit_on": "train",
+          "apply_to": "test",
+          "split": "shared_steps.split"
+        },
+        {
+          "order": 6,
+          "stage": "transformation",
+          "input": "the output of step 5 (encoding): encoded categorical regressors, numeric regressors and the target",
+          "tool": null,
+          "reason": "baseline: X and y not transformed (R8.1, rule 7)",
+          "dataset": "transformation.datasets.T01",
+          "distribution_metrics": {
+            "displacement": {
+              "transformed": false,
+              "skewness_before": 0.7087264725122958,
+              "skewness_after": 0.7087264725122958,
+              "kurtosis_before": 2.2804930088785285,
+              "kurtosis_after": 2.2804930088785285
+            },
+            "horsepower": {
+              "transformed": false,
+              "skewness_before": 1.0878963430718862,
+              "skewness_after": 1.0878963430718862,
+              "kurtosis_before": 3.7481871530664006,
+              "kurtosis_after": 3.7481871530664006
+            },
+            "weight": {
+              "transformed": false,
+              "skewness_before": 0.5005995377553415,
+              "skewness_after": 0.5005995377553415,
+              "kurtosis_before": 2.2061978547880368,
+              "kurtosis_after": 2.2061978547880368
+            },
+            "acceleration": {
+              "transformed": false,
+              "skewness_before": 0.26335572768169746,
+              "skewness_after": 0.26335572768169746,
+              "kurtosis_before": 3.236343438534084,
+              "kurtosis_after": 3.236343438534084
+            },
+            "model_year": {
+              "transformed": false,
+              "skewness_before": -0.06528647623576038,
+              "skewness_after": -0.06528647623576038,
+              "kurtosis_before": 1.8707236215546046,
+              "kurtosis_after": 1.8707236215546046
+            },
+            "mpg": {
+              "transformed": false,
+              "skewness_before": 0.46473163189460265,
+              "skewness_after": 0.46473163189460265,
+              "kurtosis_before": 2.434479874181235,
+              "kurtosis_after": 2.434479874181235
+            }
+          },
+          "untouched_encoded_columns": [
+            "cylinders_4",
+            "cylinders_5",
+            "cylinders_6",
+            "cylinders_8",
+            "origin_2",
+            "origin_3"
+          ]
+        }
+      ]
+    },
+    {
+      "schema_id": "M01-E01-T10",
+      "parent": "base",
+      "missing_treatment": "mean",
+      "encoding": "onehot",
+      "transformation": "T10 boxcox",
+      "steps": [
+        {
+          "order": 1,
+          "stage": "data_validation",
+          "ref": "shared_steps.data_validation"
+        },
+        {
+          "order": 2,
+          "stage": "duplicates",
+          "ref": "shared_steps.duplicates"
+        },
+        {
+          "order": 3,
+          "stage": "categorical_cleaning",
+          "ref": "shared_steps.categorical_cleaning"
+        },
+        {
+          "order": 4,
+          "stage": "missing_treatment",
+          "tool": "MeanMedianModeImputer",
+          "path": "MissingValueTreatmentMethods/MeanMedianModeImputer.py",
+          "function": "MeanMedianModeImputer",
+          "params": {
+            "method": "mean"
+          },
+          "columns": [
+            "displacement",
+            "horsepower",
+            "weight",
+            "acceleration",
+            "model_year"
+          ],
+          "fill": {
+            "horsepower": "missing_treatment.locations.horsepower"
+          },
+          "fit_on": "train",
+          "apply_to": "test",
+          "split": "shared_steps.split"
+        },
+        {
+          "order": 5,
+          "stage": "encoding",
+          "option": "encoding.options.onehot",
+          "tool": "OneHotEncoder",
+          "module": "sklearn.preprocessing",
+          "function": "OneHotEncoder",
+          "params": {
+            "drop": "first",
+            "sparse_output": false,
+            "handle_unknown": "ignore"
+          },
+          "per_column": false,
+          "columns": [
+            "cylinders",
+            "origin"
+          ],
+          "keep": [
+            "displacement",
+            "horsepower",
+            "weight",
+            "acceleration",
+            "model_year"
+          ],
+          "expected_regressor_columns": 11,
+          "fit_on": "train",
+          "apply_to": "test",
+          "split": "shared_steps.split"
+        },
+        {
+          "order": 6,
+          "stage": "transformation",
+          "dataset": "transformation.datasets.T10",
+          "method": "boxcox",
+          "variant": "original X + transformed y",
+          "input": "the output of step 5 (encoding): encoded categorical regressors, numeric regressors and the target",
+          "tool": "ApplyBoxCoxLambda",
+          "path": "FeatureEngAgent/Transformations/Box-Cox/box-cox.py",
+          "function": "ApplyBoxCoxLambda",
+          "lambdas": {
+            "mpg_lambda": 0.15709071345792458
+          },
+          "params": {
+            "params": {
+              "mpg": 0.15709071345792458
+            }
+          },
+          "columns": [
+            "mpg"
+          ],
+          "regressors_transformed": [],
+          "target_transformed": true,
+          "lambda_source": "transformation.lambdas.boxcox (observed train values; the same for every missing value dataset, R12.19)",
+          "fit_on": "nothing (lambdas are fixed)",
+          "apply_to": "train and test",
+          "split": "shared_steps.split",
+          "distribution_metrics": {
+            "displacement": {
+              "transformed": false,
+              "skewness_before": 0.7087264725122958,
+              "skewness_after": 0.7087264725122958,
+              "kurtosis_before": 2.2804930088785285,
+              "kurtosis_after": 2.2804930088785285
+            },
+            "horsepower": {
+              "transformed": false,
+              "skewness_before": 1.0878963430718862,
+              "skewness_after": 1.0878963430718862,
+              "kurtosis_before": 3.7481871530664006,
+              "kurtosis_after": 3.7481871530664006
+            },
+            "weight": {
+              "transformed": false,
+              "skewness_before": 0.5005995377553415,
+              "skewness_after": 0.5005995377553415,
+              "kurtosis_before": 2.2061978547880368,
+              "kurtosis_after": 2.2061978547880368
+            },
+            "acceleration": {
+              "transformed": false,
+              "skewness_before": 0.26335572768169746,
+              "skewness_after": 0.26335572768169746,
+              "kurtosis_before": 3.236343438534084,
+              "kurtosis_after": 3.236343438534084
+            },
+            "model_year": {
+              "transformed": false,
+              "skewness_before": -0.06528647623576038,
+              "skewness_after": -0.06528647623576038,
+              "kurtosis_before": 1.8707236215546046,
+              "kurtosis_after": 1.8707236215546046
+            },
+            "mpg": {
+              "transformed": true,
+              "lambda_name": "mpg_lambda",
+              "lambda": 0.15709071345792458,
+              "skewness_before": 0.46473163189460265,
+              "skewness_after": -0.015741251569397475,
+              "kurtosis_before": 2.434479874181235,
+              "kurtosis_after": 2.1202528063578927,
+              "distribution_validation_result": "inconclusive"
+            }
+          },
+          "inverse": {
+            "tool": "InverseBoxCox",
+            "path": "FeatureEngAgent/Transformations/Box-Cox/box-cox.py",
+            "column": "mpg",
+            "lambda_name": "mpg_lambda",
+            "lambda": 0.15709071345792458,
+            "use": "predictions of the target back to the original scale"
+          },
+          "untouched_encoded_columns": [
+            "cylinders_4",
+            "cylinders_5",
+            "cylinders_6",
+            "cylinders_8",
+            "origin_2",
+            "origin_3"
+          ]
+        }
+      ]
+    },
+    {
+      "schema_id": "M01-E01-T11",
+      "parent": "base",
+      "missing_treatment": "mean",
+      "encoding": "onehot",
+      "transformation": "T11 boxcox",
+      "steps": [
+        {
+          "order": 1,
+          "stage": "data_validation",
+          "ref": "shared_steps.data_validation"
+        },
+        {
+          "order": 2,
+          "stage": "duplicates",
+          "ref": "shared_steps.duplicates"
+        },
+        {
+          "order": 3,
+          "stage": "categorical_cleaning",
+          "ref": "shared_steps.categorical_cleaning"
+        },
+        {
+          "order": 4,
+          "stage": "missing_treatment",
+          "tool": "MeanMedianModeImputer",
+          "path": "MissingValueTreatmentMethods/MeanMedianModeImputer.py",
+          "function": "MeanMedianModeImputer",
+          "params": {
+            "method": "mean"
+          },
+          "columns": [
+            "displacement",
+            "horsepower",
+            "weight",
+            "acceleration",
+            "model_year"
+          ],
+          "fill": {
+            "horsepower": "missing_treatment.locations.horsepower"
+          },
+          "fit_on": "train",
+          "apply_to": "test",
+          "split": "shared_steps.split"
+        },
+        {
+          "order": 5,
+          "stage": "encoding",
+          "option": "encoding.options.onehot",
+          "tool": "OneHotEncoder",
+          "module": "sklearn.preprocessing",
+          "function": "OneHotEncoder",
+          "params": {
+            "drop": "first",
+            "sparse_output": false,
+            "handle_unknown": "ignore"
+          },
+          "per_column": false,
+          "columns": [
+            "cylinders",
+            "origin"
+          ],
+          "keep": [
+            "displacement",
+            "horsepower",
+            "weight",
+            "acceleration",
+            "model_year"
+          ],
+          "expected_regressor_columns": 11,
+          "fit_on": "train",
+          "apply_to": "test",
+          "split": "shared_steps.split"
+        },
+        {
+          "order": 6,
+          "stage": "transformation",
+          "dataset": "transformation.datasets.T11",
+          "method": "boxcox",
+          "variant": "transformed X + original y",
+          "input": "the output of step 5 (encoding): encoded categorical regressors, numeric regressors and the target",
+          "tool": "ApplyBoxCoxLambda",
+          "path": "FeatureEngAgent/Transformations/Box-Cox/box-cox.py",
+          "function": "ApplyBoxCoxLambda",
+          "lambdas": {
+            "displacement_lambda": -0.26995446258939,
+            "horsepower_lambda": -0.44480222185649065,
+            "weight_lambda": -0.2574526418510244,
+            "acceleration_lambda": 0.5619377462508618,
+            "model_year_lambda": 1.5952342285709278
+          },
+          "params": {
+            "params": {
+              "displacement": -0.26995446258939,
+              "horsepower": -0.44480222185649065,
+              "weight": -0.2574526418510244,
+              "acceleration": 0.5619377462508618,
+              "model_year": 1.5952342285709278
+            }
+          },
+          "columns": [
+            "displacement",
+            "horsepower",
+            "weight",
+            "acceleration",
+            "model_year"
+          ],
+          "regressors_transformed": [
+            "displacement",
+            "horsepower",
+            "weight",
+            "acceleration",
+            "model_year"
+          ],
+          "target_transformed": false,
+          "lambda_source": "transformation.lambdas.boxcox (observed train values; the same for every missing value dataset, R12.19)",
+          "fit_on": "nothing (lambdas are fixed)",
+          "apply_to": "train and test",
+          "split": "shared_steps.split",
+          "distribution_metrics": {
+            "displacement": {
+              "transformed": true,
+              "lambda_name": "displacement_lambda",
+              "lambda": -0.26995446258939,
+              "skewness_before": 0.7087264725122958,
+              "skewness_after": 0.06582649793298247,
+              "kurtosis_before": 2.2804930088785285,
+              "kurtosis_after": 1.6369559288457782,
+              "distribution_validation_result": "inconclusive"
+            },
+            "horsepower": {
+              "transformed": true,
+              "lambda_name": "horsepower_lambda",
+              "lambda": -0.44480222185649065,
+              "skewness_before": 1.0878963430718862,
+              "skewness_after": 0.022387672314482368,
+              "kurtosis_before": 3.7481871530664006,
+              "kurtosis_after": 2.619461794403633,
+              "distribution_validation_result": "improved"
+            },
+            "weight": {
+              "transformed": true,
+              "lambda_name": "weight_lambda",
+              "lambda": -0.2574526418510244,
+              "skewness_before": 0.5005995377553415,
+              "skewness_after": 0.026658184906722546,
+              "kurtosis_before": 2.2061978547880368,
+              "kurtosis_after": 1.8921940210782364,
+              "distribution_validation_result": "inconclusive"
+            },
+            "acceleration": {
+              "transformed": true,
+              "lambda_name": "acceleration_lambda",
+              "lambda": 0.5619377462508618,
+              "skewness_before": 0.26335572768169746,
+              "skewness_after": 0.007584523356778233,
+              "kurtosis_before": 3.236343438534084,
+              "kurtosis_after": 3.2101912351854818,
+              "distribution_validation_result": "improved"
+            },
+            "model_year": {
+              "transformed": true,
+              "lambda_name": "model_year_lambda",
+              "lambda": 1.5952342285709278,
+              "skewness_before": -0.06528647623576038,
+              "skewness_after": -0.0286620425254593,
+              "kurtosis_before": 1.8707236215546046,
+              "kurtosis_after": 1.8658422123995007,
+              "distribution_validation_result": "inconclusive"
+            },
+            "mpg": {
+              "transformed": false,
+              "skewness_before": 0.46473163189460265,
+              "skewness_after": 0.46473163189460265,
+              "kurtosis_before": 2.434479874181235,
+              "kurtosis_after": 2.434479874181235
+            }
+          },
+          "untouched_encoded_columns": [
+            "cylinders_4",
+            "cylinders_5",
+            "cylinders_6",
+            "cylinders_8",
+            "origin_2",
+            "origin_3"
+          ]
+        }
+      ]
+    },
+    {
+      "schema_id": "M02-E01-T01",
+      "parent": "base",
+      "missing_treatment": "median",
+      "encoding": "onehot",
+      "transformation": "T01",
+      "steps": [
+        {
+          "order": 1,
+          "stage": "data_validation",
+          "ref": "shared_steps.data_validation"
+        },
+        {
+          "order": 2,
+          "stage": "duplicates",
+          "ref": "shared_steps.duplicates"
+        },
+        {
+          "order": 3,
+          "stage": "categorical_cleaning",
+          "ref": "shared_steps.categorical_cleaning"
+        },
+        {
+          "order": 4,
+          "stage": "missing_treatment",
+          "tool": "MeanMedianModeImputer",
+          "path": "MissingValueTreatmentMethods/MeanMedianModeImputer.py",
+          "function": "MeanMedianModeImputer",
+          "params": {
+            "method": "median"
+          },
+          "columns": [
+            "displacement",
+            "horsepower",
+            "weight",
+            "acceleration",
+            "model_year"
+          ],
+          "fill": {
+            "horsepower": "missing_treatment.locations.horsepower"
+          },
+          "fit_on": "train",
+          "apply_to": "test",
+          "split": "shared_steps.split"
+        },
+        {
+          "order": 5,
+          "stage": "encoding",
+          "option": "encoding.options.onehot",
+          "tool": "OneHotEncoder",
+          "module": "sklearn.preprocessing",
+          "function": "OneHotEncoder",
+          "params": {
+            "drop": "first",
+            "sparse_output": false,
+            "handle_unknown": "ignore"
+          },
+          "per_column": false,
+          "columns": [
+            "cylinders",
+            "origin"
+          ],
+          "keep": [
+            "displacement",
+            "horsepower",
+            "weight",
+            "acceleration",
+            "model_year"
+          ],
+          "expected_regressor_columns": 11,
+          "fit_on": "train",
+          "apply_to": "test",
+          "split": "shared_steps.split"
+        },
+        {
+          "order": 6,
+          "stage": "transformation",
+          "input": "the output of step 5 (encoding): encoded categorical regressors, numeric regressors and the target",
+          "tool": null,
+          "reason": "baseline: X and y not transformed (R8.1, rule 7)",
+          "dataset": "transformation.datasets.T01",
+          "distribution_metrics": {
+            "displacement": {
+              "transformed": false,
+              "skewness_before": 0.7087264725122958,
+              "skewness_after": 0.7087264725122958,
+              "kurtosis_before": 2.2804930088785285,
+              "kurtosis_after": 2.2804930088785285
+            },
+            "horsepower": {
+              "transformed": false,
+              "skewness_before": 1.0878963430718862,
+              "skewness_after": 1.0878963430718862,
+              "kurtosis_before": 3.7481871530664006,
+              "kurtosis_after": 3.7481871530664006
+            },
+            "weight": {
+              "transformed": false,
+              "skewness_before": 0.5005995377553415,
+              "skewness_after": 0.5005995377553415,
+              "kurtosis_before": 2.2061978547880368,
+              "kurtosis_after": 2.2061978547880368
+            },
+            "acceleration": {
+              "transformed": false,
+              "skewness_before": 0.26335572768169746,
+              "skewness_after": 0.26335572768169746,
+              "kurtosis_before": 3.236343438534084,
+              "kurtosis_after": 3.236343438534084
+            },
+            "model_year": {
+              "transformed": false,
+              "skewness_before": -0.06528647623576038,
+              "skewness_after": -0.06528647623576038,
+              "kurtosis_before": 1.8707236215546046,
+              "kurtosis_after": 1.8707236215546046
+            },
+            "mpg": {
+              "transformed": false,
+              "skewness_before": 0.46473163189460265,
+              "skewness_after": 0.46473163189460265,
+              "kurtosis_before": 2.434479874181235,
+              "kurtosis_after": 2.434479874181235
+            }
+          },
+          "untouched_encoded_columns": [
+            "cylinders_4",
+            "cylinders_5",
+            "cylinders_6",
+            "cylinders_8",
+            "origin_2",
+            "origin_3"
+          ]
+        }
+      ]
+    },
+    {
+      "schema_id": "M02-E01-T10",
+      "parent": "base",
+      "missing_treatment": "median",
+      "encoding": "onehot",
+      "transformation": "T10 boxcox",
+      "steps": [
+        {
+          "order": 1,
+          "stage": "data_validation",
+          "ref": "shared_steps.data_validation"
+        },
+        {
+          "order": 2,
+          "stage": "duplicates",
+          "ref": "shared_steps.duplicates"
+        },
+        {
+          "order": 3,
+          "stage": "categorical_cleaning",
+          "ref": "shared_steps.categorical_cleaning"
+        },
+        {
+          "order": 4,
+          "stage": "missing_treatment",
+          "tool": "MeanMedianModeImputer",
+          "path": "MissingValueTreatmentMethods/MeanMedianModeImputer.py",
+          "function": "MeanMedianModeImputer",
+          "params": {
+            "method": "median"
+          },
+          "columns": [
+            "displacement",
+            "horsepower",
+            "weight",
+            "acceleration",
+            "model_year"
+          ],
+          "fill": {
+            "horsepower": "missing_treatment.locations.horsepower"
+          },
+          "fit_on": "train",
+          "apply_to": "test",
+          "split": "shared_steps.split"
+        },
+        {
+          "order": 5,
+          "stage": "encoding",
+          "option": "encoding.options.onehot",
+          "tool": "OneHotEncoder",
+          "module": "sklearn.preprocessing",
+          "function": "OneHotEncoder",
+          "params": {
+            "drop": "first",
+            "sparse_output": false,
+            "handle_unknown": "ignore"
+          },
+          "per_column": false,
+          "columns": [
+            "cylinders",
+            "origin"
+          ],
+          "keep": [
+            "displacement",
+            "horsepower",
+            "weight",
+            "acceleration",
+            "model_year"
+          ],
+          "expected_regressor_columns": 11,
+          "fit_on": "train",
+          "apply_to": "test",
+          "split": "shared_steps.split"
+        },
+        {
+          "order": 6,
+          "stage": "transformation",
+          "dataset": "transformation.datasets.T10",
+          "method": "boxcox",
+          "variant": "original X + transformed y",
+          "input": "the output of step 5 (encoding): encoded categorical regressors, numeric regressors and the target",
+          "tool": "ApplyBoxCoxLambda",
+          "path": "FeatureEngAgent/Transformations/Box-Cox/box-cox.py",
+          "function": "ApplyBoxCoxLambda",
+          "lambdas": {
+            "mpg_lambda": 0.15709071345792458
+          },
+          "params": {
+            "params": {
+              "mpg": 0.15709071345792458
+            }
+          },
+          "columns": [
+            "mpg"
+          ],
+          "regressors_transformed": [],
+          "target_transformed": true,
+          "lambda_source": "transformation.lambdas.boxcox (observed train values; the same for every missing value dataset, R12.19)",
+          "fit_on": "nothing (lambdas are fixed)",
+          "apply_to": "train and test",
+          "split": "shared_steps.split",
+          "distribution_metrics": {
+            "displacement": {
+              "transformed": false,
+              "skewness_before": 0.7087264725122958,
+              "skewness_after": 0.7087264725122958,
+              "kurtosis_before": 2.2804930088785285,
+              "kurtosis_after": 2.2804930088785285
+            },
+            "horsepower": {
+              "transformed": false,
+              "skewness_before": 1.0878963430718862,
+              "skewness_after": 1.0878963430718862,
+              "kurtosis_before": 3.7481871530664006,
+              "kurtosis_after": 3.7481871530664006
+            },
+            "weight": {
+              "transformed": false,
+              "skewness_before": 0.5005995377553415,
+              "skewness_after": 0.5005995377553415,
+              "kurtosis_before": 2.2061978547880368,
+              "kurtosis_after": 2.2061978547880368
+            },
+            "acceleration": {
+              "transformed": false,
+              "skewness_before": 0.26335572768169746,
+              "skewness_after": 0.26335572768169746,
+              "kurtosis_before": 3.236343438534084,
+              "kurtosis_after": 3.236343438534084
+            },
+            "model_year": {
+              "transformed": false,
+              "skewness_before": -0.06528647623576038,
+              "skewness_after": -0.06528647623576038,
+              "kurtosis_before": 1.8707236215546046,
+              "kurtosis_after": 1.8707236215546046
+            },
+            "mpg": {
+              "transformed": true,
+              "lambda_name": "mpg_lambda",
+              "lambda": 0.15709071345792458,
+              "skewness_before": 0.46473163189460265,
+              "skewness_after": -0.015741251569397475,
+              "kurtosis_before": 2.434479874181235,
+              "kurtosis_after": 2.1202528063578927,
+              "distribution_validation_result": "inconclusive"
+            }
+          },
+          "inverse": {
+            "tool": "InverseBoxCox",
+            "path": "FeatureEngAgent/Transformations/Box-Cox/box-cox.py",
+            "column": "mpg",
+            "lambda_name": "mpg_lambda",
+            "lambda": 0.15709071345792458,
+            "use": "predictions of the target back to the original scale"
+          },
+          "untouched_encoded_columns": [
+            "cylinders_4",
+            "cylinders_5",
+            "cylinders_6",
+            "cylinders_8",
+            "origin_2",
+            "origin_3"
+          ]
+        }
+      ]
+    },
+    {
+      "schema_id": "M02-E01-T11",
+      "parent": "base",
+      "missing_treatment": "median",
+      "encoding": "onehot",
+      "transformation": "T11 boxcox",
+      "steps": [
+        {
+          "order": 1,
+          "stage": "data_validation",
+          "ref": "shared_steps.data_validation"
+        },
+        {
+          "order": 2,
+          "stage": "duplicates",
+          "ref": "shared_steps.duplicates"
+        },
+        {
+          "order": 3,
+          "stage": "categorical_cleaning",
+          "ref": "shared_steps.categorical_cleaning"
+        },
+        {
+          "order": 4,
+          "stage": "missing_treatment",
+          "tool": "MeanMedianModeImputer",
+          "path": "MissingValueTreatmentMethods/MeanMedianModeImputer.py",
+          "function": "MeanMedianModeImputer",
+          "params": {
+            "method": "median"
+          },
+          "columns": [
+            "displacement",
+            "horsepower",
+            "weight",
+            "acceleration",
+            "model_year"
+          ],
+          "fill": {
+            "horsepower": "missing_treatment.locations.horsepower"
+          },
+          "fit_on": "train",
+          "apply_to": "test",
+          "split": "shared_steps.split"
+        },
+        {
+          "order": 5,
+          "stage": "encoding",
+          "option": "encoding.options.onehot",
+          "tool": "OneHotEncoder",
+          "module": "sklearn.preprocessing",
+          "function": "OneHotEncoder",
+          "params": {
+            "drop": "first",
+            "sparse_output": false,
+            "handle_unknown": "ignore"
+          },
+          "per_column": false,
+          "columns": [
+            "cylinders",
+            "origin"
+          ],
+          "keep": [
+            "displacement",
+            "horsepower",
+            "weight",
+            "acceleration",
+            "model_year"
+          ],
+          "expected_regressor_columns": 11,
+          "fit_on": "train",
+          "apply_to": "test",
+          "split": "shared_steps.split"
+        },
+        {
+          "order": 6,
+          "stage": "transformation",
+          "dataset": "transformation.datasets.T11",
+          "method": "boxcox",
+          "variant": "transformed X + original y",
+          "input": "the output of step 5 (encoding): encoded categorical regressors, numeric regressors and the target",
+          "tool": "ApplyBoxCoxLambda",
+          "path": "FeatureEngAgent/Transformations/Box-Cox/box-cox.py",
+          "function": "ApplyBoxCoxLambda",
+          "lambdas": {
+            "displacement_lambda": -0.26995446258939,
+            "horsepower_lambda": -0.44480222185649065,
+            "weight_lambda": -0.2574526418510244,
+            "acceleration_lambda": 0.5619377462508618,
+            "model_year_lambda": 1.5952342285709278
+          },
+          "params": {
+            "params": {
+              "displacement": -0.26995446258939,
+              "horsepower": -0.44480222185649065,
+              "weight": -0.2574526418510244,
+              "acceleration": 0.5619377462508618,
+              "model_year": 1.5952342285709278
+            }
+          },
+          "columns": [
+            "displacement",
+            "horsepower",
+            "weight",
+            "acceleration",
+            "model_year"
+          ],
+          "regressors_transformed": [
+            "displacement",
+            "horsepower",
+            "weight",
+            "acceleration",
+            "model_year"
+          ],
+          "target_transformed": false,
+          "lambda_source": "transformation.lambdas.boxcox (observed train values; the same for every missing value dataset, R12.19)",
+          "fit_on": "nothing (lambdas are fixed)",
+          "apply_to": "train and test",
+          "split": "shared_steps.split",
+          "distribution_metrics": {
+            "displacement": {
+              "transformed": true,
+              "lambda_name": "displacement_lambda",
+              "lambda": -0.26995446258939,
+              "skewness_before": 0.7087264725122958,
+              "skewness_after": 0.06582649793298247,
+              "kurtosis_before": 2.2804930088785285,
+              "kurtosis_after": 1.6369559288457782,
+              "distribution_validation_result": "inconclusive"
+            },
+            "horsepower": {
+              "transformed": true,
+              "lambda_name": "horsepower_lambda",
+              "lambda": -0.44480222185649065,
+              "skewness_before": 1.0878963430718862,
+              "skewness_after": 0.022387672314482368,
+              "kurtosis_before": 3.7481871530664006,
+              "kurtosis_after": 2.619461794403633,
+              "distribution_validation_result": "improved"
+            },
+            "weight": {
+              "transformed": true,
+              "lambda_name": "weight_lambda",
+              "lambda": -0.2574526418510244,
+              "skewness_before": 0.5005995377553415,
+              "skewness_after": 0.026658184906722546,
+              "kurtosis_before": 2.2061978547880368,
+              "kurtosis_after": 1.8921940210782364,
+              "distribution_validation_result": "inconclusive"
+            },
+            "acceleration": {
+              "transformed": true,
+              "lambda_name": "acceleration_lambda",
+              "lambda": 0.5619377462508618,
+              "skewness_before": 0.26335572768169746,
+              "skewness_after": 0.007584523356778233,
+              "kurtosis_before": 3.236343438534084,
+              "kurtosis_after": 3.2101912351854818,
+              "distribution_validation_result": "improved"
+            },
+            "model_year": {
+              "transformed": true,
+              "lambda_name": "model_year_lambda",
+              "lambda": 1.5952342285709278,
+              "skewness_before": -0.06528647623576038,
+              "skewness_after": -0.0286620425254593,
+              "kurtosis_before": 1.8707236215546046,
+              "kurtosis_after": 1.8658422123995007,
+              "distribution_validation_result": "inconclusive"
+            },
+            "mpg": {
+              "transformed": false,
+              "skewness_before": 0.46473163189460265,
+              "skewness_after": 0.46473163189460265,
+              "kurtosis_before": 2.434479874181235,
+              "kurtosis_after": 2.434479874181235
+            }
+          },
+          "untouched_encoded_columns": [
+            "cylinders_4",
+            "cylinders_5",
+            "cylinders_6",
+            "cylinders_8",
+            "origin_2",
+            "origin_3"
+          ]
+        }
+      ]
+    },
+    {
+      "schema_id": "M03-E01-T01",
+      "parent": "base",
+      "missing_treatment": "mode",
+      "encoding": "onehot",
+      "transformation": "T01",
+      "steps": [
+        {
+          "order": 1,
+          "stage": "data_validation",
+          "ref": "shared_steps.data_validation"
+        },
+        {
+          "order": 2,
+          "stage": "duplicates",
+          "ref": "shared_steps.duplicates"
+        },
+        {
+          "order": 3,
+          "stage": "categorical_cleaning",
+          "ref": "shared_steps.categorical_cleaning"
+        },
+        {
+          "order": 4,
+          "stage": "missing_treatment",
+          "tool": "MeanMedianModeImputer",
+          "path": "MissingValueTreatmentMethods/MeanMedianModeImputer.py",
+          "function": "MeanMedianModeImputer",
+          "params": {
+            "method": "mode"
+          },
+          "columns": [
+            "displacement",
+            "horsepower",
+            "weight",
+            "acceleration",
+            "model_year"
+          ],
+          "fill": {
+            "horsepower": "missing_treatment.locations.horsepower"
+          },
+          "fit_on": "train",
+          "apply_to": "test",
+          "split": "shared_steps.split"
+        },
+        {
+          "order": 5,
+          "stage": "encoding",
+          "option": "encoding.options.onehot",
+          "tool": "OneHotEncoder",
+          "module": "sklearn.preprocessing",
+          "function": "OneHotEncoder",
+          "params": {
+            "drop": "first",
+            "sparse_output": false,
+            "handle_unknown": "ignore"
+          },
+          "per_column": false,
+          "columns": [
+            "cylinders",
+            "origin"
+          ],
+          "keep": [
+            "displacement",
+            "horsepower",
+            "weight",
+            "acceleration",
+            "model_year"
+          ],
+          "expected_regressor_columns": 11,
+          "fit_on": "train",
+          "apply_to": "test",
+          "split": "shared_steps.split"
+        },
+        {
+          "order": 6,
+          "stage": "transformation",
+          "input": "the output of step 5 (encoding): encoded categorical regressors, numeric regressors and the target",
+          "tool": null,
+          "reason": "baseline: X and y not transformed (R8.1, rule 7)",
+          "dataset": "transformation.datasets.T01",
+          "distribution_metrics": {
+            "displacement": {
+              "transformed": false,
+              "skewness_before": 0.7087264725122958,
+              "skewness_after": 0.7087264725122958,
+              "kurtosis_before": 2.2804930088785285,
+              "kurtosis_after": 2.2804930088785285
+            },
+            "horsepower": {
+              "transformed": false,
+              "skewness_before": 1.0878963430718862,
+              "skewness_after": 1.0878963430718862,
+              "kurtosis_before": 3.7481871530664006,
+              "kurtosis_after": 3.7481871530664006
+            },
+            "weight": {
+              "transformed": false,
+              "skewness_before": 0.5005995377553415,
+              "skewness_after": 0.5005995377553415,
+              "kurtosis_before": 2.2061978547880368,
+              "kurtosis_after": 2.2061978547880368
+            },
+            "acceleration": {
+              "transformed": false,
+              "skewness_before": 0.26335572768169746,
+              "skewness_after": 0.26335572768169746,
+              "kurtosis_before": 3.236343438534084,
+              "kurtosis_after": 3.236343438534084
+            },
+            "model_year": {
+              "transformed": false,
+              "skewness_before": -0.06528647623576038,
+              "skewness_after": -0.06528647623576038,
+              "kurtosis_before": 1.8707236215546046,
+              "kurtosis_after": 1.8707236215546046
+            },
+            "mpg": {
+              "transformed": false,
+              "skewness_before": 0.46473163189460265,
+              "skewness_after": 0.46473163189460265,
+              "kurtosis_before": 2.434479874181235,
+              "kurtosis_after": 2.434479874181235
+            }
+          },
+          "untouched_encoded_columns": [
+            "cylinders_4",
+            "cylinders_5",
+            "cylinders_6",
+            "cylinders_8",
+            "origin_2",
+            "origin_3"
+          ]
+        }
+      ]
+    },
+    {
+      "schema_id": "M03-E01-T10",
+      "parent": "base",
+      "missing_treatment": "mode",
+      "encoding": "onehot",
+      "transformation": "T10 boxcox",
+      "steps": [
+        {
+          "order": 1,
+          "stage": "data_validation",
+          "ref": "shared_steps.data_validation"
+        },
+        {
+          "order": 2,
+          "stage": "duplicates",
+          "ref": "shared_steps.duplicates"
+        },
+        {
+          "order": 3,
+          "stage": "categorical_cleaning",
+          "ref": "shared_steps.categorical_cleaning"
+        },
+        {
+          "order": 4,
+          "stage": "missing_treatment",
+          "tool": "MeanMedianModeImputer",
+          "path": "MissingValueTreatmentMethods/MeanMedianModeImputer.py",
+          "function": "MeanMedianModeImputer",
+          "params": {
+            "method": "mode"
+          },
+          "columns": [
+            "displacement",
+            "horsepower",
+            "weight",
+            "acceleration",
+            "model_year"
+          ],
+          "fill": {
+            "horsepower": "missing_treatment.locations.horsepower"
+          },
+          "fit_on": "train",
+          "apply_to": "test",
+          "split": "shared_steps.split"
+        },
+        {
+          "order": 5,
+          "stage": "encoding",
+          "option": "encoding.options.onehot",
+          "tool": "OneHotEncoder",
+          "module": "sklearn.preprocessing",
+          "function": "OneHotEncoder",
+          "params": {
+            "drop": "first",
+            "sparse_output": false,
+            "handle_unknown": "ignore"
+          },
+          "per_column": false,
+          "columns": [
+            "cylinders",
+            "origin"
+          ],
+          "keep": [
+            "displacement",
+            "horsepower",
+            "weight",
+            "acceleration",
+            "model_year"
+          ],
+          "expected_regressor_columns": 11,
+          "fit_on": "train",
+          "apply_to": "test",
+          "split": "shared_steps.split"
+        },
+        {
+          "order": 6,
+          "stage": "transformation",
+          "dataset": "transformation.datasets.T10",
+          "method": "boxcox",
+          "variant": "original X + transformed y",
+          "input": "the output of step 5 (encoding): encoded categorical regressors, numeric regressors and the target",
+          "tool": "ApplyBoxCoxLambda",
+          "path": "FeatureEngAgent/Transformations/Box-Cox/box-cox.py",
+          "function": "ApplyBoxCoxLambda",
+          "lambdas": {
+            "mpg_lambda": 0.15709071345792458
+          },
+          "params": {
+            "params": {
+              "mpg": 0.15709071345792458
+            }
+          },
+          "columns": [
+            "mpg"
+          ],
+          "regressors_transformed": [],
+          "target_transformed": true,
+          "lambda_source": "transformation.lambdas.boxcox (observed train values; the same for every missing value dataset, R12.19)",
+          "fit_on": "nothing (lambdas are fixed)",
+          "apply_to": "train and test",
+          "split": "shared_steps.split",
+          "distribution_metrics": {
+            "displacement": {
+              "transformed": false,
+              "skewness_before": 0.7087264725122958,
+              "skewness_after": 0.7087264725122958,
+              "kurtosis_before": 2.2804930088785285,
+              "kurtosis_after": 2.2804930088785285
+            },
+            "horsepower": {
+              "transformed": false,
+              "skewness_before": 1.0878963430718862,
+              "skewness_after": 1.0878963430718862,
+              "kurtosis_before": 3.7481871530664006,
+              "kurtosis_after": 3.7481871530664006
+            },
+            "weight": {
+              "transformed": false,
+              "skewness_before": 0.5005995377553415,
+              "skewness_after": 0.5005995377553415,
+              "kurtosis_before": 2.2061978547880368,
+              "kurtosis_after": 2.2061978547880368
+            },
+            "acceleration": {
+              "transformed": false,
+              "skewness_before": 0.26335572768169746,
+              "skewness_after": 0.26335572768169746,
+              "kurtosis_before": 3.236343438534084,
+              "kurtosis_after": 3.236343438534084
+            },
+            "model_year": {
+              "transformed": false,
+              "skewness_before": -0.06528647623576038,
+              "skewness_after": -0.06528647623576038,
+              "kurtosis_before": 1.8707236215546046,
+              "kurtosis_after": 1.8707236215546046
+            },
+            "mpg": {
+              "transformed": true,
+              "lambda_name": "mpg_lambda",
+              "lambda": 0.15709071345792458,
+              "skewness_before": 0.46473163189460265,
+              "skewness_after": -0.015741251569397475,
+              "kurtosis_before": 2.434479874181235,
+              "kurtosis_after": 2.1202528063578927,
+              "distribution_validation_result": "inconclusive"
+            }
+          },
+          "inverse": {
+            "tool": "InverseBoxCox",
+            "path": "FeatureEngAgent/Transformations/Box-Cox/box-cox.py",
+            "column": "mpg",
+            "lambda_name": "mpg_lambda",
+            "lambda": 0.15709071345792458,
+            "use": "predictions of the target back to the original scale"
+          },
+          "untouched_encoded_columns": [
+            "cylinders_4",
+            "cylinders_5",
+            "cylinders_6",
+            "cylinders_8",
+            "origin_2",
+            "origin_3"
+          ]
+        }
+      ]
+    },
+    {
+      "schema_id": "M03-E01-T11",
+      "parent": "base",
+      "missing_treatment": "mode",
+      "encoding": "onehot",
+      "transformation": "T11 boxcox",
+      "steps": [
+        {
+          "order": 1,
+          "stage": "data_validation",
+          "ref": "shared_steps.data_validation"
+        },
+        {
+          "order": 2,
+          "stage": "duplicates",
+          "ref": "shared_steps.duplicates"
+        },
+        {
+          "order": 3,
+          "stage": "categorical_cleaning",
+          "ref": "shared_steps.categorical_cleaning"
+        },
+        {
+          "order": 4,
+          "stage": "missing_treatment",
+          "tool": "MeanMedianModeImputer",
+          "path": "MissingValueTreatmentMethods/MeanMedianModeImputer.py",
+          "function": "MeanMedianModeImputer",
+          "params": {
+            "method": "mode"
+          },
+          "columns": [
+            "displacement",
+            "horsepower",
+            "weight",
+            "acceleration",
+            "model_year"
+          ],
+          "fill": {
+            "horsepower": "missing_treatment.locations.horsepower"
+          },
+          "fit_on": "train",
+          "apply_to": "test",
+          "split": "shared_steps.split"
+        },
+        {
+          "order": 5,
+          "stage": "encoding",
+          "option": "encoding.options.onehot",
+          "tool": "OneHotEncoder",
+          "module": "sklearn.preprocessing",
+          "function": "OneHotEncoder",
+          "params": {
+            "drop": "first",
+            "sparse_output": false,
+            "handle_unknown": "ignore"
+          },
+          "per_column": false,
+          "columns": [
+            "cylinders",
+            "origin"
+          ],
+          "keep": [
+            "displacement",
+            "horsepower",
+            "weight",
+            "acceleration",
+            "model_year"
+          ],
+          "expected_regressor_columns": 11,
+          "fit_on": "train",
+          "apply_to": "test",
+          "split": "shared_steps.split"
+        },
+        {
+          "order": 6,
+          "stage": "transformation",
+          "dataset": "transformation.datasets.T11",
+          "method": "boxcox",
+          "variant": "transformed X + original y",
+          "input": "the output of step 5 (encoding): encoded categorical regressors, numeric regressors and the target",
+          "tool": "ApplyBoxCoxLambda",
+          "path": "FeatureEngAgent/Transformations/Box-Cox/box-cox.py",
+          "function": "ApplyBoxCoxLambda",
+          "lambdas": {
+            "displacement_lambda": -0.26995446258939,
+            "horsepower_lambda": -0.44480222185649065,
+            "weight_lambda": -0.2574526418510244,
+            "acceleration_lambda": 0.5619377462508618,
+            "model_year_lambda": 1.5952342285709278
+          },
+          "params": {
+            "params": {
+              "displacement": -0.26995446258939,
+              "horsepower": -0.44480222185649065,
+              "weight": -0.2574526418510244,
+              "acceleration": 0.5619377462508618,
+              "model_year": 1.5952342285709278
+            }
+          },
+          "columns": [
+            "displacement",
+            "horsepower",
+            "weight",
+            "acceleration",
+            "model_year"
+          ],
+          "regressors_transformed": [
+            "displacement",
+            "horsepower",
+            "weight",
+            "acceleration",
+            "model_year"
+          ],
+          "target_transformed": false,
+          "lambda_source": "transformation.lambdas.boxcox (observed train values; the same for every missing value dataset, R12.19)",
+          "fit_on": "nothing (lambdas are fixed)",
+          "apply_to": "train and test",
+          "split": "shared_steps.split",
+          "distribution_metrics": {
+            "displacement": {
+              "transformed": true,
+              "lambda_name": "displacement_lambda",
+              "lambda": -0.26995446258939,
+              "skewness_before": 0.7087264725122958,
+              "skewness_after": 0.06582649793298247,
+              "kurtosis_before": 2.2804930088785285,
+              "kurtosis_after": 1.6369559288457782,
+              "distribution_validation_result": "inconclusive"
+            },
+            "horsepower": {
+              "transformed": true,
+              "lambda_name": "horsepower_lambda",
+              "lambda": -0.44480222185649065,
+              "skewness_before": 1.0878963430718862,
+              "skewness_after": 0.022387672314482368,
+              "kurtosis_before": 3.7481871530664006,
+              "kurtosis_after": 2.619461794403633,
+              "distribution_validation_result": "improved"
+            },
+            "weight": {
+              "transformed": true,
+              "lambda_name": "weight_lambda",
+              "lambda": -0.2574526418510244,
+              "skewness_before": 0.5005995377553415,
+              "skewness_after": 0.026658184906722546,
+              "kurtosis_before": 2.2061978547880368,
+              "kurtosis_after": 1.8921940210782364,
+              "distribution_validation_result": "inconclusive"
+            },
+            "acceleration": {
+              "transformed": true,
+              "lambda_name": "acceleration_lambda",
+              "lambda": 0.5619377462508618,
+              "skewness_before": 0.26335572768169746,
+              "skewness_after": 0.007584523356778233,
+              "kurtosis_before": 3.236343438534084,
+              "kurtosis_after": 3.2101912351854818,
+              "distribution_validation_result": "improved"
+            },
+            "model_year": {
+              "transformed": true,
+              "lambda_name": "model_year_lambda",
+              "lambda": 1.5952342285709278,
+              "skewness_before": -0.06528647623576038,
+              "skewness_after": -0.0286620425254593,
+              "kurtosis_before": 1.8707236215546046,
+              "kurtosis_after": 1.8658422123995007,
+              "distribution_validation_result": "inconclusive"
+            },
+            "mpg": {
+              "transformed": false,
+              "skewness_before": 0.46473163189460265,
+              "skewness_after": 0.46473163189460265,
+              "kurtosis_before": 2.434479874181235,
+              "kurtosis_after": 2.434479874181235
+            }
+          },
+          "untouched_encoded_columns": [
+            "cylinders_4",
+            "cylinders_5",
+            "cylinders_6",
+            "cylinders_8",
+            "origin_2",
+            "origin_3"
+          ]
+        }
+      ]
+    }
+  ],
+  "problems": []
+}

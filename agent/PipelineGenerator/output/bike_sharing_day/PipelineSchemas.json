@@ -1,0 +1,254 @@
+{
+  "dataset": {
+    "name": "bike_sharing_day",
+    "path": "ml_datasets/02_mixed_reg_or_clf/bike+sharing+dataset/day.csv",
+    "target": "cnt",
+    "target_type": "continuous",
+    "n_rows": 731
+  },
+  "sources": {
+    "facts": "profile.json",
+    "choices": "planner.json"
+  },
+  "steps_included": [
+    "data_validation",
+    "duplicates",
+    "missing_treatment"
+  ],
+  "steps_not_included_yet": [
+    "categorical_cleaning",
+    "encoding",
+    "transformation",
+    "outliers",
+    "multicollinearity",
+    "scaling"
+  ],
+  "shared_steps": {
+    "data_validation": {
+      "source": "planner.json#data_validation (choices), profile.json#base.types (facts)",
+      "executor": "executor.apply_stage1",
+      "invalid_data": {
+        "n_nan_cells": 0,
+        "n_invalid_cells": 0,
+        "n_rows": 0,
+        "columns": {}
+      },
+      "invalid_to_nan": {},
+      "nan_at_read": {},
+      "sentinels_to_nan": {},
+      "range_to_nan": {},
+      "convert": {
+        "dteday": "datetime"
+      },
+      "exclude": {
+        "instant": "excluded in the config (R1.9, your confirmation)",
+        "casual": "excluded in the config (R1.9, your confirmation)",
+        "registered": "excluded in the config (R1.9, your confirmation)"
+      },
+      "columns": {
+        "instant": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "exclude",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "dteday": {
+          "type": "DateTime",
+          "rule_type": null,
+          "role": "time",
+          "kind_of_column": "categorical",
+          "valid": true
+        },
+        "season": {
+          "type": "Categorical",
+          "rule_type": "nominal",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "yr": {
+          "type": "Boolean",
+          "rule_type": "boolean",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "mnth": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "holiday": {
+          "type": "Boolean",
+          "rule_type": "boolean",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "weekday": {
+          "type": "Categorical",
+          "rule_type": "nominal",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "workingday": {
+          "type": "Boolean",
+          "rule_type": "boolean",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "weathersit": {
+          "type": "Categorical",
+          "rule_type": "nominal",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "temp": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "atemp": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "hum": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "windspeed": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "casual": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "exclude",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "registered": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "exclude",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "cnt": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "target",
+          "kind_of_column": "numeric",
+          "valid": true
+        }
+      },
+      "rules": [
+        "R1.5",
+        "R1.9",
+        "R1.16",
+        "R1.17",
+        "R1.18"
+      ]
+    },
+    "duplicates": {
+      "source": "planner.json#duplicates (choices), profile.json#base.duplicates (facts)",
+      "executor": "executor.apply_stage2",
+      "method": "none",
+      "n_exact_duplicates": 0,
+      "exact_groups": [],
+      "removed_row_ids": [],
+      "n_removed": 0,
+      "rules": [
+        "R2.2"
+      ]
+    },
+    "split": {
+      "source": "planner.json#split",
+      "method": "time",
+      "n_train": 584,
+      "n_test": 147,
+      "removed_missing_target_row_ids": [],
+      "split_file": {
+        "path": "split_info.pkl",
+        "format": "pickle: dict; train_row_ids and test_row_ids are sorted int64 numpy arrays",
+        "keys": [
+          "train_row_ids",
+          "test_row_ids",
+          "method",
+          "test_size",
+          "random_state",
+          "stratify_by",
+          "sort_by",
+          "dataset"
+        ],
+        "sha256": "34a8dd3439c601b13d08b50c9d4f9cca5744027972356ae2113e8d4b9a2b2821",
+        "load": "from planner import load_split; split = load_split('output/<name>')"
+      },
+      "use": "fit every imputer on train rows, apply it to test rows (G3)"
+    }
+  },
+  "missing_treatment": {
+    "needs": [
+      "data_validation"
+    ],
+    "note": "The cells to fill come from data validation (step 1). The duplicates step is applied first, so rows it removes are not filled (removed_by_duplicates).",
+    "missing_values_found": false,
+    "locations": {},
+    "methods": [
+      "none"
+    ],
+    "skipped": {
+      "knn": "KNNImputation: TODO (KNN imputer, distance-based: on hold (your decision). Moved to KNNImputerDistanceBasedMissingValueTreatment/ because it needs feature scaling / normalization, which does not exist yet when missing values are treated. The code works; your rule will add it to planner.json later.)",
+      "drop": "MissingValueRemoval: TODO (Drop missing values: on hold (your decision, R6.16). The code works; set status to READY and R6.16 kind to choice to use it.)",
+      "mice": "IterativeImputation: TODO (MICE: on hold (your decision, R6.21). The file is a TODO stub.)",
+      "regression": "PredictiveModelBasedImputation: TODO (Regression imputation: the code works but is on hold (your decision, R6.21). Set status to READY to use it.)"
+    },
+    "not_treated": {},
+    "checks": {}
+  },
+  "total_possible_datasets": 1,
+  "Ndtst": 1,
+  "schemas": [
+    {
+      "schema_id": "M00",
+      "parent": "base",
+      "missing_treatment": "none",
+      "steps": [
+        {
+          "order": 1,
+          "stage": "data_validation",
+          "ref": "shared_steps.data_validation"
+        },
+        {
+          "order": 2,
+          "stage": "duplicates",
+          "ref": "shared_steps.duplicates"
+        },
+        {
+          "order": 3,
+          "stage": "missing_treatment",
+          "tool": null,
+          "reason": "no missing value in the continuous regressors"
+        }
+      ]
+    }
+  ],
+  "problems": []
+}

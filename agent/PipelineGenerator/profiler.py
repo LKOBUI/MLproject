@@ -8,19 +8,22 @@ measurements into derived facts such as role, rule_type or is_mcar.
 Steps (mapping to Rule.ipynb)                                              Phase   Status
 ---------------------------------------------------------------------------------------------
 P0  Setup: config, thresholds, row_id, quiet tool calls (G1, G6, G9)        1       run_pipeline / rule_engine
-P1  Stage 1 data types       -> base.types       (Step 1; R1.2-R1.15)       1       profile_types
+P1  Stage 1 data types       -> base.types       (Step 1; R1.2-R1.21)       1       profile_types
+    (R1.21: InvalidDataDetection first: NaN and invalid cells with their row_ids, base.types.invalid_data)
 P2  Stage 2 duplicates       -> base.duplicates  (Step 2; R2.1-R2.4)        1       profile_duplicates
 P3  Stage 3 category labels  -> base.categories  (Step 3; R3.1-R3.3)        1       profile_categories
-P4  Stage 4 missing values   -> base.missing     (Step 4; R4.1-R4.10)       1       profile_missing
+P4  Stage 4 missing values   -> base.missing     (Step 4; R4.1-R4.11)       1       profile_missing
     Stages 5 and 6 measure nothing; schemas[M].imputation (R6.12) comes in phase 2.
 P5  Stage 7 encoding facts   -> schemas[M].encoding          (Step 7)        3       not yet
-P6  Stage 8 transformation   -> schemas[M].transformation    (Step 8)        3       not yet
-P7  Stage 9 outliers         -> schemas[M-T].outliers_X / _y (Step 9)        3       not yet
-P8  Stage 10 multicollinear. -> schemas[M-T].multicollinearity (Step 10)     3       not yet
+P6  Step 8 transformation    -> planner.json transformation (your rule)  1       planner.plan_transformation
+P7  Step 9 outliers on X     -> base.outliers_X  (Step 9; R9.12-R9.18)       1       profile_outliers
+    (base preview on train rows; per schema in phase 3. outliers_y: Models agent, planner.json residual_analysis)
+P8  Step 10 multicollinear.  -> base.multicollinearity (Step 10; R10.8-R10.10) 1     profile_multicollinearity
+    (Pearson only, base preview on train rows; the other methods are TODO, R10.13)
 P9  Stage 11 scaling facts   -> schemas[M-T].scaling          (Step 11)      3       not yet
 P10 Completeness check: every fact a WHEN needs exists (G11)                 1       rule_engine.check_fact_coverage
 
-P1-P4 run once on the base dataset (B0 raw, B1, B2, B3). P5-P9 will run once per schema.
+P1-P4, P7 and P8 run once on the base dataset (B0 raw, B1, B2, B3, B5). The others will run once per schema.
 """
 
 import re
@@ -31,6 +34,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
+from planner import load_split  # noqa: E402
+from categories import codes_for, value_map
 from rule_engine import apply_rules  # noqa: E402
 
 # Chart colours: one series hue and a recessive grey (reference palette of the dataviz guide).
@@ -74,6 +79,12 @@ def _analysed(ctx, df):
     return [c for c in df.columns if types[c]["role"] != "exclude"]
 
 
+def calculate_unique_ratio(n_unique, n_rows):
+    """R1.16 Unique Value Ratio (UVR) = n_unique / n_rows, rounded to 4 places (0.0 for an empty table).
+    The label rows of R1.16 turn it into uvr_band and uvr_message for every regressor."""
+    return round(n_unique / n_rows, 4) if n_rows else 0.0
+
+
 def _safe(name):
     return re.sub(r"[^\w.-]", "_", str(name))
 
@@ -86,31 +97,28 @@ def profile_types(df, ctx):
     ctx.store.set("profile", "dataset", {"name": cfg["name"], "path": cfg["path"], "target": target,
                                          "n_rows": len(df), "n_columns": df.shape[1]})
 
-    # R1.2: placeholder tokens, counted on the raw values.
-    text_cols = [c for c in df.columns if _is_text(df[c])]
-    placeholders = {}
-    blanked = df
-    if text_cols:
-        res = _measure(ctx, notes, "UnknownCategoryHandling", df[text_cols],
-                       unknown_tokens=cfg.get("placeholder_tokens"))
-        if res is not None:
-            cleaned, report = res
-            blanked = df.copy()
-            for col in text_cols:
-                blanked[col] = cleaned[col]
-            for _, r in report.iterrows():
-                if r["placeholder_tokens"]:
-                    counts = df[r["column"]].astype(str).value_counts()
-                    placeholders[r["column"]] = {t: int(counts.get(t, 0)) for t in r["tokens_found"]}
+    # R1.21: missing and invalid data on the raw values of every column (complete dataset).
+    # Invalid = placeholder tokens (R1.2), empty cells, values made only of special characters,
+    # and values that are not numbers in a numeric column. Row ids are row_id labels.
+    res = _measure(ctx, notes, "InvalidDataDetection", df, tokens=cfg.get("placeholder_tokens"))
+    if res is None:
+        raise RuntimeError(f"Step 1 cannot continue: {notes[-1]}")
+    blanked, invalid = res
+    placeholders = {col: {v: d["count"] for v, d in r["invalid_values"].items() if d["kind"] == "placeholder"}
+                    for col, r in invalid.items()}
 
-    # Types are measured with the placeholders blanked, so "?" cannot hide a numeric column.
+    # Types are measured with the invalid cells blanked, so "?" or "*" cannot hide a numeric column.
     report = _measure(ctx, notes, "FeatureTypeIdentification", blanked)
     if report is None:
         raise RuntimeError(f"Step 1 cannot continue: {notes[-1]}")
 
     sentinels = cfg.get("sentinels") or {}
     ranges = cfg.get("valid_ranges") or {}
-    excluded, kept = set(cfg.get("exclude_columns") or []), set(cfg.get("keep_columns") or [])
+    excluded = set(cfg.get("exclude_columns") or [])
+    # A variable you name as categorical is kept too: R1.9 (UVR > ID_UNIQUE_RATIO) must not remove it.
+    kept = set(cfg.get("keep_columns") or []) | set(cfg.get("categorical_columns") or [])
+    mappings = cfg.get("category_mappings") or {}
+    kept |= set(mappings)                 # a column you mapped is one you want to use
     ordinal = cfg.get("ordinal_columns") or {}
     n = len(df)
     columns = {}
@@ -123,9 +131,10 @@ def profile_types(df, ctx):
 
         # R1.3 sentinels and R1.7 ranges are checked on numbers (text is parsed for the check only).
         num = pd.to_numeric(s, errors="coerce") if text else s
-        sentinel_counts = {}
+        sentinel_counts, sentinel_row_ids = {}, []
         if col in sentinels:
             sentinel_counts = {str(v): int((num == v).sum()) for v in sentinels[col]}
+            sentinel_row_ids = [int(i) for i in df.index[num.isin(sentinels[col])]]
         out_of_range = []
         if col in ranges and pd.api.types.is_numeric_dtype(num):
             lo, hi = ranges[col]
@@ -134,6 +143,13 @@ def profile_types(df, ctx):
 
         found = placeholders.get(col, {})
         n_unique = int(r["n_unique"])
+        # R1.24: a text column that stays text. Its labels become your numbers, so count the numbers.
+        labels = None
+        if text and num_ratio < ctx.thresholds["NUMERIC_PARSE_RATIO"] and dt_ratio < ctx.thresholds["DATETIME_PARSE_RATIO"]:
+            labels = sorted({str(v) for v in s.dropna()})
+            codes, unmapped = codes_for(labels, value_map(col, mappings.get(col) or {}))
+            if not unmapped:
+                n_unique = len(set(codes.values()))
         columns[col] = {
             "dtype": str(raw.dtype),
             "feature_type": r["feature_type"],
@@ -141,32 +157,67 @@ def profile_types(df, ctx):
             "type_reason": r["reason"],
             "n_unique": n_unique,
             "n_non_missing": int(s.notna().sum()),
-            "unique_ratio": round(n_unique / n, 4) if n else 0.0,
+            "unique_ratio": calculate_unique_ratio(n_unique, n),          # R1.16 UVR
             "is_text": text,
+            "text_labels": labels,       # R1.24-R1.26; null = numbers or dates
             "numeric_parse_ratio": round(float(num_ratio), 4),
             "datetime_parse_ratio": round(float(dt_ratio), 4),
+            # R1.21 invalid data (InvalidDataDetection): row_ids in the complete dataset
+            "kind_of_column": invalid[col]["kind_of_column"],
+            "nan_total": len(invalid[col]["nan_row_ids"]),
+            "nan_row_ids": invalid[col]["nan_row_ids"],
+            "invalid_total": invalid[col]["invalid_total"],
+            "invalid_row_ids": invalid[col]["invalid_row_ids"],
+            "invalid_values": invalid[col]["invalid_values"],
             "placeholder_counts": found,
             "placeholder_total": sum(found.values()),
             "placeholder_tokens_found": list(found),
             "sentinel_counts": sentinel_counts,
             "sentinel_total": sum(sentinel_counts.values()),
+            "sentinel_row_ids": sentinel_row_ids,
             "out_of_range_row_ids": out_of_range,
             "is_target": col == target,
             "is_ordered_category": isinstance(raw.dtype, pd.CategoricalDtype) and bool(raw.cat.ordered),
             "config_ordinal": col in ordinal,
             "config_role": "exclude" if col in excluded else "keep" if col in kept else "auto",
-            # Labels: defaults here, then the label rules R1.6, R1.8-R1.15 below.
+            # Labels: defaults here, then the label rules R1.6, R1.8-R1.16 below.
             "role": "target" if col == target else "regressor",
             "rule_type": None,
             "mixed_type": False,
             "exclude_reason": None,
+            "uvr_band": None,            # R1.16 (regressors only)
+            "uvr_message": None,
+            "categorical_source": None,  # R1.19, R1.20 (your answer to the categorical question)
         }
+    # R1.21 summary over all columns: every row with at least one missing or invalid cell.
+    bad_rows = sorted({i for r in invalid.values() for i in r["missing_or_invalid_row_ids"]})
+    invalid_data = {
+        "definition": "nan = NaN when read; invalid = empty, placeholder token, only special "
+                      "characters, or not a number in a numeric column (R1.21)",
+        "n_nan_cells": sum(len(r["nan_row_ids"]) for r in invalid.values()),
+        "n_invalid_cells": sum(r["invalid_total"] for r in invalid.values()),
+        "columns": {c: {"nan": len(r["nan_row_ids"]), "invalid": r["invalid_total"],
+                        "values": {v: f"{d['count']} {d['kind']}" for v, d in r["invalid_values"].items()}}
+                    for c, r in invalid.items() if r["nan_row_ids"] or r["invalid_total"]},
+        "n_rows": len(bad_rows),
+        "row_ids": bad_rows,
+    }
     # Missing % from FeatureTypeIdentification is not stored: its owner is base.missing (G12).
     ctx.store.set("profile", "base.types", {
         "n_rows": n, "n_columns": df.shape[1], "target": target,
         "target_type": None, "has_time_order": False, "time_columns": [],
-        "columns": columns, "notes": notes})
+        "invalid_data": invalid_data, "columns": columns, "notes": notes})
     _labels(ctx, 1)
+    for c in columns.values():
+        if c["role"] == "exclude":
+            c["text_labels"] = None            # no step uses the column
+
+
+def apply_categorical_review(ctx):
+    """R1.19, R1.20: after your answer (planner.confirm_categorical, R1.18), set rule_type of the
+    regressors: your categorical variables -> nominal, the other numeric ones -> continuous."""
+    apply_rules(ctx.rules, 1, "label", ctx.view(), ctx.thresholds,
+                writable={"profile"}, target=ctx.target, phase="categorical_review")
 
 
 # ---------------------------------------------------------------------- #
@@ -182,7 +233,10 @@ def _groups(frame, mask):
 
 
 def profile_duplicates(df, ctx):
-    cols = _analysed(ctx, df)
+    # R2.1: a duplicate is a row identical to another in every column except the target
+    # (and the excluded columns). Partial (R2.3) and key (R2.4) checks are TODO in the registry,
+    # so _measure skips them and their facts stay null.
+    cols = [c for c in _analysed(ctx, df) if c != ctx.target]
     data = df[cols]
     notes = []
 
@@ -292,6 +346,7 @@ def profile_missing(df, ctx):
         notes.append("Missing counts computed with pandas")
     mnar = ctx.cfg.get("mnar_suspected") or {}
     columns = {c: {"missing_count": int(counts[c]), "missing_pct": round(100 * counts[c] / n, 2),
+                   "missing_row_ids": [int(i) for i in data.index[data[c].isna()]],   # R4.11
                    "mnar_suspected": mnar.get(c)}                                  # R4.7
                for c in cols if counts[c] > 0}
     rows_any = int(data.isna().any(axis=1).sum())
@@ -392,3 +447,183 @@ def _missing_plots(counts, n, plot_dir, store):
     fig.savefig(path, dpi=110, bbox_inches="tight", facecolor="white")
     plt.close(fig)
     return {"pie": pies, "bar": store.rel(path)}
+
+
+# ---------------------------------------------------------------------- #
+# Step 7: encoding facts (runs on B5, after the split)
+# ---------------------------------------------------------------------- #
+def profile_encoding(df, ctx):
+    """
+    R7.17: for every categorical regressor, the categories the encoders will see: per category the
+    train and test rows, the test categories that no train row has, and the missing cells. The
+    encoders are fitted on train rows (G3), so the train categories decide the encoded columns.
+    """
+    types = _types(ctx)
+    split = load_split(ctx.store.dir, ctx.store.planner["split"])
+    train = df.loc[df.index.intersection(split["train_row_ids"])]
+    test = df.loc[df.index.intersection(split["test_row_ids"])]
+    columns = {}
+    for c in df.columns:
+        if types[c]["role"] != "regressor" or types[c]["rule_type"] not in ("nominal", "ordinal", "boolean"):
+            continue
+        n_train, n_test = train[c].value_counts(), test[c].value_counts()
+        values = sorted(set(n_train.index) | set(n_test.index))
+        columns[c] = {
+            "dtype": str(df[c].dtype),
+            "categories": [{"value": v, "train": int(n_train.get(v, 0)), "test": int(n_test.get(v, 0))}
+                           for v in values],
+            "train_categories": [v for v in values if v in n_train.index],
+            "test_only_categories": [v for v in values if v not in n_train.index],
+            "missing_train": int(train[c].isna().sum()), "missing_test": int(test[c].isna().sum())}
+    ctx.store.set("profile", "base.encoding", {
+        "measured_on": "B5", "n_train": int(len(train)), "n_test": int(len(test)), "columns": columns})
+
+
+# ---------------------------------------------------------------------- #
+# P7 - Step 9: multivariate outliers on the regressors (runs on the B5 train rows)
+# ---------------------------------------------------------------------- #
+OUTLIER_GROUPS = ("numerical_based", "mixed_type")
+
+
+def select_outlier_columns(df, ctx):
+    """R9.12-R9.14: the regressors step 9 uses. The Planner needs these counts to allow methods."""
+    ctx.store.set("profile", "base.outliers_X", {
+        "columns_used": [], "categorical_columns_used": [], "columns_left_out": {},
+        "n_continuous": 0, "n_categorical": 0})
+    _labels(ctx, 9)
+    out = ctx.store.profile["base"]["outliers_X"]
+    # R9.14 is measured on every analysed column; only regressors are reported here.
+    regressors = out["columns_used"] + out["categorical_columns_used"]
+    left_out = {c: f"{p}% missing (R9.14)" for c, p in out["columns_left_out"].items() if c in regressors}
+    for c in regressors:
+        if c not in left_out and df[c].nunique() < 2:
+            left_out[c] = "constant: no value can be unusual"
+    for key, count in (("columns_used", "n_continuous"), ("categorical_columns_used", "n_categorical")):
+        out[key] = [c for c in out[key] if c not in left_out]
+        out[count] = len(out[key])
+    out["columns_left_out"] = left_out
+
+
+def _row_ids(index):
+    """Sorted, unique row_ids (the original index numbers, G1)."""
+    return sorted({int(i) for i in index})
+
+
+def profile_outliers(df, ctx):
+    """
+    R9.17, R9.18: run every method the Planner allowed (planner outlier_detection.options) and store
+    the row_ids it flags:
+        multivariate.<group>.<method name>.variables.<regressor>   [row_id, ...]  ([] = none)
+        multivariate.<group>.<method name>.joint_outlier_index     flagged, but no single variable is unusual
+        multivariate.<group>.<method name>.outlier_indices         every row the method flags
+        variable_outlier_index.<regressor>                         all methods together
+        outlier_indices                                            consolidated list, no duplicates
+    Every threshold comes from thresholds.json through the registry parameters. Nothing is removed.
+    """
+    out = ctx.store.profile["base"]["outliers_X"]
+    z_max = ctx.thresholds["Z_THRESHOLD"]
+    num, cat = out["columns_used"], out["categorical_columns_used"]
+    options = ctx.store.planner["outlier_detection"]["options"]
+    notes = []
+    if ctx.store.get("planner", "data_validation.categorical.status") != "confirmed":
+        notes.append("Provisional: your answer on the categorical variables (R1.18) is pending, so the "
+                     "column types are the automatic ones. Rerun after answering.")
+
+    split = load_split(ctx.store.dir, ctx.store.planner["split"])
+    train = df.loc[df.index.intersection(split["train_row_ids"])]
+    X = train[num].astype(float)
+    mixed = X.copy()
+    for c in cat:                                         # text, so a tool cannot read codes as numbers
+        mixed[c] = train[c].astype(object).where(train[c].notna()).map(str, na_action="ignore")
+    unusual = ((X - X.mean()) / X.std(ddof=0)).abs() > z_max          # which variable(s) of a row
+
+    result = {}
+    for group in OUTLIER_GROUPS:
+        result[group] = {}
+        data = X if group == "numerical_based" else mixed
+        for name in options.get(group, []):
+            res = _measure(ctx, notes, name, data)
+            if res is None:
+                continue
+            flagged = _row_ids(res["outliers"])
+            hit = unusual.loc[flagged]
+            cutoff = res.get("cutoff_D2", res.get("eps", (res.get("model") or {}).get("threshold")))
+            n_used = int(data.notna().all(axis=1).sum())
+            result[group][ctx.registry.entry(name)["label"]] = {
+                "variables": {c: _row_ids(hit.index[hit[c]]) for c in num},
+                "joint_outlier_index": _row_ids(hit.index[~hit.any(axis=1)]),
+                "outlier_indices": flagged,
+                "n_outliers": len(flagged),
+                "pct_of_rows_used": round(100 * len(flagged) / n_used, 2) if n_used else None,
+                "n_rows_used": n_used,
+                "n_rows_skipped_missing": len(data) - n_used,
+                "thresholds": {k: v for k, v in ctx.registry.params(name).items()
+                               if k not in ("random_state", "min_unique")},
+                "computed_cutoff": cutoff}
+
+    methods = [m for g in result.values() for m in g.values()]
+    consolidated = _row_ids(i for m in methods for i in m["outlier_indices"])
+    planned = {g: [e["label"] for e in ctx.registry.tools.values() if e.get("group") == g]
+               for g in ("time_series", "regression_residual")}
+    ctx.store.set("profile", "base.outliers_X", {
+        **out,
+        "computed_on": {"data": "B5", "rows": "train", "n_train": len(train),
+                        "missing_values": "rows with a missing value in the columns used are skipped"},
+        "index": "row_id (original dataset index)",
+        "variable_rule": f"a flagged row is listed under each variable with abs(z) > {z_max} (Z_THRESHOLD)",
+        "multivariate": result,
+        "variable_outlier_index": {c: _row_ids(i for m in methods for i in m["variables"][c]) for c in num},
+        "outlier_indices": consolidated,
+        "n_outlier_rows": len(consolidated),
+        "time_series": {"status": "TODO", "methods": planned["time_series"]},
+        "regression_residual": {"status": "PLANNED (Models agent)", "methods": planned["regression_residual"],
+                                "plan": "planner.json residual_analysis"},
+        "notes": notes})
+
+
+# ---------------------------------------------------------------------- #
+# P8 - Step 10: multicollinearity, Pearson Correlation (runs on the B5 train rows)
+# ---------------------------------------------------------------------- #
+def profile_multicollinearity(df, ctx):
+    """
+    R10.8-R10.10: Pearson r and p-value for every pair of continuous numerical regressors with
+    UVR >= PEARSON_MIN_UVR (0.5), plus the correlation heatmap and the correlation matrix plot
+    (plots/step10/base/). The Planner turns the pairs into its table.
+    """
+    ctx.store.set("profile", "base.multicollinearity", {"columns_used": [], "columns_left_out": {},
+                                                        "n_columns_used": 0})
+    _labels(ctx, 10)
+    out = ctx.store.profile["base"]["multicollinearity"]
+    cols = out["columns_used"]
+    notes, plots, matrix, pairs = [], {}, None, None
+
+    split = load_split(ctx.store.dir, ctx.store.planner["split"])
+    train = df.loc[df.index.intersection(split["train_row_ids"])]
+    X = train[cols].astype(float).dropna()
+    if len(cols) >= 2:
+        pairs = []
+        for i, a in enumerate(cols[:-1]):
+            res = _measure(ctx, notes, "Pearson", X[a], X[cols[i + 1:]])
+            if res is None:
+                pairs = None
+                break
+            res = res.reindex(columns=["Feature", "r", "p-value"])        # a skipped pair has no r
+            pairs += [{"variable_1": a, "variable_2": b, "r": r, "p_value": p}
+                      for b, r, p in res.itertuples(index=False, name=None)]
+        plot_dir = ctx.out_dir / "plots" / "step10" / "base"
+        plot_dir.mkdir(parents=True, exist_ok=True)
+        heatmap, matrix_plot = plot_dir / "correlation_heatmap.png", plot_dir / "correlation_matrix.png"
+        res = _measure(ctx, notes, "Correlations", X, save_path=str(heatmap))
+        if res is not None:
+            matrix = res[0].to_dict()
+            plots["correlation_heatmap"] = ctx.store.rel(heatmap)
+        if _measure(ctx, notes, "ScatterPlotMatrix", X, save_path=str(matrix_plot)) is not None:
+            plots["correlation_matrix"] = ctx.store.rel(matrix_plot)
+
+    ctx.store.set("profile", "base.multicollinearity", {
+        **out,
+        "n_columns_used": len(cols),
+        "computed_on": {"data": "B5", "rows": "train", "n_train": len(train), "n_rows_used": len(X),
+                        "missing_values": "rows with a missing value in the columns used are skipped"},
+        "Pearson Correlation": {"correlation_matrix": matrix, "pairs": pairs, "plots": plots},
+        "notes": notes})

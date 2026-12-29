@@ -1,0 +1,806 @@
+{
+  "data_validation": {
+    "invalid_data": {},
+    "invalid_to_nan": {},
+    "placeholders_to_nan": {},
+    "convert": {
+      "dteday": "datetime"
+    },
+    "sentinels_to_nan": {},
+    "range_to_nan": {},
+    "exclude": {
+      "instant": "excluded in the config (R1.9, your confirmation)",
+      "casual": "excluded in the config (R1.9, your confirmation)",
+      "registered": "excluded in the config (R1.9, your confirmation)"
+    },
+    "uvr": {
+      "season": {
+        "unique_ratio": 0.0055,
+        "uvr_band": "Very low UVR",
+        "uvr_message": "Higher categorical likelihood"
+      },
+      "yr": {
+        "unique_ratio": 0.0027,
+        "uvr_band": "Very low UVR",
+        "uvr_message": "Higher categorical likelihood"
+      },
+      "mnth": {
+        "unique_ratio": 0.0164,
+        "uvr_band": "Very low UVR",
+        "uvr_message": "Higher categorical likelihood"
+      },
+      "holiday": {
+        "unique_ratio": 0.0027,
+        "uvr_band": "Very low UVR",
+        "uvr_message": "Higher categorical likelihood"
+      },
+      "weekday": {
+        "unique_ratio": 0.0096,
+        "uvr_band": "Very low UVR",
+        "uvr_message": "Higher categorical likelihood"
+      },
+      "workingday": {
+        "unique_ratio": 0.0027,
+        "uvr_band": "Very low UVR",
+        "uvr_message": "Higher categorical likelihood"
+      },
+      "weathersit": {
+        "unique_ratio": 0.0041,
+        "uvr_band": "Very low UVR",
+        "uvr_message": "Higher categorical likelihood"
+      },
+      "temp": {
+        "unique_ratio": 0.6826,
+        "uvr_band": "High UVR",
+        "uvr_message": "Often numerical / identifier"
+      },
+      "atemp": {
+        "unique_ratio": 0.9439,
+        "uvr_band": "High UVR",
+        "uvr_message": "Often numerical / identifier"
+      },
+      "hum": {
+        "unique_ratio": 0.814,
+        "uvr_band": "High UVR",
+        "uvr_message": "Often numerical / identifier"
+      },
+      "windspeed": {
+        "unique_ratio": 0.8892,
+        "uvr_band": "High UVR",
+        "uvr_message": "Often numerical / identifier"
+      }
+    },
+    "high_uvr": {
+      "temp": 0.6826,
+      "atemp": 0.9439,
+      "hum": 0.814,
+      "windspeed": 0.8892
+    },
+    "rules": [
+      "R1.5",
+      "R1.9",
+      "R1.16",
+      "R1.17",
+      "R1.18"
+    ],
+    "facts_used": [
+      "base.types.columns.*.is_text",
+      "base.types.columns.*.datetime_parse_ratio",
+      "base.types.columns.*.role",
+      "base.types.columns.*.uvr_band",
+      "base.types.columns.*.unique_ratio"
+    ],
+    "categorical_candidates": {
+      "season": 0.0055,
+      "yr": 0.0027,
+      "mnth": 0.0164,
+      "holiday": 0.0027,
+      "weekday": 0.0096,
+      "workingday": 0.0027,
+      "weathersit": 0.0041
+    },
+    "categorical": {
+      "status": "pending",
+      "decided_by": null,
+      "candidates_shown": [
+        "season",
+        "yr",
+        "mnth",
+        "holiday",
+        "weekday",
+        "workingday",
+        "weathersit"
+      ],
+      "selected": {},
+      "high_uvr_confirmed": [],
+      "text_kept_categorical": [],
+      "notes": [],
+      "how_to_answer": "add to configs/bike_sharing_day.yaml  categorical_columns: candidates  (yes to the 7 candidates)  or  categorical_columns: [your variables]; or run in a terminal"
+    }
+  },
+  "duplicates": {
+    "method": "none",
+    "removed_row_ids": [],
+    "partial_flagged": [],
+    "key_conflicts": null,
+    "rules": [
+      "R2.2"
+    ],
+    "facts_used": [],
+    "exact_duplicate_row": 0
+  },
+  "categorical_cleaning": {
+    "label_fixes": {},
+    "typo_fixes": {},
+    "consolidation": {},
+    "rules": [],
+    "facts_used": []
+  },
+  "missing_treatment": {
+    "missing_columns": {},
+    "continuous_columns": [
+      "mnth",
+      "temp",
+      "atemp",
+      "hum",
+      "windspeed"
+    ],
+    "missing_row_ids": {},
+    "missing_sources": {},
+    "options": {},
+    "possible_datasets": {},
+    "total_possible_datasets": 1,
+    "datasets": [
+      {
+        "schema_id": "M00",
+        "parent": "base",
+        "option": "none",
+        "method": "none",
+        "tool": null,
+        "params": {},
+        "columns": [
+          "mnth",
+          "temp",
+          "atemp",
+          "hum",
+          "windspeed"
+        ],
+        "imputes": []
+      }
+    ],
+    "skipped": {
+      "knn": "KNNImputation: TODO (KNN imputer, distance-based: on hold (your decision). Moved to KNNImputerDistanceBasedMissingValueTreatment/ because it needs feature scaling / normalization, which does not exist yet when missing values are treated. The code works; your rule will add it to planner.json later.)",
+      "drop": "MissingValueRemoval: TODO (Drop missing values: on hold (your decision, R6.16). The code works; set status to READY and R6.16 kind to choice to use it.)",
+      "mice": "IterativeImputation: TODO (MICE: on hold (your decision, R6.21). The file is a TODO stub.)",
+      "regression": "PredictiveModelBasedImputation: TODO (Regression imputation: the code works but is on hold (your decision, R6.21). Set status to READY to use it.)"
+    },
+    "rules": [
+      "R6.14"
+    ],
+    "facts_used": [
+      "base.types.columns.*.role",
+      "base.types.columns.*.rule_type"
+    ],
+    "note": "No continuous regressor has missing values: one dataset, M00 = no treatment (R4.9)."
+  },
+  "split": {
+    "method": "time",
+    "test_size": 0.2,
+    "random_state": 42,
+    "stratify_by": null,
+    "sort_by": "dteday",
+    "removed_missing_target_row_ids": [],
+    "rules": [
+      "R5.4"
+    ],
+    "facts_used": [
+      "base.types.has_time_order"
+    ],
+    "n_train": 584,
+    "n_test": 147,
+    "split_file": {
+      "path": "split_info.pkl",
+      "format": "pickle: dict; train_row_ids and test_row_ids are sorted int64 numpy arrays",
+      "keys": [
+        "train_row_ids",
+        "test_row_ids",
+        "method",
+        "test_size",
+        "random_state",
+        "stratify_by",
+        "sort_by",
+        "dataset"
+      ],
+      "sha256": "34a8dd3439c601b13d08b50c9d4f9cca5744027972356ae2113e8d4b9a2b2821",
+      "load": "from planner import load_split; split = load_split('output/<name>')"
+    }
+  },
+  "encoding": {
+    "columns": [],
+    "options": {},
+    "possible_datasets": {},
+    "skipped": {
+      "target": "TargetEncoder: TODO (On hold (your Encoding rule: todo, Heald).)",
+      "binary": "BinaryEncoding: TODO (On hold (your Encoding rule: todo, Heald). No sklearn encoder; FeatureEngAgent has BinaryEncoding.)",
+      "frequency": "FrequencyEncoding: TODO (On hold (your Encoding rule: todo, Heald). No sklearn encoder; FeatureEngAgent has FrequencyEncoding.)",
+      "hashing": "FeatureHasher: TODO (On hold (your Encoding rule: todo, Heald).)",
+      "dict_vectorizer": "DictVectorizer: TODO (On hold (your Encoding rule: todo, Heald).)"
+    },
+    "rules": [],
+    "facts_used": [],
+    "note": "Waiting for your answer on the categorical variables (R1.18): add to configs/bike_sharing_day.yaml  categorical_columns: candidates  (yes to the 7 candidates)  or  categorical_columns: [your variables]; or run in a terminal"
+  },
+  "transformation": {
+    "status": "waiting",
+    "computed_on": {},
+    "candidates": {},
+    "train_check": {},
+    "eligible": {},
+    "not_eligible": {},
+    "options": {},
+    "lambdas": {},
+    "failed": {},
+    "configuration_table": [],
+    "datasets": {},
+    "possible_datasets": {},
+    "statistical_validation": {},
+    "distribution_plots": {},
+    "regression_validation": {
+      "status": "TODO: run by the Models agent",
+      "run_by": "Models agent",
+      "when": "After transforming the selected regressors, refit the regression model and compare the following:",
+      "compare": "each transformed dataset (transformation.datasets) against T01, the original baseline",
+      "tests": [
+        {
+          "test": "Breusch-Pagan",
+          "purpose": "Heteroscedasticity",
+          "desired_result": "No significant evidence",
+          "suggested_api": "statsmodels.stats.diagnostic.het_breuschpagan"
+        },
+        {
+          "test": "White Test",
+          "purpose": "Heteroscedasticity",
+          "desired_result": "No significant evidence",
+          "suggested_api": "statsmodels.stats.diagnostic.het_white"
+        },
+        {
+          "test": "Ramsey RESET",
+          "purpose": "Functional-form specification",
+          "desired_result": "No significant evidence of misspecification",
+          "suggested_api": "statsmodels.stats.diagnostic.linear_reset"
+        },
+        {
+          "test": "VIF",
+          "purpose": "Multicollinearity",
+          "desired_result": "Acceptable VIF",
+          "suggested_api": "statsmodels.stats.outliers_influence.variance_inflation_factor",
+          "thresholds": {
+            "moderate": 5,
+            "high": 10
+          }
+        },
+        {
+          "test": "Cook's Distance",
+          "purpose": "Influential observations",
+          "desired_result": "No problematic influence",
+          "suggested_api": "statsmodels OLSInfluence(results).cooks_distance",
+          "threshold": "4/n"
+        },
+        {
+          "test": "Durbin-Watson",
+          "purpose": "Residual autocorrelation",
+          "desired_result": "Around 2, where applicable",
+          "suggested_api": "statsmodels.stats.stattools.durbin_watson"
+        },
+        {
+          "test": "Residual normality",
+          "purpose": "Residual distribution",
+          "desired_result": "Approximately normal, especially for small-sample inference",
+          "suggested_api": "scipy.stats.shapiro / scipy.stats.jarque_bera on the residuals"
+        }
+      ],
+      "target_transformed": "When the target is transformed (T06, T08, T10, T12), compare errors on the original scale: back-transform the predictions with InverseBoxCox (box-cox.py) and the target lambda in transformation.lambdas."
+    },
+    "regression_diagnostic_plots": {
+      "status": "TODO: run by the Models agent (needs a fitted model)",
+      "run_by": "Models agent",
+      "when": "Generate these after applying transformations and refitting the regression model.",
+      "plots": [
+        {
+          "no": 6,
+          "plot": "Residuals vs Fitted Plot",
+          "purpose": "Detect nonlinearity and heteroscedasticity",
+          "expected": "Random scatter around zero"
+        },
+        {
+          "no": 7,
+          "plot": "Scale-Location Plot",
+          "purpose": "Evaluate constant residual variance",
+          "expected": "Approximately horizontal pattern"
+        },
+        {
+          "no": 8,
+          "plot": "Residual Q-Q Plot",
+          "purpose": "Evaluate residual normality",
+          "expected": "Points approximately follow reference line"
+        },
+        {
+          "no": 9,
+          "plot": "Cook's Distance Plot",
+          "purpose": "Identify influential observations",
+          "expected": "No excessively influential observations"
+        }
+      ]
+    },
+    "skipped": {
+      "yeo_johnson": "YeoJohnsonTransformation: TODO (Power / target transformation: supports zero and negative values)",
+      "quantile": "QuantileTransformation: TODO (Distribution transformations: QuantileTransformer (as a target transformation: not planned))",
+      "normal_score": "NormalScoreTransformation: TODO (Distribution transformations: scipy.stats.norm.ppf())",
+      "rank": "RankTransformation: TODO (Distribution transformations: scipy.stats.rankdata())",
+      "ecdf": "EmpiricalCDFTransformation: TODO (Distribution transformations: scipy.stats.ecdf())",
+      "gaussian": "GaussianTransformation: TODO (Distribution transformations: QuantileTransformer(output_distribution='normal'))",
+      "uniform": "UniformTransformation: TODO (Distribution transformations: QuantileTransformer(output_distribution='uniform'))",
+      "absolute": "AbsoluteTransformation: NOT PLANNED (Mathematical transformations: |x|)",
+      "exponential": "ExponentialTransformation: NOT PLANNED (Mathematical transformations: e^x)",
+      "square": "SquareTransformation: NOT PLANNED (Mathematical transformations: x^2)",
+      "cube": "CubeTransformation: NOT PLANNED (Mathematical transformations: x^3)",
+      "polynomial": "PolynomialTransformation: NOT PLANNED (Mathematical transformations: x^n)",
+      "interaction": "InteractionTransformation: NOT PLANNED (Mathematical transformations: x1 * x2)",
+      "spline": "SplineTransformation: NOT PLANNED (Mathematical transformations: piecewise polynomial)",
+      "binning": "BinningDiscretization: NOT PLANNED (Mathematical transformations: continuous to intervals)",
+      "first_differencing": "FirstDifferencing: NOT PLANNED (Time-series transformations: remove linear trend)",
+      "seasonal_differencing": "SeasonalDifferencing: NOT PLANNED (Time-series transformations: remove seasonal patterns)",
+      "lag": "LagTransformation: NOT PLANNED (Time-series transformations: create historical features)",
+      "rolling_mean": "RollingMean: NOT PLANNED (Time-series transformations: smooth fluctuations)",
+      "rolling_std": "RollingStandardDeviation: NOT PLANNED (Time-series transformations: measure volatility)",
+      "pct_change": "PercentageChange: NOT PLANNED (Time-series transformations: measure relative changes)",
+      "log_returns": "LogReturns: NOT PLANNED (Time-series transformations: financial time-series analysis)"
+    },
+    "rules": [
+      "R8.12",
+      "R8.14"
+    ],
+    "facts_used": [],
+    "note": "Waiting for your answer on the categorical variables (R1.18): step 8 uses only continuous numerical variables. add to configs/bike_sharing_day.yaml  categorical_columns: candidates  (yes to the 7 candidates)  or  categorical_columns: [your variables]; or run in a terminal"
+  },
+  "outlier_detection": {
+    "options": {
+      "numerical_based": [
+        "MahalanobisDistance",
+        "RobustMahalanobisDistance",
+        "IsolationForestDetection",
+        "LocalOutlierFactorDetection",
+        "DBSCANDetection",
+        "OneClassSVMDetection",
+        "EllipticEnvelopeDetection",
+        "PCABasedDetection",
+        "KNNDistanceDetection"
+      ],
+      "mixed_type": [
+        "HDBSCANDetection",
+        "AutoencoderDetection"
+      ]
+    },
+    "skipped": {
+      "gower": "GowerDistanceDetection: TODO (Stub: no Python API given in Outliear.txt)",
+      "k_prototypes": "KPrototypesDetection: NEEDS PACKAGE (pip install kmodes)",
+      "moving_average_residual": "MovingAverageResidual: TODO (On hold: Time-Series Outlier Detection is TODO in your rule. The code exists; set status to READY when a rule for it is written.)",
+      "stl": "STLDecomposition: TODO (On hold: Time-Series Outlier Detection is TODO in your rule. The code exists; set status to READY when a rule for it is written.)",
+      "seasonal_decomposition": "SeasonalDecomposition: TODO (On hold: Time-Series Outlier Detection is TODO in your rule. The code exists; set status to READY when a rule for it is written.)",
+      "arima_residual": "ARIMAResidualAnalysis: TODO (On hold: Time-Series Outlier Detection is TODO in your rule. The code exists; set status to READY when a rule for it is written.)",
+      "cusum": "CUSUM: TODO (On hold: Time-Series Outlier Detection is TODO in your rule. The code exists; set status to READY when a rule for it is written.)",
+      "rolling_z_score": "RollingZScore: TODO (On hold: Time-Series Outlier Detection is TODO in your rule. The code exists; set status to READY when a rule for it is written.)"
+    },
+    "rules": [
+      "R9.15",
+      "R9.16"
+    ],
+    "facts_used": [
+      "base.outliers_X.n_continuous",
+      "base.outliers_X.n_categorical"
+    ]
+  },
+  "residual_analysis": {
+    "status": "TODO: run by the Models agent (needs a fitted model)",
+    "run_by": "Models agent",
+    "index": "row_id (original dataset index)",
+    "n_p": "n = rows used in the fit; p = estimated parameters including the intercept",
+    "how_to_fill": "Fill the empty fields only (outlier_index, threshold_computed, files, n, p, dataset_id, fitted_regressors, status); keep every key.",
+    "models": {
+      "OLS": {
+        "model_name": "OLS",
+        "model_api": "statsmodels.api.OLS",
+        "status": "TODO: run by the Models agent",
+        "target": "cnt",
+        "dataset_id": null,
+        "regressors": {
+          "categorical_answer": "pending",
+          "continuous": [
+            "mnth",
+            "temp",
+            "atemp",
+            "hum",
+            "windspeed"
+          ],
+          "categorical": [
+            "season",
+            "yr",
+            "holiday",
+            "weekday",
+            "workingday",
+            "weathersit"
+          ]
+        },
+        "fitted_regressors": [],
+        "n": null,
+        "p": null,
+        "residual_based": {
+          "status": "TODO: run by the Models agent",
+          "tool": "ResidualBasedOutlierDetection",
+          "tool_path": "FeatureEngAgent/OutlierDetection/ResidualAnalysis/ResidualBasedOutlierDetection.py",
+          "methods": {
+            "studentized_residual_investigate": {
+              "method": "Studentized residual (internal, r_i)",
+              "purpose": "investigate",
+              "tool_output_key": "std_resid_gt2",
+              "statistic": "table.standardized_resid",
+              "flag_when": "abs(statistic) > threshold",
+              "threshold_name": "STUDENTIZED_RESID_INVESTIGATE",
+              "threshold_value": 2,
+              "threshold_source": "rules/thresholds.json",
+              "threshold_computed": null,
+              "outlier_index": []
+            },
+            "studentized_residual": {
+              "method": "Studentized residual (internal, r_i)",
+              "purpose": "strong outlier",
+              "tool_output_key": "std_resid_gt3",
+              "statistic": "table.standardized_resid",
+              "flag_when": "abs(statistic) > threshold",
+              "threshold_name": "STUDENTIZED_RESID",
+              "threshold_value": 3,
+              "threshold_source": "rules/thresholds.json",
+              "threshold_computed": null,
+              "outlier_index": []
+            },
+            "rstudent_investigate": {
+              "method": "R-Student (external, t_i)",
+              "purpose": "investigate",
+              "tool_output_key": null,
+              "statistic": "table.studentized_resid",
+              "flag_when": "abs(statistic) > threshold",
+              "threshold_name": "RSTUDENT_INVESTIGATE",
+              "threshold_value": 2,
+              "threshold_source": "rules/thresholds.json",
+              "threshold_computed": null,
+              "outlier_index": []
+            },
+            "rstudent": {
+              "method": "R-Student (external, t_i)",
+              "purpose": "strong outlier",
+              "tool_output_key": "stud_resid_gt3",
+              "statistic": "table.studentized_resid",
+              "flag_when": "abs(statistic) > threshold",
+              "threshold_name": "RSTUDENT",
+              "threshold_value": 3,
+              "threshold_source": "rules/thresholds.json",
+              "threshold_computed": null,
+              "outlier_index": []
+            }
+          }
+        },
+        "leverage_influence_based": {
+          "leverage": {
+            "status": "TODO: run by the Models agent",
+            "tool": "LeverageBasedOutlierDetection",
+            "tool_path": "FeatureEngAgent/OutlierDetection/ResidualAnalysis/LeverageBasedOutlierDetection.py",
+            "methods": {
+              "leverage_average": {
+                "method": "Leverage (h_ii)",
+                "purpose": "above average leverage",
+                "tool_output_key": "above_average",
+                "statistic": "table.leverage",
+                "flag_when": "statistic > threshold",
+                "threshold_name": "LEVERAGE_AVERAGE",
+                "threshold_value": "p/n",
+                "threshold_source": "rules/thresholds.json",
+                "threshold_computed": null,
+                "outlier_index": []
+              },
+              "leverage": {
+                "method": "Leverage (h_ii)",
+                "purpose": "high leverage",
+                "tool_output_key": "leverage_2pn",
+                "statistic": "table.leverage",
+                "flag_when": "statistic > threshold",
+                "threshold_name": "LEVERAGE",
+                "threshold_value": "2p/n",
+                "threshold_source": "rules/thresholds.json",
+                "threshold_computed": null,
+                "outlier_index": []
+              },
+              "leverage_high": {
+                "method": "Leverage (h_ii)",
+                "purpose": "very high leverage",
+                "tool_output_key": "high_leverage_3pn",
+                "statistic": "table.leverage",
+                "flag_when": "statistic > threshold",
+                "threshold_name": "LEVERAGE_HIGH",
+                "threshold_value": "3p/n",
+                "threshold_source": "rules/thresholds.json",
+                "threshold_computed": null,
+                "outlier_index": []
+              }
+            }
+          },
+          "influence": {
+            "status": "TODO: run by the Models agent",
+            "tool": "InfluenceBasedOutlierDetection",
+            "tool_path": "FeatureEngAgent/OutlierDetection/ResidualAnalysis/InfluenceBasedOutlierDetection.py",
+            "methods": {
+              "cooks_distance": {
+                "method": "Cook's distance (D_i)",
+                "purpose": "influence point: screening guideline",
+                "tool_output_key": "cooks_gt_4n",
+                "statistic": "table.cooks_d",
+                "flag_when": "statistic > threshold",
+                "threshold_name": "COOKS_D",
+                "threshold_value": "4/n",
+                "threshold_source": "rules/thresholds.json",
+                "threshold_computed": null,
+                "outlier_index": []
+              },
+              "cooks_distance_high": {
+                "method": "Cook's distance (D_i)",
+                "purpose": "potentially highly influential",
+                "tool_output_key": "cooks_gt_1",
+                "statistic": "table.cooks_d",
+                "flag_when": "statistic > threshold",
+                "threshold_name": "COOKS_D_HIGH",
+                "threshold_value": 1,
+                "threshold_source": "rules/thresholds.json",
+                "threshold_computed": null,
+                "outlier_index": []
+              },
+              "dffits": {
+                "method": "DFFITS",
+                "purpose": "influence on fitted values",
+                "tool_output_key": "dffits",
+                "statistic": "table.dffits",
+                "flag_when": "abs(statistic) > threshold",
+                "threshold_name": "DFFITS",
+                "threshold_value": "2*sqrt(p/n)",
+                "threshold_source": "rules/thresholds.json",
+                "threshold_computed": null,
+                "outlier_index": []
+              },
+              "dfbetas": {
+                "method": "DFBETAS",
+                "purpose": "influence on each coefficient",
+                "tool_output_key": "dfbetas",
+                "statistic": "dfbetas_values",
+                "flag_when": "abs(statistic) > threshold",
+                "threshold_name": "DFBETAS",
+                "threshold_value": "2/sqrt(n)",
+                "threshold_source": "rules/thresholds.json",
+                "threshold_computed": null,
+                "outlier_index": [],
+                "outlier_index_by_parameter": {}
+              },
+              "covratio": {
+                "method": "COVRATIO",
+                "purpose": "influence on the precision of the estimates",
+                "tool_output_key": "covratio",
+                "statistic": "table.covratio",
+                "flag_when": "abs(statistic - 1) > threshold",
+                "threshold_name": "COVRATIO",
+                "threshold_value": "3p/n",
+                "threshold_source": "rules/thresholds.json",
+                "threshold_computed": null,
+                "outlier_index": []
+              }
+            }
+          }
+        },
+        "diagnostic_plots": {
+          "status": "TODO: run by the Models agent",
+          "script": "FeatureEngAgent/OutlierDetection/ResidualAnalysis/RegressionDiagnosticPlots.py",
+          "run_all": "RegressionDiagnosticPlots",
+          "plots": {
+            "influence_plot": {
+              "no": 1,
+              "plot_name": "Influence Plot",
+              "statsmodels_api": "sm.graphics.influence_plot()",
+              "identifies": "Studentized residuals, leverage and influential observations",
+              "function": "InfluencePlot",
+              "per_regressor": false,
+              "files": null
+            },
+            "leverage_resid2": {
+              "no": 2,
+              "plot_name": "Leverage vs. Residual² Plot",
+              "statsmodels_api": "sm.graphics.plot_leverage_resid2()",
+              "identifies": "High-leverage observations and large residuals",
+              "function": "LeverageResid2Plot",
+              "per_regressor": false,
+              "files": null
+            },
+            "regress_exog": {
+              "no": 3,
+              "plot_name": "Regression vs. Exogenous Plot",
+              "statsmodels_api": "sm.graphics.plot_regress_exog()",
+              "identifies": "Residual patterns against individual regressors",
+              "function": "RegressExogPlot",
+              "per_regressor": true,
+              "files": {}
+            },
+            "fit": {
+              "no": 4,
+              "plot_name": "Fit Plot",
+              "statsmodels_api": "sm.graphics.plot_fit()",
+              "identifies": "Actual and fitted values against a regressor",
+              "function": "FitPlot",
+              "per_regressor": true,
+              "files": {}
+            },
+            "partregress": {
+              "no": 5,
+              "plot_name": "Partial Regression Plot",
+              "statsmodels_api": "sm.graphics.plot_partregress()",
+              "identifies": "Individual regressor influence after accounting for other regressors",
+              "function": "PartialRegressionPlot",
+              "per_regressor": true,
+              "files": {}
+            },
+            "partregress_grid": {
+              "no": 6,
+              "plot_name": "Partial Regression Grid",
+              "statsmodels_api": "sm.graphics.plot_partregress_grid()",
+              "identifies": "Partial regression diagnostics for multiple regressors",
+              "function": "PartialRegressionGrid",
+              "per_regressor": false,
+              "files": null
+            },
+            "ccpr": {
+              "no": 7,
+              "plot_name": "Component-Component Plus Residual Plot (CCPR)",
+              "statsmodels_api": "sm.graphics.plot_ccpr()",
+              "identifies": "Nonlinearity and unusual observations for an individual regressor",
+              "function": "CCPRPlot",
+              "per_regressor": true,
+              "files": {}
+            },
+            "ccpr_grid": {
+              "no": 8,
+              "plot_name": "CCPR Grid",
+              "statsmodels_api": "sm.graphics.plot_ccpr_grid()",
+              "identifies": "Component-plus-residual plots for multiple regressors",
+              "function": "CCPRGrid",
+              "per_regressor": false,
+              "files": null
+            }
+          }
+        }
+      }
+    },
+    "rules": [
+      "R9.21",
+      "R9.22",
+      "R9.23",
+      "R9.24",
+      "R9.25"
+    ],
+    "facts_used": [
+      "base.types.columns.*.role",
+      "base.types.columns.*.rule_type"
+    ]
+  },
+  "multicollinearity": {
+    "Pearson Correlation": {
+      "status": "computed",
+      "reason": null,
+      "variables": [
+        "temp",
+        "atemp",
+        "hum",
+        "windspeed"
+      ],
+      "variables_left_out": {
+        "mnth": "UVR 0.0164 < 0.5"
+      },
+      "n_rows": 584,
+      "table": [
+        {
+          "Variable 1": "temp",
+          "Variable 2": "atemp",
+          "Pearson Correlation": 0.9967,
+          "P-value": 0.0
+        },
+        {
+          "Variable 1": "temp",
+          "Variable 2": "hum",
+          "Pearson Correlation": 0.1186,
+          "P-value": 0.0041
+        },
+        {
+          "Variable 1": "temp",
+          "Variable 2": "windspeed",
+          "Pearson Correlation": -0.1569,
+          "P-value": 0.0001
+        },
+        {
+          "Variable 1": "atemp",
+          "Variable 2": "hum",
+          "Pearson Correlation": 0.1302,
+          "P-value": 0.0016
+        },
+        {
+          "Variable 1": "atemp",
+          "Variable 2": "windspeed",
+          "Pearson Correlation": -0.1776,
+          "P-value": 0.0
+        },
+        {
+          "Variable 1": "hum",
+          "Variable 2": "windspeed",
+          "Pearson Correlation": -0.2569,
+          "P-value": 0.0
+        }
+      ],
+      "decision_rule": {
+        "rule": "abs(r) > threshold: strong correlation; investigate",
+        "threshold_name": "CORR_HIGH",
+        "threshold_value": 0.8,
+        "threshold_source": "rules/thresholds.json"
+      },
+      "high_correlation_pairs": [
+        {
+          "Variable 1": "temp",
+          "Variable 2": "atemp",
+          "Pearson Correlation": 0.9967,
+          "P-value": 0.0
+        }
+      ],
+      "plots": {
+        "correlation_heatmap": "plots/step10/base/correlation_heatmap.png",
+        "correlation_matrix": "plots/step10/base/correlation_matrix.png"
+      }
+    },
+    "skipped": {
+      "vif": "vif_factor: TODO (On hold: your rule covers Pearson Correlation only for now. The code works; set status to READY when its rule is written.)",
+      "condition_index": "EigenvalueBasedDiagnostics: TODO (On hold: your rule covers Pearson Correlation only for now. The code works; set status to READY when its rule is written.)",
+      "auxiliary_regression": "AuxiliaryRegression: TODO (On hold: your rule covers Pearson Correlation only for now. The code works; set status to READY when its rule is written.)",
+      "correlation_determinant": "correlationmatrix: TODO (On hold: your rule covers Pearson Correlation only for now. The code works; set status to READY when its rule is written.)"
+    },
+    "rules": [
+      "R10.11"
+    ],
+    "facts_used": [
+      "base.multicollinearity.n_columns_used"
+    ]
+  },
+  "dimensionality_reduction": {
+    "status": "TODO",
+    "note": "Not implemented yet: placeholder, nothing is computed.",
+    "methods": {
+      "PCA": {
+        "status": "TODO",
+        "result": null
+      },
+      "SVD": {
+        "status": "TODO",
+        "result": null
+      },
+      "Factor analysis": {
+        "status": "TODO",
+        "result": null
+      },
+      "Other suitable methods": {
+        "status": "TODO",
+        "result": null
+      }
+    },
+    "rules": [],
+    "facts_used": []
+  }
+}

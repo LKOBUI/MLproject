@@ -1,0 +1,197 @@
+{
+  "dataset": {
+    "name": "california_housing",
+    "path": "ml_datasets/01_numerical_regression/california_housing.csv",
+    "target": "MedHouseVal",
+    "target_type": "continuous",
+    "n_rows": 20640
+  },
+  "sources": {
+    "facts": "profile.json",
+    "choices": "planner.json"
+  },
+  "steps_included": [
+    "data_validation",
+    "duplicates",
+    "missing_treatment"
+  ],
+  "steps_not_included_yet": [
+    "categorical_cleaning",
+    "encoding",
+    "transformation",
+    "outliers",
+    "multicollinearity",
+    "scaling"
+  ],
+  "shared_steps": {
+    "data_validation": {
+      "source": "planner.json#data_validation (choices), profile.json#base.types (facts)",
+      "executor": "executor.apply_stage1",
+      "invalid_data": {
+        "n_nan_cells": 0,
+        "n_invalid_cells": 0,
+        "n_rows": 0,
+        "columns": {}
+      },
+      "invalid_to_nan": {},
+      "nan_at_read": {},
+      "sentinels_to_nan": {},
+      "range_to_nan": {},
+      "convert": {},
+      "exclude": {},
+      "columns": {
+        "MedInc": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "HouseAge": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "AveRooms": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "AveBedrms": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "Population": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "AveOccup": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "Latitude": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "Longitude": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "MedHouseVal": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "target",
+          "kind_of_column": "numeric",
+          "valid": true
+        }
+      },
+      "rules": [
+        "R1.16",
+        "R1.17",
+        "R1.18"
+      ]
+    },
+    "duplicates": {
+      "source": "planner.json#duplicates (choices), profile.json#base.duplicates (facts)",
+      "executor": "executor.apply_stage2",
+      "method": "none",
+      "n_exact_duplicates": 0,
+      "exact_groups": [],
+      "removed_row_ids": [],
+      "n_removed": 0,
+      "rules": [
+        "R2.2"
+      ]
+    },
+    "split": {
+      "source": "planner.json#split",
+      "method": "random",
+      "n_train": 16512,
+      "n_test": 4128,
+      "removed_missing_target_row_ids": [],
+      "split_file": {
+        "path": "split_info.pkl",
+        "format": "pickle: dict; train_row_ids and test_row_ids are sorted int64 numpy arrays",
+        "keys": [
+          "train_row_ids",
+          "test_row_ids",
+          "method",
+          "test_size",
+          "random_state",
+          "stratify_by",
+          "sort_by",
+          "dataset"
+        ],
+        "sha256": "ee9a9287f09a63112706e059342859f4d0018d44c64d0b945d3d747cad0a55fc",
+        "load": "from planner import load_split; split = load_split('output/<name>')"
+      },
+      "use": "fit every imputer on train rows, apply it to test rows (G3)"
+    }
+  },
+  "missing_treatment": {
+    "needs": [
+      "data_validation"
+    ],
+    "note": "The cells to fill come from data validation (step 1). The duplicates step is applied first, so rows it removes are not filled (removed_by_duplicates).",
+    "missing_values_found": false,
+    "locations": {},
+    "methods": [
+      "none"
+    ],
+    "skipped": {
+      "knn": "KNNImputation: TODO (KNN imputer, distance-based: on hold (your decision). Moved to KNNImputerDistanceBasedMissingValueTreatment/ because it needs feature scaling / normalization, which does not exist yet when missing values are treated. The code works; your rule will add it to planner.json later.)",
+      "drop": "MissingValueRemoval: TODO (Drop missing values: on hold (your decision, R6.16). The code works; set status to READY and R6.16 kind to choice to use it.)",
+      "mice": "IterativeImputation: TODO (MICE: on hold (your decision, R6.21). The file is a TODO stub.)",
+      "regression": "PredictiveModelBasedImputation: TODO (Regression imputation: the code works but is on hold (your decision, R6.21). Set status to READY to use it.)"
+    },
+    "not_treated": {},
+    "checks": {}
+  },
+  "total_possible_datasets": 1,
+  "Ndtst": 1,
+  "schemas": [
+    {
+      "schema_id": "M00",
+      "parent": "base",
+      "missing_treatment": "none",
+      "steps": [
+        {
+          "order": 1,
+          "stage": "data_validation",
+          "ref": "shared_steps.data_validation"
+        },
+        {
+          "order": 2,
+          "stage": "duplicates",
+          "ref": "shared_steps.duplicates"
+        },
+        {
+          "order": 3,
+          "stage": "missing_treatment",
+          "tool": null,
+          "reason": "no missing value in the continuous regressors"
+        }
+      ]
+    }
+  ],
+  "problems": []
+}

@@ -19,3 +19,5 @@ valid_categories: {}
 category_mappings: {}
 mnar_suspected: {}
 placeholder_tokens: null
+categorical_columns: null         # R1.18  REQUIRED: [your categorical regressors], or [] for none. null -> error. UVR >= 0.2 -> warning
+categorical_high_uvr_confirmed: [] # R1.18  your categorical variables with UVR >= 0.2 that you confirm (no warning)

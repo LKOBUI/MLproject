@@ -1,10 +1,11 @@
 {
   "_about": [
-    "Every tool the pipeline calls, for steps 1-5 (phase 1). Phases 2 and 3 add the tools of steps 6-11.",
+    "Every tool the pipeline calls, for steps 1-10. Step 8 also lists the transformation methods of your file that are TODO or NOT PLANNED (your section \"Types of statistical transformations\").",
     "path is relative to agent/FeatureEngAgent/. module is an installed Python package path.",
-    "status: READY, TODO (the stub raises NotImplementedError) or NEEDS PACKAGE. A READY tool with requires_package",
+    "status: READY, TODO (the stub raises NotImplementedError), NOT PLANNED (stub, not planned yet) or NEEDS PACKAGE. A READY tool with requires_package",
     "  counts as NEEDS PACKAGE while that package is not installed. Only READY tools are called or offered (G5).",
     "params: arguments every call gets. \"$NAME\" is a threshold from thresholds.json. A call can add or override arguments.",
+    "Step 9: label = the method name used as the key in profile.json base.outliers_X; group = numerical_based, mixed_type, time_series (TODO), regression_residual or regression_plot (both called only by the Models agent, planner.json residual_analysis). min_unique 1: rule_type already decided which columns are continuous, so the tools must not decide again.",
     "accepts: which columns to pass. used_by: the component that calls it. rules: the rules it serves."
   ],
   "tools": {
@@ -29,11 +30,20 @@
       "accepts": "one text column (Series)", "params": {},
       "returns": "share of values that parse as dates", "rules": ["R1.5"]
     },
-    "UnknownCategoryHandling": {
+    "InvalidDataDetection": {
       "step": 1, "used_by": "profiler", "status": "READY",
+      "path": "DataCleaning/InvalidDataDetection.py", "function": "InvalidDataDetection",
+      "accepts": "the raw data, every column (read with keep_default_na=False); tokens = config placeholder_tokens or the default list",
+      "params": {"numeric_ratio": "$NUMERIC_PARSE_RATIO"},
+      "returns": "(copy with every NaN/invalid cell as NaN, report per column: nan_row_ids, invalid_values {value: {kind, count, row_ids}}, invalid_row_ids, invalid_total, kind_of_column)",
+      "rules": ["R1.21", "R1.22", "R1.23", "R1.2"]
+    },
+    "UnknownCategoryHandling": {
+      "step": 1, "used_by": "none (kept for manual use)", "status": "READY",
       "path": "CategoricalDataCleaning/UnknownCategoryHandling.py", "function": "UnknownCategoryHandling",
       "accepts": "text columns", "params": {"strategy": "nan"},
-      "returns": "(copy with placeholders as NaN, report with tokens_found per column)", "rules": ["R1.2"]
+      "note": "No longer called in step 1: InvalidDataDetection (R1.21) uses the same token list and also finds special characters, empty cells and non-numbers, with row_ids.",
+      "returns": "(copy with placeholders as NaN, report with tokens_found per column)", "rules": []
     },
     "convert_feature_types": {
       "step": 1, "used_by": "executor", "status": "READY",
@@ -44,18 +54,20 @@
     "ExactDuplicateDetection": {
       "step": 2, "used_by": "profiler", "status": "READY",
       "path": "DuplicateDataDetectionandTretment/DuplicateDetection.py", "function": "ExactDuplicateDetection",
-      "accepts": "all columns except the excluded ones", "params": {},
+      "accepts": "all columns except the target and the excluded ones", "params": {},
       "returns": "dict: n_duplicates, n_rows_involved, n_groups, mask", "rules": ["R2.1", "R2.2"]
     },
     "PartialDuplicateDetection": {
-      "step": 2, "used_by": "profiler", "status": "READY",
+      "step": 2, "used_by": "profiler", "status": "TODO",
+      "note": "The code works; on hold with rule R2.3 (TODO). Set status back to READY to use it.",
       "path": "DuplicateDataDetectionandTretment/DuplicateDetection.py", "function": "PartialDuplicateDetection",
       "accepts": "all columns except the excluded ones",
       "params": {"ignore_case": true, "strip_whitespace": true, "round_decimals": null},
       "returns": "dict: n_duplicates, n_new_vs_exact, mask", "rules": ["R2.3"]
     },
     "CompositeKeyDuplication": {
-      "step": 2, "used_by": "profiler", "status": "READY",
+      "step": 2, "used_by": "profiler", "status": "TODO",
+      "note": "On hold with rule R2.4 (TODO-NA).",
       "path": "DuplicateDataDetectionandTretment/DuplicateDetection.py", "function": "CompositeKeyDuplication",
       "accepts": "the analysed columns plus duplicate_key_columns from the config", "params": {},
       "returns": "dict: n_duplicate_keys, conflicting_keys, conflict_columns", "rules": ["R2.4"]
@@ -94,7 +106,7 @@
       "step": 3, "used_by": "executor", "status": "READY",
       "path": "CategoricalDataCleaning/CategoryConsolidation.py", "function": "CategoryConsolidation",
       "accepts": "a mapping {column: {old: new}}", "params": {},
-      "note": "Applies label_fixes and typo_fixes exactly (case_insensitive=False) and your consolidation mapping (case_insensitive=True).",
+      "note": "Applies label_fixes and typo_fixes exactly (case_insensitive=False; empty since R1.24) and your number -> number mappings (case_insensitive=True). Number -> text mappings are never applied (R1.25).",
       "rules": ["R3.2", "R3.3", "R3.4"]
     },
     "MissingValueDetection": {
@@ -122,6 +134,142 @@
       "step": 5, "used_by": "planner", "status": "READY",
       "module": "sklearn.model_selection", "function": "train_test_split",
       "accepts": "row_ids (and the target for stratify)", "params": {}, "rules": ["R5.2", "R5.3"]
-    }
+    },
+    "MeanMedianModeImputer": {
+      "step": 6, "used_by": "combiner", "status": "READY", "option": "simple",
+      "path": "MissingValueTreatmentMethods/MeanMedianModeImputer.py", "function": "MeanMedianModeImputer",
+      "accepts": "the continuous regressors (planner missing_treatment.continuous_columns), passed as columns= (mode would otherwise take the non-numeric columns)", "params": {},
+      "variants": {"method": ["mean", "median", "mode"]},
+      "note": "One dataset per method. Fit on train rows (fitted=None), then apply to test rows with fitted=dict (G3).",
+      "returns": "(filled DataFrame, fitted dict)", "rules": ["R6.17"]
+    },
+    "KNNImputation": {
+      "step": 6, "used_by": "combiner (later)", "status": "TODO", "option": "knn",
+      "path": "KNNImputerDistanceBasedMissingValueTreatment/KNNImputation.py", "function": "KNNImputation",
+      "accepts": "the continuous regressors (planner missing_treatment.continuous_columns); n_neighbors, weights, metric", "params": {"n_neighbors": "$KNN_IMPUTER_NEIGHBORS", "weights": "$KNN_IMPUTER_WEIGHTS", "metric": "$KNN_IMPUTER_METRIC"},
+      "note": "KNN imputer, distance-based: on hold (your decision). Moved to KNNImputerDistanceBasedMissingValueTreatment/ because it needs feature scaling / normalization, which does not exist yet when missing values are treated. The code works; your rule will add it to planner.json later.",
+      "returns": "filled DataFrame", "rules": ["R6.15"]
+    },
+    "MissingValueRemoval": {
+      "step": 6, "used_by": "combiner", "status": "TODO", "option": "drop",
+      "note": "Drop missing values: on hold (your decision, R6.16). The code works; set status to READY and R6.16 kind to choice to use it.",
+      "path": "MissingValueTreatmentMethods/RuleBasedImputation.py", "function": "MissingValueRemoval",
+      "params": {"method": "both", "threshold": "$COLUMN_DROP_MISSING_PCT"}, "rules": ["R6.16"]
+    },
+    "IterativeImputation": {
+      "step": 6, "used_by": "combiner", "status": "TODO", "option": "mice",
+      "note": "MICE: on hold (your decision, R6.21). The file is a TODO stub.",
+      "path": "MissingValueTreatmentMethods/IterativeImputation.py", "function": "IterativeImputation",
+      "params": {}, "rules": ["R6.21"]
+    },
+    "PredictiveModelBasedImputation": {
+      "step": 6, "used_by": "combiner", "status": "TODO", "option": "regression",
+      "note": "Regression imputation: the code works but is on hold (your decision, R6.21). Set status to READY to use it.",
+      "path": "MissingValueTreatmentMethods/PredictiveModelBasedImputation/PredictiveModelBasedImputation.py",
+      "function": "PredictiveModelBasedImputation", "params": {"estimator": "BayesianRidge"}, "rules": ["R6.21"]
+    },
+    "OneHotEncoder": {
+      "step": 7, "used_by": "combiner", "status": "READY", "option": "onehot",
+      "module": "sklearn.preprocessing", "function": "OneHotEncoder",
+      "accepts": "the categorical regressors (planner encoding.columns); fit on train rows", "params": {"drop": "first", "sparse_output": false, "handle_unknown": "ignore"}, "rules": ["R7.13"]
+    },
+    "OrdinalEncoder": {
+      "step": 7, "used_by": "combiner", "status": "ON HOLD", "option": "ordinal", "note": "Your decision: One-Hot Encoding is the only active encoder. The sklearn tool works; set status to READY and R7.14 kind to choice to use it again.",
+      "module": "sklearn.preprocessing", "function": "OrdinalEncoder",
+      "accepts": "the categorical regressors; fit on train rows", "params": {"handle_unknown": "use_encoded_value", "unknown_value": -1}, "rules": ["R7.14"]
+    },
+    "LabelEncoder": {
+      "step": 7, "used_by": "combiner", "status": "ON HOLD", "option": "label", "note": "Your decision: One-Hot Encoding is the only active encoder. The sklearn tool works; set status to READY and R7.15 kind to choice to use it again.",
+      "module": "sklearn.preprocessing", "function": "LabelEncoder",
+      "accepts": "one categorical regressor at a time; fit on train rows", "params": {}, "rules": ["R7.15"]
+    },
+    "TargetEncoder": {
+      "step": 7, "used_by": "combiner", "status": "TODO", "option": "target", "note": "On hold (your Encoding rule: todo, Heald).",
+      "module": "sklearn.preprocessing", "function": "TargetEncoder", "params": {}, "rules": ["R7.16"]
+    },
+    "BinaryEncoding": {
+      "step": 7, "used_by": "combiner", "status": "TODO", "option": "binary", "note": "On hold (your Encoding rule: todo, Heald). No sklearn encoder; FeatureEngAgent has BinaryEncoding.",
+      "path": "CategoricalVariableTransformations/Categorical Variable Transformations.py", "function": "BinaryEncoding", "params": {}, "rules": ["R7.16"]
+    },
+    "FrequencyEncoding": {
+      "step": 7, "used_by": "combiner", "status": "TODO", "option": "frequency", "note": "On hold (your Encoding rule: todo, Heald). No sklearn encoder; FeatureEngAgent has FrequencyEncoding.",
+      "path": "CategoricalVariableTransformations/Categorical Variable Transformations.py", "function": "FrequencyEncoding", "params": {}, "rules": ["R7.16"]
+    },
+    "FeatureHasher": {
+      "step": 7, "used_by": "combiner", "status": "TODO", "option": "hashing", "note": "On hold (your Encoding rule: todo, Heald).",
+      "module": "sklearn.feature_extraction", "function": "FeatureHasher", "params": {}, "rules": ["R7.16"]
+    },
+    "DictVectorizer": {
+      "step": 7, "used_by": "combiner", "status": "TODO", "option": "dict_vectorizer", "note": "On hold (your Encoding rule: todo, Heald).",
+      "module": "sklearn.feature_extraction", "function": "DictVectorizer", "params": {}, "rules": ["R7.16"]
+    },
+    "check_strictly_positive": {"step": 8, "used_by": "planner", "status": "READY", "path": "Transformations/Box-Cox/box-cox.py", "function": "check_strictly_positive", "accepts": "train rows of the step 8 candidates (planner transformation.candidates)", "params": {}, "returns": "{var: {n, n_missing, min, strictly_positive}}", "rules": ["R8.4"]},
+    "BoxCoxAutoLambda": {"step": 8, "used_by": "planner", "status": "READY", "option": "boxcox", "path": "Transformations/Box-Cox/box-cox.py", "function": "BoxCoxAutoLambda", "accepts": "train rows of one eligible variable (continuous, strictly positive)", "params": {}, "returns": "{var: {lambda, llf_at_lambda, n_fit}}: scipy.stats.boxcox(x) finds lambda automatically", "rules": ["R8.5"]},
+    "select_lambda_llf": {"step": 8, "used_by": "planner", "status": "READY", "option": "boxcox_llf", "path": "Transformations/Box-Cox/boxcox_llf.py", "function": "select_lambda_llf", "accepts": "train values of one eligible variable (no missing values)", "params": {}, "returns": "(lambda with the highest scipy.stats.boxcox_llf over LAMBDA_GRID, max_llf, llf per candidate)", "rules": ["R8.6"]},
+    "ApplyBoxCoxLambda": {"step": 8, "used_by": "planner, combiner", "status": "READY", "path": "Transformations/Box-Cox/box-cox.py", "function": "ApplyBoxCoxLambda", "accepts": "train or test rows and the fitted lambdas {var: lambda}", "params": {}, "returns": "copy with the lambdas applied (missing values stay missing)", "rules": ["R8.7", "R8.9"]},
+    "InverseBoxCox": {"step": 8, "used_by": "models agent", "status": "READY", "path": "Transformations/Box-Cox/box-cox.py", "function": "InverseBoxCox", "accepts": "predictions of a transformed target and its lambda", "params": {}, "returns": "predictions on the original scale", "rules": ["R8.12"]},
+    "StatisticalValidation": {"step": 8, "used_by": "planner", "status": "READY", "path": "Transformations/TransformationsStatisticalValidation.py", "function": "StatisticalValidation", "accepts": "one variable before and after a transformation (any transformation; today Box-Cox)", "params": {"alpha": "$NORMALITY_ALPHA", "dagostino_min_n": "$DAGOSTINO_MIN_N"}, "returns": "{before, after, summary, notes}: skewness, Pearson kurtosis, Shapiro-Wilk, D'Agostino K2, Anderson-Darling, Jarque-Bera, mean, median, std, variance, IQR, min, max", "rules": ["R8.10", "R8.11"]},
+    "validation_record": {"step": 8, "used_by": "planner", "status": "READY", "path": "Transformations/TransformationsStatisticalValidation.py", "function": "validation_record", "accepts": "one dataset version and one variable", "params": {"alpha": "$NORMALITY_ALPHA"}, "returns": "one record with every column of your section 7 B", "rules": ["R8.10"]},
+    "DistributionValidationPlots": {"step": 8, "used_by": "planner", "status": "READY", "path": "Transformations/TransformationsDistributionValidationPlots.py", "function": "DistributionValidationPlots", "accepts": "{variable: (before, after)} on train rows", "params": {}, "returns": "PNG paths: histogram + KDE, Q-Q and box plot per variable; skewness and kurtosis comparison", "rules": ["R8.13"]},
+    "YeoJohnsonTransformation": {"step": 8, "used_by": "combiner", "status": "TODO", "option": "yeo_johnson", "note": "Power / target transformation: supports zero and negative values", "path": "Transformations/YeoJohnsonTransformation/YeoJohnsonTransformation.py", "function": "YeoJohnsonTransformation", "params": {}, "rules": ["R8.15"]},
+    "QuantileTransformation": {"step": 8, "used_by": "combiner", "status": "TODO", "option": "quantile", "note": "Distribution transformations: QuantileTransformer (as a target transformation: not planned)", "path": "Transformations/QuantileTransformation/QuantileTransformation.py", "function": "QuantileTransformation", "params": {}, "rules": ["R8.16"]},
+    "NormalScoreTransformation": {"step": 8, "used_by": "combiner", "status": "TODO", "option": "normal_score", "note": "Distribution transformations: scipy.stats.norm.ppf()", "path": "Transformations/NormalScoreTransformation/NormalScoreTransformation.py", "function": "NormalScoreTransformation", "params": {}, "rules": ["R8.16"]},
+    "RankTransformation": {"step": 8, "used_by": "combiner", "status": "TODO", "option": "rank", "note": "Distribution transformations: scipy.stats.rankdata()", "path": "Transformations/RankTransformation/RankTransformation.py", "function": "RankTransformation", "params": {}, "rules": ["R8.16"]},
+    "EmpiricalCDFTransformation": {"step": 8, "used_by": "combiner", "status": "TODO", "option": "ecdf", "note": "Distribution transformations: scipy.stats.ecdf()", "path": "Transformations/EmpiricalCDFTransformation/EmpiricalCDFTransformation.py", "function": "EmpiricalCDFTransformation", "params": {}, "rules": ["R8.16"]},
+    "GaussianTransformation": {"step": 8, "used_by": "combiner", "status": "TODO", "option": "gaussian", "note": "Distribution transformations: QuantileTransformer(output_distribution='normal')", "path": "Transformations/GaussianTransformation/GaussianTransformation.py", "function": "GaussianTransformation", "params": {}, "rules": ["R8.16"]},
+    "UniformTransformation": {"step": 8, "used_by": "combiner", "status": "TODO", "option": "uniform", "note": "Distribution transformations: QuantileTransformer(output_distribution='uniform')", "path": "Transformations/UniformTransformation/UniformTransformation.py", "function": "UniformTransformation", "params": {}, "rules": ["R8.16"]},
+    "AbsoluteTransformation": {"step": 8, "used_by": "combiner", "status": "NOT PLANNED", "option": "absolute", "note": "Mathematical transformations: |x|", "path": "Transformations/AbsoluteTransformation/AbsoluteTransformation.py", "function": "AbsoluteTransformation", "params": {}, "rules": ["R8.16"]},
+    "ExponentialTransformation": {"step": 8, "used_by": "combiner", "status": "NOT PLANNED", "option": "exponential", "note": "Mathematical transformations: e^x", "path": "Transformations/ExponentialTransformation/ExponentialTransformation.py", "function": "ExponentialTransformation", "params": {}, "rules": ["R8.16"]},
+    "SquareTransformation": {"step": 8, "used_by": "combiner", "status": "NOT PLANNED", "option": "square", "note": "Mathematical transformations: x^2", "path": "Transformations/SquareTransformation/SquareTransformation.py", "function": "SquareTransformation", "params": {}, "rules": ["R8.16"]},
+    "CubeTransformation": {"step": 8, "used_by": "combiner", "status": "NOT PLANNED", "option": "cube", "note": "Mathematical transformations: x^3", "path": "Transformations/CubeTransformation/CubeTransformation.py", "function": "CubeTransformation", "params": {}, "rules": ["R8.16"]},
+    "PolynomialTransformation": {"step": 8, "used_by": "combiner", "status": "NOT PLANNED", "option": "polynomial", "note": "Mathematical transformations: x^n", "path": "Transformations/PolynomialTransformation/PolynomialTransformation.py", "function": "PolynomialTransformation", "params": {}, "rules": ["R8.16"]},
+    "InteractionTransformation": {"step": 8, "used_by": "combiner", "status": "NOT PLANNED", "option": "interaction", "note": "Mathematical transformations: x1 * x2", "path": "Transformations/InteractionTransformation/InteractionTransformation.py", "function": "InteractionTransformation", "params": {}, "rules": ["R8.16"]},
+    "SplineTransformation": {"step": 8, "used_by": "combiner", "status": "NOT PLANNED", "option": "spline", "note": "Mathematical transformations: piecewise polynomial", "path": "Transformations/SplineTransformation/SplineTransformation.py", "function": "SplineTransformation", "params": {}, "rules": ["R8.16"]},
+    "BinningDiscretization": {"step": 8, "used_by": "combiner", "status": "NOT PLANNED", "option": "binning", "note": "Mathematical transformations: continuous to intervals", "path": "Transformations/BinningDiscretization/BinningDiscretization.py", "function": "BinningDiscretization", "params": {}, "rules": ["R8.16"]},
+    "FirstDifferencing": {"step": 8, "used_by": "combiner", "status": "NOT PLANNED", "option": "first_differencing", "note": "Time-series transformations: remove linear trend", "path": "Transformations/FirstDifferencing/FirstDifferencing.py", "function": "FirstDifferencing", "params": {}, "rules": ["R8.16"]},
+    "SeasonalDifferencing": {"step": 8, "used_by": "combiner", "status": "NOT PLANNED", "option": "seasonal_differencing", "note": "Time-series transformations: remove seasonal patterns", "path": "Transformations/SeasonalDifferencing/SeasonalDifferencing.py", "function": "SeasonalDifferencing", "params": {}, "rules": ["R8.16"]},
+    "LagTransformation": {"step": 8, "used_by": "combiner", "status": "NOT PLANNED", "option": "lag", "note": "Time-series transformations: create historical features", "path": "Transformations/LagTransformation/LagTransformation.py", "function": "LagTransformation", "params": {}, "rules": ["R8.16"]},
+    "RollingMean": {"step": 8, "used_by": "combiner", "status": "NOT PLANNED", "option": "rolling_mean", "note": "Time-series transformations: smooth fluctuations", "path": "Transformations/RollingMean/RollingMean.py", "function": "RollingMean", "params": {}, "rules": ["R8.16"]},
+    "RollingStandardDeviation": {"step": 8, "used_by": "combiner", "status": "NOT PLANNED", "option": "rolling_std", "note": "Time-series transformations: measure volatility", "path": "Transformations/RollingStandardDeviation/RollingStandardDeviation.py", "function": "RollingStandardDeviation", "params": {}, "rules": ["R8.16"]},
+    "PercentageChange": {"step": 8, "used_by": "combiner", "status": "NOT PLANNED", "option": "pct_change", "note": "Time-series transformations: measure relative changes", "path": "Transformations/PercentageChange/PercentageChange.py", "function": "PercentageChange", "params": {}, "rules": ["R8.16"]},
+    "LogReturns": {"step": 8, "used_by": "combiner", "status": "NOT PLANNED", "option": "log_returns", "note": "Time-series transformations: financial time-series analysis", "path": "Transformations/LogReturns/LogReturns.py", "function": "LogReturns", "params": {}, "rules": ["R8.16"]},
+    "MahalanobisDistance": {"step": 9, "used_by": "profiler", "status": "READY", "option": "mahalanobis", "label": "Mahalanobis Distance", "group": "numerical_based", "path": "OutlierDetection/MultivariateOutlierDetection/Numerical-basedmethods/MahalanobisDistance.py", "function": "MahalanobisDistance", "accepts": "train rows of the continuous regressors (profile base.outliers_X.columns_used)", "params": {"alpha": "$MAHALANOBIS_ALPHA"}, "returns": "dict: outliers = [row_id]", "rules": ["R9.15"]},
+    "RobustMahalanobisDistance": {"step": 9, "used_by": "profiler", "status": "READY", "option": "robust_mahalanobis", "label": "Robust Mahalanobis Distance", "group": "numerical_based", "path": "OutlierDetection/MultivariateOutlierDetection/Numerical-basedmethods/RobustMahalanobisDistance.py", "function": "RobustMahalanobisDistance", "accepts": "train rows of the continuous regressors (profile base.outliers_X.columns_used)", "params": {"alpha": "$MAHALANOBIS_ALPHA", "random_state": "$RANDOM_STATE", "min_unique": 1}, "returns": "dict: outliers = [row_id]", "rules": ["R9.15"]},
+    "IsolationForestDetection": {"step": 9, "used_by": "profiler", "status": "READY", "option": "isolation_forest", "label": "Isolation Forest", "group": "numerical_based", "path": "OutlierDetection/MultivariateOutlierDetection/Numerical-basedmethods/IsolationForest.py", "function": "IsolationForestDetection", "accepts": "train rows of the continuous regressors (profile base.outliers_X.columns_used)", "params": {"contamination": "$ISOLATION_FOREST_CONTAMINATION", "random_state": "$RANDOM_STATE"}, "returns": "dict: outliers = [row_id]", "rules": ["R9.15"]},
+    "LocalOutlierFactorDetection": {"step": 9, "used_by": "profiler", "status": "READY", "option": "lof", "label": "Local Outlier Factor (LOF)", "group": "numerical_based", "path": "OutlierDetection/MultivariateOutlierDetection/Numerical-basedmethods/LocalOutlierFactorLOF.py", "function": "LocalOutlierFactorDetection", "accepts": "train rows of the continuous regressors (profile base.outliers_X.columns_used)", "params": {"n_neighbors": "$LOF_NEIGHBORS", "contamination": "$LOF_CONTAMINATION"}, "returns": "dict: outliers = [row_id]", "rules": ["R9.15"]},
+    "DBSCANDetection": {"step": 9, "used_by": "profiler", "status": "READY", "option": "dbscan", "label": "DBSCAN", "group": "numerical_based", "path": "OutlierDetection/MultivariateOutlierDetection/Numerical-basedmethods/DBSCAN.py", "function": "DBSCANDetection", "accepts": "train rows of the continuous regressors (profile base.outliers_X.columns_used)", "params": {"eps_percentile": "$DBSCAN_EPS_PERCENTILE", "min_unique": 1}, "returns": "dict: outliers = [row_id]", "rules": ["R9.15"]},
+    "OneClassSVMDetection": {"step": 9, "used_by": "profiler", "status": "READY", "option": "one_class_svm", "label": "One-Class SVM", "group": "numerical_based", "path": "OutlierDetection/MultivariateOutlierDetection/Numerical-basedmethods/One-ClassSVM.py", "function": "OneClassSVMDetection", "accepts": "train rows of the continuous regressors (profile base.outliers_X.columns_used)", "params": {"nu": "$ONE_CLASS_SVM_NU", "min_unique": 1}, "returns": "dict: outliers = [row_id]", "rules": ["R9.15"]},
+    "EllipticEnvelopeDetection": {"step": 9, "used_by": "profiler", "status": "READY", "option": "elliptic_envelope", "label": "Elliptic Envelope", "group": "numerical_based", "path": "OutlierDetection/MultivariateOutlierDetection/Numerical-basedmethods/EllipticEnvelope.py", "function": "EllipticEnvelopeDetection", "accepts": "train rows of the continuous regressors (profile base.outliers_X.columns_used)", "params": {"contamination": "$ELLIPTIC_CONTAMINATION", "random_state": "$RANDOM_STATE", "min_unique": 1}, "returns": "dict: outliers = [row_id]", "rules": ["R9.15"]},
+    "PCABasedDetection": {"step": 9, "used_by": "profiler", "status": "READY", "option": "pca", "label": "PCA-based Detection", "group": "numerical_based", "path": "OutlierDetection/MultivariateOutlierDetection/Numerical-basedmethods/PCA-basedDetection.py", "function": "PCABasedDetection", "accepts": "train rows of the continuous regressors (profile base.outliers_X.columns_used)", "params": {"n_components": "$PCA_VARIANCE", "threshold": "$OUTLIER_SCORE_RULE", "alpha": "$OUTLIER_SCORE_ALPHA", "min_unique": 1}, "returns": "dict: outliers = [row_id]", "rules": ["R9.15"]},
+    "KNNDistanceDetection": {"step": 9, "used_by": "profiler", "status": "READY", "option": "knn_distance", "label": "k-Nearest Neighbors Distance", "group": "numerical_based", "path": "OutlierDetection/MultivariateOutlierDetection/Numerical-basedmethods/k-NearestNeighborsDistance.py", "function": "KNNDistanceDetection", "accepts": "train rows of the continuous regressors (profile base.outliers_X.columns_used)", "params": {"k": "$KNN_DISTANCE_K", "threshold": "$OUTLIER_SCORE_RULE", "alpha": "$OUTLIER_SCORE_ALPHA", "min_unique": 1}, "returns": "dict: outliers = [row_id]", "rules": ["R9.15"]},
+    "GowerDistanceDetection": {"step": 9, "used_by": "profiler", "status": "TODO", "option": "gower", "label": "Gower Distance", "group": "mixed_type", "path": "OutlierDetection/MultivariateOutlierDetection/Mixed-typemethods/GowerDistance.py", "function": "GowerDistanceDetection", "params": {}, "note": "Stub: no Python API given in Outliear.txt", "rules": ["R9.16"]},
+    "KPrototypesDetection": {"step": 9, "used_by": "profiler", "status": "READY", "requires_package": "kmodes", "option": "k_prototypes", "label": "k-Prototypes", "group": "mixed_type", "path": "OutlierDetection/MultivariateOutlierDetection/Mixed-typemethods/k-Prototypes.py", "function": "KPrototypesDetection", "accepts": "train rows of the continuous regressors (profile base.outliers_X.columns_used) plus the categorical regressors as text", "params": {"n_clusters": "$KPROTOTYPES_CLUSTERS", "random_state": "$RANDOM_STATE", "threshold": "$OUTLIER_SCORE_RULE", "alpha": "$OUTLIER_SCORE_ALPHA", "min_unique": 1}, "note": "pip install kmodes", "returns": "dict: outliers = [row_id]", "rules": ["R9.16"]},
+    "HDBSCANDetection": {"step": 9, "used_by": "profiler", "status": "READY", "option": "hdbscan", "label": "HDBSCAN", "group": "mixed_type", "path": "OutlierDetection/MultivariateOutlierDetection/Mixed-typemethods/HDBSCAN.py", "function": "HDBSCANDetection", "accepts": "train rows of the continuous regressors (profile base.outliers_X.columns_used) plus the categorical regressors as text", "params": {"min_cluster_size": "$HDBSCAN_MIN_CLUSTER_SIZE", "min_unique": 1}, "note": "Categoricals are one-hot encoded; uses sklearn's HDBSCAN when the hdbscan package is not installed", "returns": "dict: outliers = [row_id]", "rules": ["R9.16"]},
+    "AutoencoderDetection": {"step": 9, "used_by": "profiler", "status": "READY", "requires_package": "torch", "option": "autoencoder", "label": "Autoencoder-based Detection", "group": "mixed_type", "path": "OutlierDetection/MultivariateOutlierDetection/Mixed-typemethods/Autoencoder-basedDetection.py", "function": "AutoencoderDetection", "accepts": "train rows of the continuous regressors (profile base.outliers_X.columns_used) plus the categorical regressors as text", "params": {"random_state": "$RANDOM_STATE", "threshold": "$OUTLIER_SCORE_RULE", "alpha": "$OUTLIER_SCORE_ALPHA", "min_unique": 1}, "returns": "dict: outliers = [row_id]", "rules": ["R9.16"]},
+    "MovingAverageResidual": {"step": 9, "used_by": "profiler", "status": "TODO", "option": "moving_average_residual", "label": "Moving Average Residual", "group": "time_series", "path": "OutlierDetection/Time-SeriesOutlierDetection/MovingAverageResidual.py", "function": "MovingAverageResidual", "params": {}, "note": "On hold: Time-Series Outlier Detection is TODO in your rule. The code exists; set status to READY when a rule for it is written.", "rules": ["R9.19"]},
+    "STLDecomposition": {"step": 9, "used_by": "profiler", "status": "TODO", "option": "stl", "label": "STL Decomposition", "group": "time_series", "path": "OutlierDetection/Time-SeriesOutlierDetection/STLDecomposition.py", "function": "STLDecomposition", "params": {}, "note": "On hold: Time-Series Outlier Detection is TODO in your rule. The code exists; set status to READY when a rule for it is written.", "rules": ["R9.19"]},
+    "SeasonalDecomposition": {"step": 9, "used_by": "profiler", "status": "TODO", "option": "seasonal_decomposition", "label": "Seasonal Decomposition", "group": "time_series", "path": "OutlierDetection/Time-SeriesOutlierDetection/SeasonalDecomposition.py", "function": "SeasonalDecomposition", "params": {}, "note": "On hold: Time-Series Outlier Detection is TODO in your rule. The code exists; set status to READY when a rule for it is written.", "rules": ["R9.19"]},
+    "ARIMAResidualAnalysis": {"step": 9, "used_by": "profiler", "status": "TODO", "option": "arima_residual", "label": "ARIMA Residual Analysis", "group": "time_series", "path": "OutlierDetection/Time-SeriesOutlierDetection/ARIMAResidualAnalysis.py", "function": "ARIMAResidualAnalysis", "params": {}, "note": "On hold: Time-Series Outlier Detection is TODO in your rule. The code exists; set status to READY when a rule for it is written.", "rules": ["R9.19"]},
+    "CUSUM": {"step": 9, "used_by": "profiler", "status": "TODO", "option": "cusum", "label": "CUSUM", "group": "time_series", "path": "OutlierDetection/Time-SeriesOutlierDetection/CUSUM.py", "function": "CUSUM", "params": {}, "note": "On hold: Time-Series Outlier Detection is TODO in your rule. The code exists; set status to READY when a rule for it is written.", "rules": ["R9.19"]},
+    "RollingZScore": {"step": 9, "used_by": "profiler", "status": "TODO", "option": "rolling_z_score", "label": "Rolling Z-Score", "group": "time_series", "path": "OutlierDetection/Time-SeriesOutlierDetection/RollingZ-Score.py", "function": "RollingZScore", "params": {}, "note": "On hold: Time-Series Outlier Detection is TODO in your rule. The code exists; set status to READY when a rule for it is written.", "rules": ["R9.19"]},
+    "ResidualBasedOutlierDetection": {"step": 9, "used_by": "models agent", "status": "READY", "option": "residual_based", "label": "Standardized and studentized residuals", "group": "regression_residual", "path": "OutlierDetection/ResidualAnalysis/ResidualBasedOutlierDetection.py", "function": "ResidualBasedOutlierDetection", "params": {}, "note": "Called only by the Models agent after its fit; this pipeline never runs it. The cut-offs are written in the tool's code and equal thresholds.json today; if you change a threshold, compare the table column with the planner.json value instead.", "accepts": "results = a fitted statsmodels OLS result (or endog, exog); continuous target only", "returns": "dict: std_resid_gt2, std_resid_gt3, stud_resid_gt3 = [index]; table = statistic per row", "rules": ["R9.23"]},
+    "LeverageBasedOutlierDetection": {"step": 9, "used_by": "models agent", "status": "READY", "option": "leverage_based", "label": "Leverage", "group": "regression_residual", "path": "OutlierDetection/ResidualAnalysis/LeverageBasedOutlierDetection.py", "function": "LeverageBasedOutlierDetection", "params": {}, "note": "Called only by the Models agent after its fit; this pipeline never runs it. The cut-offs are written in the tool's code and equal thresholds.json today; if you change a threshold, compare the table column with the planner.json value instead.", "accepts": "results = a fitted statsmodels OLS result (or endog, exog); continuous target only", "returns": "dict: above_average, leverage_2pn, high_leverage_3pn = [index]; table = statistic per row", "rules": ["R9.24"]},
+    "InfluenceBasedOutlierDetection": {"step": 9, "used_by": "models agent", "status": "READY", "option": "influence_based", "label": "Cook's Distance, DFFITS, DFBETAS, COVRATIO", "group": "regression_residual", "path": "OutlierDetection/ResidualAnalysis/InfluenceBasedOutlierDetection.py", "function": "InfluenceBasedOutlierDetection", "params": {}, "note": "Called only by the Models agent after its fit; this pipeline never runs it. The cut-offs are written in the tool's code and equal thresholds.json today; if you change a threshold, compare the table column with the planner.json value instead.", "accepts": "results = a fitted statsmodels OLS result (or endog, exog); continuous target only", "returns": "dict: cooks_gt_4n, cooks_gt_1, dffits, covratio = [index]; dfbetas = {parameter: [index]}; table and dfbetas_values = statistic per row", "rules": ["R9.24"]},
+    "RegressionDiagnosticPlots": {"step": 9, "used_by": "models agent", "status": "READY", "requires_package": "statsmodels", "group": "regression_plot", "path": "OutlierDetection/ResidualAnalysis/RegressionDiagnosticPlots.py", "function": "RegressionDiagnosticPlots", "accepts": "results = a fitted statsmodels result, out_dir, columns (optional)", "params": {}, "returns": "PNG paths of all eight plots", "rules": ["R9.25"]},
+    "InfluencePlot": {"step": 9, "used_by": "models agent", "status": "READY", "requires_package": "statsmodels", "option": "influence_plot", "label": "Influence Plot", "group": "regression_plot", "path": "OutlierDetection/ResidualAnalysis/RegressionDiagnosticPlots.py", "function": "InfluencePlot", "accepts": "results, out_dir", "params": {}, "returns": "PNG path", "rules": ["R9.25"]},
+    "LeverageResid2Plot": {"step": 9, "used_by": "models agent", "status": "READY", "requires_package": "statsmodels", "option": "leverage_resid2", "label": "Leverage vs. Residual² Plot", "group": "regression_plot", "path": "OutlierDetection/ResidualAnalysis/RegressionDiagnosticPlots.py", "function": "LeverageResid2Plot", "accepts": "results, out_dir", "params": {}, "returns": "PNG path", "rules": ["R9.25"]},
+    "RegressExogPlot": {"step": 9, "used_by": "models agent", "status": "READY", "requires_package": "statsmodels", "option": "regress_exog", "label": "Regression vs. Exogenous Plot", "group": "regression_plot", "path": "OutlierDetection/ResidualAnalysis/RegressionDiagnosticPlots.py", "function": "RegressExogPlot", "accepts": "results, column, out_dir", "params": {}, "returns": "PNG path", "rules": ["R9.25"]},
+    "FitPlot": {"step": 9, "used_by": "models agent", "status": "READY", "requires_package": "statsmodels", "option": "fit", "label": "Fit Plot", "group": "regression_plot", "path": "OutlierDetection/ResidualAnalysis/RegressionDiagnosticPlots.py", "function": "FitPlot", "accepts": "results, column, out_dir", "params": {}, "returns": "PNG path", "rules": ["R9.25"]},
+    "PartialRegressionPlot": {"step": 9, "used_by": "models agent", "status": "READY", "requires_package": "statsmodels", "option": "partregress", "label": "Partial Regression Plot", "group": "regression_plot", "path": "OutlierDetection/ResidualAnalysis/RegressionDiagnosticPlots.py", "function": "PartialRegressionPlot", "accepts": "results, column, out_dir", "params": {}, "returns": "PNG path", "rules": ["R9.25"]},
+    "PartialRegressionGrid": {"step": 9, "used_by": "models agent", "status": "READY", "requires_package": "statsmodels", "option": "partregress_grid", "label": "Partial Regression Grid", "group": "regression_plot", "path": "OutlierDetection/ResidualAnalysis/RegressionDiagnosticPlots.py", "function": "PartialRegressionGrid", "accepts": "results, out_dir", "params": {}, "returns": "PNG path", "rules": ["R9.25"]},
+    "CCPRPlot": {"step": 9, "used_by": "models agent", "status": "READY", "requires_package": "statsmodels", "option": "ccpr", "label": "Component-Component Plus Residual Plot (CCPR)", "group": "regression_plot", "path": "OutlierDetection/ResidualAnalysis/RegressionDiagnosticPlots.py", "function": "CCPRPlot", "accepts": "results, column, out_dir", "params": {}, "returns": "PNG path", "rules": ["R9.25"]},
+    "CCPRGrid": {"step": 9, "used_by": "models agent", "status": "READY", "requires_package": "statsmodels", "option": "ccpr_grid", "label": "CCPR Grid", "group": "regression_plot", "path": "OutlierDetection/ResidualAnalysis/RegressionDiagnosticPlots.py", "function": "CCPRGrid", "accepts": "results, out_dir", "params": {}, "returns": "PNG path", "rules": ["R9.25"]},
+    "Pearson": {"step": 10, "used_by": "profiler", "status": "READY", "option": "pearson", "label": "Pearson Correlation", "path": "PairwiseCorrelationMeasures/Pearson.py", "function": "Pearson", "accepts": "one regressor (endog) and the regressors after it (exog); train rows of the regressors in profile base.multicollinearity.columns_used (complete rows)", "params": {}, "returns": "DataFrame: Feature, r, p-value (scipy.stats.pearsonr)", "rules": ["R10.10"]},
+    "Correlations": {"step": 10, "used_by": "profiler", "status": "READY", "path": "MulticollinearityDiagnostics/PairwiseScreening.py", "function": "Correlations", "accepts": "train rows of the regressors in profile base.multicollinearity.columns_used (complete rows)", "params": {"method": "pearson", "threshold": "$CORR_HIGH", "show": false}, "returns": "(correlation matrix, flagged pairs); saves the heatmap to save_path", "rules": ["R10.10"]},
+    "ScatterPlotMatrix": {"step": 10, "used_by": "profiler", "status": "READY", "path": "MulticollinearityDiagnostics/MulticollinearityPlots/ScatterPlotMatrix.py", "function": "ScatterPlotMatrix", "accepts": "train rows of the regressors in profile base.multicollinearity.columns_used (complete rows)", "params": {"threshold": "$CORR_HIGH", "random_state": "$RANDOM_STATE"}, "returns": "dict: path, correlation, high_pairs; correlation matrix plot (r values, scatter plots, histograms)", "rules": ["R10.10"]},
+    "vif_factor": {"step": 10, "used_by": "profiler", "status": "TODO", "option": "vif", "note": "On hold: your rule covers Pearson Correlation only for now. The code works; set status to READY when its rule is written.", "path": "MulticollinearityDiagnostics/VIF.py", "function": "vif_factor", "params": {}, "rules": ["R10.13"]},
+    "EigenvalueBasedDiagnostics": {"step": 10, "used_by": "profiler", "status": "TODO", "option": "condition_index", "note": "On hold: your rule covers Pearson Correlation only for now. The code works; set status to READY when its rule is written.", "path": "MulticollinearityDiagnostics/EigenvalueBasedDiagnostics.py", "function": "EigenvalueBasedDiagnostics", "params": {}, "rules": ["R10.13"]},
+    "AuxiliaryRegression": {"step": 10, "used_by": "profiler", "status": "TODO", "option": "auxiliary_regression", "note": "On hold: your rule covers Pearson Correlation only for now. The code works; set status to READY when its rule is written.", "path": "MulticollinearityDiagnostics/AuxiliaryRegression.py", "function": "AuxiliaryRegression", "params": {}, "rules": ["R10.13"]},
+    "correlationmatrix": {"step": 10, "used_by": "profiler", "status": "TODO", "option": "correlation_determinant", "note": "On hold: your rule covers Pearson Correlation only for now. The code works; set status to READY when its rule is written.", "path": "MulticollinearityDiagnostics/correlationmatrix.py", "function": "correlationmatrix", "params": {}, "rules": ["R10.13"]}
   }
 }

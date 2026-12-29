@@ -188,6 +188,27 @@ def DistributionAnalysis(df, variables, label="original", out_dir="boxcox_plots"
 # ====================================================================== #
 # Step 4 — Lambda Optimization
 # ====================================================================== #
+def lambda_grid(lambda_min=-3.0, lambda_max=3.0, step=0.25):
+    """Candidate λ values: -3 to +3, step 0.25 -> 25 candidates."""
+    return np.round(np.arange(lambda_min, lambda_max + step / 2, step), 10)
+
+
+def select_lambda_llf(x, lambda_min=-3.0, lambda_max=3.0, step=0.25):
+    """
+    One variable, no plots (used by the pipeline, PipelineGenerator/planner.py):
+    scipy.stats.boxcox_llf(λ, x) for every candidate λ; the λ with the highest log-likelihood wins.
+    x must be finite and strictly positive (missing values already left out).
+    Returns (selected λ, max_llf, llf array over the grid).
+    """
+    x = np.asarray(x, dtype=float)
+    if np.any(x <= 0):
+        raise ValueError("values <= 0: Box-Cox needs strictly positive values")
+    lambdas = lambda_grid(lambda_min, lambda_max, step)
+    llf = np.array([stats.boxcox_llf(l, x) for l in lambdas])
+    i = int(np.nanargmax(llf))
+    return float(lambdas[i]), float(llf[i]), llf
+
+
 def LambdaOptimization(df, variables, shifts=None, lambda_min=-3.0, lambda_max=3.0, step=0.25,
                        out_dir="boxcox_plots", show=False):
     """
@@ -197,16 +218,15 @@ def LambdaOptimization(df, variables, shifts=None, lambda_min=-3.0, lambda_max=3
     Returns (optimal_lambdas {var: λ}, llf_table DataFrame [λ × variable])
     """
     shifts = shifts or {}
-    lambdas = np.round(np.arange(lambda_min, lambda_max + step / 2, step), 10)
+    lambdas = lambda_grid(lambda_min, lambda_max, step)
     table = pd.DataFrame(index=pd.Index(lambdas, name="lambda"))
     optimal, mle_ref = {}, {}
     for v in variables:
         x = df[v].to_numpy(dtype=float) + shifts.get(v, 0.0)
         if np.any(x <= 0):
             raise ValueError(f"'{v}' has non-positive values after shift — run DataValidation.")
-        llf = np.array([stats.boxcox_llf(l, x) for l in lambdas])
+        optimal[v], _, llf = select_lambda_llf(x, lambda_min, lambda_max, step)
         table[v] = llf
-        optimal[v] = float(lambdas[np.nanargmax(llf)])
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             mle_ref[v] = float(stats.boxcox_normmax(x, method="mle"))

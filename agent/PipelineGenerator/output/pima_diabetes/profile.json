@@ -14,6 +14,14 @@
       "target_type": "binary",
       "has_time_order": false,
       "time_columns": [],
+      "invalid_data": {
+        "definition": "nan = NaN when read; invalid = empty, placeholder token, only special characters, or not a number in a numeric column (R1.21)",
+        "n_nan_cells": 0,
+        "n_invalid_cells": 0,
+        "columns": {},
+        "n_rows": 0,
+        "row_ids": []
+      },
       "columns": {
         "Pregnancies": {
           "dtype": "int64",
@@ -26,11 +34,18 @@
           "is_text": false,
           "numeric_parse_ratio": 0.0,
           "datetime_parse_ratio": 0.0,
+          "kind_of_column": "numeric",
+          "nan_total": 0,
+          "nan_row_ids": [],
+          "invalid_total": 0,
+          "invalid_row_ids": [],
+          "invalid_values": {},
           "placeholder_counts": {},
           "placeholder_total": 0,
           "placeholder_tokens_found": [],
           "sentinel_counts": {},
           "sentinel_total": 0,
+          "sentinel_row_ids": [],
           "out_of_range_row_ids": [],
           "is_target": false,
           "is_ordered_category": false,
@@ -39,7 +54,10 @@
           "role": "regressor",
           "rule_type": "continuous",
           "mixed_type": false,
-          "exclude_reason": null
+          "exclude_reason": null,
+          "uvr_band": "Very low UVR",
+          "uvr_message": "Higher categorical likelihood",
+          "categorical_source": null
         },
         "Glucose": {
           "dtype": "int64",
@@ -52,6 +70,12 @@
           "is_text": false,
           "numeric_parse_ratio": 0.0,
           "datetime_parse_ratio": 0.0,
+          "kind_of_column": "numeric",
+          "nan_total": 0,
+          "nan_row_ids": [],
+          "invalid_total": 0,
+          "invalid_row_ids": [],
+          "invalid_values": {},
           "placeholder_counts": {},
           "placeholder_total": 0,
           "placeholder_tokens_found": [],
@@ -59,6 +83,7 @@
             "0": 5
           },
           "sentinel_total": 5,
+          "sentinel_row_ids": [75, 182, 342, 349, 502],
           "out_of_range_row_ids": [],
           "is_target": false,
           "is_ordered_category": false,
@@ -67,7 +92,10 @@
           "role": "regressor",
           "rule_type": "continuous",
           "mixed_type": false,
-          "exclude_reason": null
+          "exclude_reason": null,
+          "uvr_band": "Moderate UVR",
+          "uvr_message": "Ambiguous",
+          "categorical_source": null
         },
         "BloodPressure": {
           "dtype": "int64",
@@ -80,6 +108,12 @@
           "is_text": false,
           "numeric_parse_ratio": 0.0,
           "datetime_parse_ratio": 0.0,
+          "kind_of_column": "numeric",
+          "nan_total": 0,
+          "nan_row_ids": [],
+          "invalid_total": 0,
+          "invalid_row_ids": [],
+          "invalid_values": {},
           "placeholder_counts": {},
           "placeholder_total": 0,
           "placeholder_tokens_found": [],
@@ -87,6 +121,7 @@
             "0": 35
           },
           "sentinel_total": 35,
+          "sentinel_row_ids": [7, 15, 49, 60, 78, 81, 172, 193, 222, 261, 266, 269, 300, 332, 336, 347, 357, 426, 430, 435, 453, 468, 484, 494, 522, 533, 535, 589, 601, 604, 619, 643, 697, 703, 706],
           "out_of_range_row_ids": [],
           "is_target": false,
           "is_ordered_category": false,
@@ -95,7 +130,10 @@
           "role": "regressor",
           "rule_type": "continuous",
           "mixed_type": false,
-          "exclude_reason": null
+          "exclude_reason": null,
+          "uvr_band": "Moderate UVR",
+          "uvr_message": "Ambiguous",
+          "categorical_source": null
         },
         "SkinThickness": {
           "dtype": "int64",
@@ -108,6 +146,12 @@
           "is_text": false,
           "numeric_parse_ratio": 0.0,
           "datetime_parse_ratio": 0.0,
+          "kind_of_column": "numeric",
+          "nan_total": 0,
+          "nan_row_ids": [],
+          "invalid_total": 0,
+          "invalid_row_ids": [],
+          "invalid_values": {},
           "placeholder_counts": {},
           "placeholder_total": 0,
           "placeholder_tokens_found": [],
@@ -115,6 +159,7 @@
             "0": 227
           },
           "sentinel_total": 227,
+          "sentinel_row_ids": [2, 5, 7, 9, 10, 11, 12, 15, 17, 21, 22, 26, 29, 33, 36, 41, 44, 46, 49, 58, 60, 61, 62, 64, 67, 72, 76, 78, 81, 84, 90, 93, 100, 101, 102, 104, 106, 113, 115, 116, 117, 123, 124, 129, 131, 138, 140, 143, 148, 151, 154, 164, 167, 168, 170, 176, 178, 179, 180, 183, 184, 190, 192, 193, 196, 201, 207, 219, 221, 222, 226, 230, 233, 235, 239, 242, 246, 250, 251, 261, 264, 266, 268, 269, 272, 274, 278, 280, 283, 284, 294, 299, 300, 303, 304, 317, 319, 327, 332, 333, 336, 337, 339, 343, 344, 347, 350, 351, 354, 355, 361, 363, 366, 378, 391, 394, 398, 400, 401, 404, 406, 407, 408, 418, 426, 430, 433, 435, 437, 439, 443, 451, 453, 456, 461, 464, 468, 473, 474, 484, 489, 494, 495, 496, 505, 509, 512, 513, 517, 518, 522, 523, 524, 529, 531, 533, 535, 536, 537, 552, 557, 559, 560, 564, 570, 571, 577, 578, 583, 586, 587, 589, 592, 596, 598, 601, 604, 615, 616, 619, 622, 624, 626, 627, 628, 630, 632, 634, 635, 636, 641, 642, 643, 653, 658, 660, 674, 675, 676, 677, 678, 683, 684, 686, 690, 691, 694, 697, 699, 703, 706, 708, 714, 724, 728, 729, 731, 734, 739, 743, 749, 750, 757, 758, 759, 762, 766],
           "out_of_range_row_ids": [],
           "is_target": false,
           "is_ordered_category": false,
@@ -123,7 +168,10 @@
           "role": "regressor",
           "rule_type": "continuous",
           "mixed_type": false,
-          "exclude_reason": null
+          "exclude_reason": null,
+          "uvr_band": "Moderate UVR",
+          "uvr_message": "Ambiguous",
+          "categorical_source": null
         },
         "Insulin": {
           "dtype": "int64",
@@ -136,6 +184,12 @@
           "is_text": false,
           "numeric_parse_ratio": 0.0,
           "datetime_parse_ratio": 0.0,
+          "kind_of_column": "numeric",
+          "nan_total": 0,
+          "nan_row_ids": [],
+          "invalid_total": 0,
+          "invalid_row_ids": [],
+          "invalid_values": {},
           "placeholder_counts": {},
           "placeholder_total": 0,
           "placeholder_tokens_found": [],
@@ -143,6 +197,7 @@
             "0": 374
           },
           "sentinel_total": 374,
+          "sentinel_row_ids": [0, 1, 2, 5, 7, 9, 10, 11, 12, 15, 17, 21, 22, 23, 26, 29, 30, 33, 34, 36, 37, 38, 41, 42, 44, 45, 46, 47, 48, 49, 55, 58, 60, 61, 62, 64, 65, 66, 67, 72, 74, 75, 76, 77, 78, 79, 80, 81, 83, 84, 86, 89, 90, 93, 96, 100, 101, 102, 104, 106, 113, 115, 116, 117, 118, 121, 123, 124, 129, 131, 133, 138, 140, 141, 143, 145, 146, 148, 149, 151, 154, 155, 160, 163, 164, 166, 167, 168, 170, 172, 176, 178, 179, 180, 183, 184, 185, 190, 192, 193, 194, 196, 200, 201, 202, 205, 207, 209, 210, 211, 212, 218, 219, 221, 222, 226, 227, 230, 233, 235, 237, 238, 239, 240, 242, 245, 246, 249, 250, 251, 253, 255, 256, 257, 261, 262, 263, 264, 266, 267, 268, 269, 270, 272, 274, 276, 278, 280, 283, 284, 294, 299, 300, 303, 304, 310, 314, 317, 319, 321, 322, 324, 327, 330, 332, 333, 336, 337, 339, 342, 343, 344, 347, 349, 350, 351, 352, 354, 355, 357, 361, 362, 363, 366, 367, 378, 381, 386, 387, 391, 394, 397, 398, 399, 400, 401, 403, 404, 406, 407, 408, 410, 416, 417, 418, 423, 426, 430, 433, 434, 435, 436, 437, 438, 439, 440, 443, 444, 451, 453, 455, 456, 461, 463, 464, 468, 470, 471, 472, 473, 474, 475, 479, 481, 484, 488, 489, 491, 492, 494, 495, 496, 501, 502, 504, 505, 509, 510, 512, 513, 517, 518, 522, 523, 524, 525, 529, 531, 533, 535, 536, 537, 542, 549, 550, 552, 556, 557, 558, 559, 560, 564, 570, 571, 577, 578, 579, 580, 581, 582, 583, 585, 586, 587, 589, 590, 592, 596, 598, 600, 601, 602, 604, 605, 613, 615, 616, 618, 619, 621, 622, 624, 626, 627, 628, 629, 630, 632, 634, 635, 636, 641, 642, 643, 649, 653, 658, 660, 661, 664, 666, 667, 671, 674, 675, 676, 677, 678, 681, 683, 684, 686, 687, 690, 691, 694, 697, 699, 701, 702, 703, 705, 706, 708, 712, 714, 717, 719, 720, 724, 725, 727, 728, 729, 731, 734, 735, 737, 739, 743, 746, 749, 750, 752, 754, 756, 757, 758, 759, 761, 762, 764, 766, 767],
           "out_of_range_row_ids": [],
           "is_target": false,
           "is_ordered_category": false,
@@ -151,7 +206,10 @@
           "role": "regressor",
           "rule_type": "continuous",
           "mixed_type": false,
-          "exclude_reason": null
+          "exclude_reason": null,
+          "uvr_band": "Moderate UVR",
+          "uvr_message": "Ambiguous",
+          "categorical_source": null
         },
         "BMI": {
           "dtype": "float64",
@@ -164,6 +222,12 @@
           "is_text": false,
           "numeric_parse_ratio": 0.0,
           "datetime_parse_ratio": 0.0,
+          "kind_of_column": "numeric",
+          "nan_total": 0,
+          "nan_row_ids": [],
+          "invalid_total": 0,
+          "invalid_row_ids": [],
+          "invalid_values": {},
           "placeholder_counts": {},
           "placeholder_total": 0,
           "placeholder_tokens_found": [],
@@ -171,6 +235,7 @@
             "0": 11
           },
           "sentinel_total": 11,
+          "sentinel_row_ids": [9, 49, 60, 81, 145, 371, 426, 494, 522, 684, 706],
           "out_of_range_row_ids": [],
           "is_target": false,
           "is_ordered_category": false,
@@ -179,7 +244,10 @@
           "role": "regressor",
           "rule_type": "continuous",
           "mixed_type": false,
-          "exclude_reason": null
+          "exclude_reason": null,
+          "uvr_band": "Moderate UVR",
+          "uvr_message": "Ambiguous",
+          "categorical_source": null
         },
         "DiabetesPedigreeFunction": {
           "dtype": "float64",
@@ -192,11 +260,18 @@
           "is_text": false,
           "numeric_parse_ratio": 0.0,
           "datetime_parse_ratio": 0.0,
+          "kind_of_column": "numeric",
+          "nan_total": 0,
+          "nan_row_ids": [],
+          "invalid_total": 0,
+          "invalid_row_ids": [],
+          "invalid_values": {},
           "placeholder_counts": {},
           "placeholder_total": 0,
           "placeholder_tokens_found": [],
           "sentinel_counts": {},
           "sentinel_total": 0,
+          "sentinel_row_ids": [],
           "out_of_range_row_ids": [],
           "is_target": false,
           "is_ordered_category": false,
@@ -205,7 +280,10 @@
           "role": "regressor",
           "rule_type": "continuous",
           "mixed_type": false,
-          "exclude_reason": null
+          "exclude_reason": null,
+          "uvr_band": "High UVR",
+          "uvr_message": "Often numerical / identifier",
+          "categorical_source": null
         },
         "Age": {
           "dtype": "int64",
@@ -218,11 +296,18 @@
           "is_text": false,
           "numeric_parse_ratio": 0.0,
           "datetime_parse_ratio": 0.0,
+          "kind_of_column": "numeric",
+          "nan_total": 0,
+          "nan_row_ids": [],
+          "invalid_total": 0,
+          "invalid_row_ids": [],
+          "invalid_values": {},
           "placeholder_counts": {},
           "placeholder_total": 0,
           "placeholder_tokens_found": [],
           "sentinel_counts": {},
           "sentinel_total": 0,
+          "sentinel_row_ids": [],
           "out_of_range_row_ids": [],
           "is_target": false,
           "is_ordered_category": false,
@@ -231,7 +316,10 @@
           "role": "regressor",
           "rule_type": "continuous",
           "mixed_type": false,
-          "exclude_reason": null
+          "exclude_reason": null,
+          "uvr_band": "Moderate UVR",
+          "uvr_message": "Ambiguous",
+          "categorical_source": null
         },
         "Outcome": {
           "dtype": "int64",
@@ -244,11 +332,18 @@
           "is_text": false,
           "numeric_parse_ratio": 0.0,
           "datetime_parse_ratio": 0.0,
+          "kind_of_column": "numeric",
+          "nan_total": 0,
+          "nan_row_ids": [],
+          "invalid_total": 0,
+          "invalid_row_ids": [],
+          "invalid_values": {},
           "placeholder_counts": {},
           "placeholder_total": 0,
           "placeholder_tokens_found": [],
           "sentinel_counts": {},
           "sentinel_total": 0,
+          "sentinel_row_ids": [],
           "out_of_range_row_ids": [],
           "is_target": true,
           "is_ordered_category": false,
@@ -257,7 +352,10 @@
           "role": "target",
           "rule_type": "boolean",
           "mixed_type": false,
-          "exclude_reason": null
+          "exclude_reason": null,
+          "uvr_band": null,
+          "uvr_message": null,
+          "categorical_source": null
         }
       },
       "notes": []
@@ -271,16 +369,16 @@
         "Insulin",
         "BMI",
         "DiabetesPedigreeFunction",
-        "Age",
-        "Outcome"
+        "Age"
       ],
       "n_exact_duplicates": 0,
       "exact_groups": [],
       "extra_copy_row_ids": [],
-      "n_partial_only": 0,
-      "partial_groups": [],
+      "n_partial_only": null,
+      "partial_groups": null,
       "key_conflicts": null,
       "notes": [
+        "PartialDuplicateDetection: TODO -> fact stored as null (G9)",
         "No duplicate_key_columns in the config: key conflicts not checked (R2.4)"
       ]
     },
@@ -314,26 +412,31 @@
         "Glucose": {
           "missing_count": 5,
           "missing_pct": 0.65,
+          "missing_row_ids": [75, 182, 342, 349, 502],
           "mnar_suspected": null
         },
         "BloodPressure": {
           "missing_count": 35,
           "missing_pct": 4.56,
+          "missing_row_ids": [7, 15, 49, 60, 78, 81, 172, 193, 222, 261, 266, 269, 300, 332, 336, 347, 357, 426, 430, 435, 453, 468, 484, 494, 522, 533, 535, 589, 601, 604, 619, 643, 697, 703, 706],
           "mnar_suspected": null
         },
         "SkinThickness": {
           "missing_count": 227,
           "missing_pct": 29.56,
+          "missing_row_ids": [2, 5, 7, 9, 10, 11, 12, 15, 17, 21, 22, 26, 29, 33, 36, 41, 44, 46, 49, 58, 60, 61, 62, 64, 67, 72, 76, 78, 81, 84, 90, 93, 100, 101, 102, 104, 106, 113, 115, 116, 117, 123, 124, 129, 131, 138, 140, 143, 148, 151, 154, 164, 167, 168, 170, 176, 178, 179, 180, 183, 184, 190, 192, 193, 196, 201, 207, 219, 221, 222, 226, 230, 233, 235, 239, 242, 246, 250, 251, 261, 264, 266, 268, 269, 272, 274, 278, 280, 283, 284, 294, 299, 300, 303, 304, 317, 319, 327, 332, 333, 336, 337, 339, 343, 344, 347, 350, 351, 354, 355, 361, 363, 366, 378, 391, 394, 398, 400, 401, 404, 406, 407, 408, 418, 426, 430, 433, 435, 437, 439, 443, 451, 453, 456, 461, 464, 468, 473, 474, 484, 489, 494, 495, 496, 505, 509, 512, 513, 517, 518, 522, 523, 524, 529, 531, 533, 535, 536, 537, 552, 557, 559, 560, 564, 570, 571, 577, 578, 583, 586, 587, 589, 592, 596, 598, 601, 604, 615, 616, 619, 622, 624, 626, 627, 628, 630, 632, 634, 635, 636, 641, 642, 643, 653, 658, 660, 674, 675, 676, 677, 678, 683, 684, 686, 690, 691, 694, 697, 699, 703, 706, 708, 714, 724, 728, 729, 731, 734, 739, 743, 749, 750, 757, 758, 759, 762, 766],
           "mnar_suspected": null
         },
         "Insulin": {
           "missing_count": 374,
           "missing_pct": 48.7,
+          "missing_row_ids": [0, 1, 2, 5, 7, 9, 10, 11, 12, 15, 17, 21, 22, 23, 26, 29, 30, 33, 34, 36, 37, 38, 41, 42, 44, 45, 46, 47, 48, 49, 55, 58, 60, 61, 62, 64, 65, 66, 67, 72, 74, 75, 76, 77, 78, 79, 80, 81, 83, 84, 86, 89, 90, 93, 96, 100, 101, 102, 104, 106, 113, 115, 116, 117, 118, 121, 123, 124, 129, 131, 133, 138, 140, 141, 143, 145, 146, 148, 149, 151, 154, 155, 160, 163, 164, 166, 167, 168, 170, 172, 176, 178, 179, 180, 183, 184, 185, 190, 192, 193, 194, 196, 200, 201, 202, 205, 207, 209, 210, 211, 212, 218, 219, 221, 222, 226, 227, 230, 233, 235, 237, 238, 239, 240, 242, 245, 246, 249, 250, 251, 253, 255, 256, 257, 261, 262, 263, 264, 266, 267, 268, 269, 270, 272, 274, 276, 278, 280, 283, 284, 294, 299, 300, 303, 304, 310, 314, 317, 319, 321, 322, 324, 327, 330, 332, 333, 336, 337, 339, 342, 343, 344, 347, 349, 350, 351, 352, 354, 355, 357, 361, 362, 363, 366, 367, 378, 381, 386, 387, 391, 394, 397, 398, 399, 400, 401, 403, 404, 406, 407, 408, 410, 416, 417, 418, 423, 426, 430, 433, 434, 435, 436, 437, 438, 439, 440, 443, 444, 451, 453, 455, 456, 461, 463, 464, 468, 470, 471, 472, 473, 474, 475, 479, 481, 484, 488, 489, 491, 492, 494, 495, 496, 501, 502, 504, 505, 509, 510, 512, 513, 517, 518, 522, 523, 524, 525, 529, 531, 533, 535, 536, 537, 542, 549, 550, 552, 556, 557, 558, 559, 560, 564, 570, 571, 577, 578, 579, 580, 581, 582, 583, 585, 586, 587, 589, 590, 592, 596, 598, 600, 601, 602, 604, 605, 613, 615, 616, 618, 619, 621, 622, 624, 626, 627, 628, 629, 630, 632, 634, 635, 636, 641, 642, 643, 649, 653, 658, 660, 661, 664, 666, 667, 671, 674, 675, 676, 677, 678, 681, 683, 684, 686, 687, 690, 691, 694, 697, 699, 701, 702, 703, 705, 706, 708, 712, 714, 717, 719, 720, 724, 725, 727, 728, 729, 731, 734, 735, 737, 739, 743, 746, 749, 750, 752, 754, 756, 757, 758, 759, 761, 762, 764, 766, 767],
           "mnar_suspected": null
         },
         "BMI": {
           "missing_count": 11,
           "missing_pct": 1.43,
+          "missing_row_ids": [9, 49, 60, 81, 145, 371, 426, 494, 522, 684, 706],
           "mnar_suspected": null
         }
       },
@@ -447,6 +550,301 @@
       "notes": [
         "MCARAssessment: NEEDS PACKAGE -> fact stored as null (G9)"
       ]
+    },
+    "outliers_X": {
+      "columns_used": [
+        "Pregnancies",
+        "Glucose",
+        "BloodPressure",
+        "SkinThickness",
+        "Insulin",
+        "BMI",
+        "DiabetesPedigreeFunction",
+        "Age"
+      ],
+      "categorical_columns_used": [],
+      "columns_left_out": {},
+      "n_continuous": 8,
+      "n_categorical": 0,
+      "computed_on": {
+        "data": "B5",
+        "rows": "train",
+        "n_train": 614,
+        "missing_values": "rows with a missing value in the columns used are skipped"
+      },
+      "index": "row_id (original dataset index)",
+      "variable_rule": "a flagged row is listed under each variable with abs(z) > 3.0 (Z_THRESHOLD)",
+      "multivariate": {
+        "numerical_based": {
+          "Mahalanobis Distance": {
+            "variables": {
+              "Pregnancies": [159],
+              "Glucose": [],
+              "BloodPressure": [18, 43, 125, 177],
+              "SkinThickness": [],
+              "Insulin": [8, 186, 228, 286, 409, 655, 695, 753],
+              "BMI": [125, 177, 673],
+              "DiabetesPedigreeFunction": [4, 228, 370],
+              "Age": [459]
+            },
+            "joint_outlier_index": [39, 254, 323, 487, 519, 548, 744],
+            "outlier_indices": [4, 8, 18, 39, 43, 125, 159, 177, 186, 228, 254, 286, 323, 370, 409, 459, 487, 519, 548, 655, 673, 695, 744, 753],
+            "n_outliers": 24,
+            "pct_of_rows_used": 7.45,
+            "n_rows_used": 322,
+            "n_rows_skipped_missing": 292,
+            "thresholds": {
+              "alpha": 0.025
+            },
+            "computed_cutoff": 17.534546139484647
+          },
+          "Robust Mahalanobis Distance": {
+            "variables": {
+              "Pregnancies": [159],
+              "Glucose": [],
+              "BloodPressure": [18, 43, 125, 177],
+              "SkinThickness": [],
+              "Insulin": [8, 111, 186, 220, 228, 286, 409, 655, 695, 753],
+              "BMI": [120, 125, 177, 673],
+              "DiabetesPedigreeFunction": [4, 228, 370, 395],
+              "Age": [459]
+            },
+            "joint_outlier_index": [14, 25, 28, 35, 39, 40, 53, 54, 56, 57, 73, 92, 95, 114, 128, 147, 152, 161, 165, 175, 191, 204, 206, 214, 223, 231, 236, 248, 254, 259, 265, 281, 282, 285, 296, 306, 323, 338, 341, 358, 369, 375, 379, 388, 390, 396, 412, 427, 429, 431, 458, 460, 462, 478, 487, 493, 498, 503, 506, 516, 519, 540, 545, 546, 548, 555, 567, 574, 576, 588, 595, 603, 606, 612, 614, 638, 645, 648, 657, 659, 662, 663, 668, 669, 670, 689, 693, 707, 710, 711, 715, 723, 732, 744, 747, 755],
+            "outlier_indices": [4, 8, 14, 18, 25, 28, 35, 39, 40, 43, 53, 54, 56, 57, 73, 92, 95, 111, 114, 120, 125, 128, 147, 152, 159, 161, 165, 175, 177, 186, 191, 204, 206, 214, 220, 223, 228, 231, 236, 248, 254, 259, 265, 281, 282, 285, 286, 296, 306, 323, 338, 341, 358, 369, 370, 375, 379, 388, 390, 395, 396, 409, 412, 427, 429, 431, 458, 459, 460, 462, 478, 487, 493, 498, 503, 506, 516, 519, 540, 545, 546, 548, 555, 567, 574, 576, 588, 595, 603, 606, 612, 614, 638, 645, 648, 655, 657, 659, 662, 663, 668, 669, 670, 673, 689, 693, 695, 707, 710, 711, 715, 723, 732, 744, 747, 753, 755],
+            "n_outliers": 117,
+            "pct_of_rows_used": 36.34,
+            "n_rows_used": 322,
+            "n_rows_skipped_missing": 292,
+            "thresholds": {
+              "alpha": 0.025
+            },
+            "computed_cutoff": 17.534546139484647
+          },
+          "Isolation Forest": {
+            "variables": {
+              "Pregnancies": [159],
+              "Glucose": [],
+              "BloodPressure": [18, 43, 125, 177],
+              "SkinThickness": [],
+              "Insulin": [8, 111, 186, 220, 228, 286, 409, 655, 695, 753],
+              "BMI": [120, 125, 177, 673],
+              "DiabetesPedigreeFunction": [4, 228, 370],
+              "Age": [459]
+            },
+            "joint_outlier_index": [28, 39, 57, 92, 206, 231, 254, 259, 323, 375, 379, 487, 498, 519, 546, 595, 662, 715, 744],
+            "outlier_indices": [4, 8, 18, 28, 39, 43, 57, 92, 111, 120, 125, 159, 177, 186, 206, 220, 228, 231, 254, 259, 286, 323, 370, 375, 379, 409, 459, 487, 498, 519, 546, 595, 655, 662, 673, 695, 715, 744, 753],
+            "n_outliers": 39,
+            "pct_of_rows_used": 12.11,
+            "n_rows_used": 322,
+            "n_rows_skipped_missing": 292,
+            "thresholds": {
+              "contamination": "auto"
+            },
+            "computed_cutoff": null
+          },
+          "Local Outlier Factor (LOF)": {
+            "variables": {
+              "Pregnancies": [],
+              "Glucose": [],
+              "BloodPressure": [18, 125, 177, 597],
+              "SkinThickness": [],
+              "Insulin": [228],
+              "BMI": [125, 177],
+              "DiabetesPedigreeFunction": [4, 228, 370],
+              "Age": []
+            },
+            "joint_outlier_index": [254],
+            "outlier_indices": [4, 18, 125, 177, 228, 254, 370, 597],
+            "n_outliers": 8,
+            "pct_of_rows_used": 2.48,
+            "n_rows_used": 322,
+            "n_rows_skipped_missing": 292,
+            "thresholds": {
+              "n_neighbors": 20,
+              "contamination": "auto"
+            },
+            "computed_cutoff": null
+          },
+          "DBSCAN": {
+            "variables": {
+              "Pregnancies": [],
+              "Glucose": [],
+              "BloodPressure": [],
+              "SkinThickness": [],
+              "Insulin": [228],
+              "BMI": [],
+              "DiabetesPedigreeFunction": [4, 228],
+              "Age": []
+            },
+            "joint_outlier_index": [],
+            "outlier_indices": [4, 228],
+            "n_outliers": 2,
+            "pct_of_rows_used": 0.62,
+            "n_rows_used": 322,
+            "n_rows_skipped_missing": 292,
+            "thresholds": {
+              "eps_percentile": 95
+            },
+            "computed_cutoff": 3.4632303892051453
+          },
+          "One-Class SVM": {
+            "variables": {
+              "Pregnancies": [],
+              "Glucose": [],
+              "BloodPressure": [177],
+              "SkinThickness": [],
+              "Insulin": [8, 186, 220, 228, 655, 753],
+              "BMI": [177, 673],
+              "DiabetesPedigreeFunction": [228],
+              "Age": []
+            },
+            "joint_outlier_index": [28, 39, 57, 92, 290, 358, 368, 369, 487, 498, 511, 519, 575, 639, 647, 656, 662, 707, 715, 744],
+            "outlier_indices": [8, 28, 39, 57, 92, 177, 186, 220, 228, 290, 358, 368, 369, 487, 498, 511, 519, 575, 639, 647, 655, 656, 662, 673, 707, 715, 744, 753],
+            "n_outliers": 28,
+            "pct_of_rows_used": 8.7,
+            "n_rows_used": 322,
+            "n_rows_skipped_missing": 292,
+            "thresholds": {
+              "nu": 0.05
+            },
+            "computed_cutoff": null
+          },
+          "Elliptic Envelope": {
+            "variables": {
+              "Pregnancies": [159],
+              "Glucose": [],
+              "BloodPressure": [],
+              "SkinThickness": [],
+              "Insulin": [8, 111, 186, 228, 655, 695],
+              "BMI": [],
+              "DiabetesPedigreeFunction": [228, 370],
+              "Age": [459]
+            },
+            "joint_outlier_index": [39, 204, 223, 254, 375, 388, 487, 519],
+            "outlier_indices": [8, 39, 111, 159, 186, 204, 223, 228, 254, 370, 375, 388, 459, 487, 519, 655, 695],
+            "n_outliers": 17,
+            "pct_of_rows_used": 5.28,
+            "n_rows_used": 322,
+            "n_rows_skipped_missing": 292,
+            "thresholds": {
+              "contamination": 0.05
+            },
+            "computed_cutoff": null
+          },
+          "PCA-based Detection": {
+            "variables": {
+              "Pregnancies": [159],
+              "Glucose": [],
+              "BloodPressure": [],
+              "SkinThickness": [],
+              "Insulin": [8],
+              "BMI": [],
+              "DiabetesPedigreeFunction": [],
+              "Age": [459]
+            },
+            "joint_outlier_index": [548, 744],
+            "outlier_indices": [8, 159, 459, 548, 744],
+            "n_outliers": 5,
+            "pct_of_rows_used": 1.55,
+            "n_rows_used": 322,
+            "n_rows_skipped_missing": 292,
+            "thresholds": {
+              "n_components": 0.95,
+              "threshold": "chi2",
+              "alpha": 0.01
+            },
+            "computed_cutoff": 2.9591155165960035
+          },
+          "k-Nearest Neighbors Distance": {
+            "variables": {
+              "Pregnancies": [],
+              "Glucose": [],
+              "BloodPressure": [177],
+              "SkinThickness": [],
+              "Insulin": [228],
+              "BMI": [177],
+              "DiabetesPedigreeFunction": [4, 228, 370],
+              "Age": []
+            },
+            "joint_outlier_index": [],
+            "outlier_indices": [4, 177, 228, 370],
+            "n_outliers": 4,
+            "pct_of_rows_used": 1.24,
+            "n_rows_used": 322,
+            "n_rows_skipped_missing": 292,
+            "thresholds": {
+              "k": 5,
+              "threshold": "chi2",
+              "alpha": 0.01
+            },
+            "computed_cutoff": 3.4846997287316595
+          }
+        },
+        "mixed_type": {}
+      },
+      "variable_outlier_index": {
+        "Pregnancies": [159],
+        "Glucose": [],
+        "BloodPressure": [18, 43, 125, 177, 597],
+        "SkinThickness": [],
+        "Insulin": [8, 111, 186, 220, 228, 286, 409, 655, 695, 753],
+        "BMI": [120, 125, 177, 673],
+        "DiabetesPedigreeFunction": [4, 228, 370, 395],
+        "Age": [459]
+      },
+      "outlier_indices": [4, 8, 14, 18, 25, 28, 35, 39, 40, 43, 53, 54, 56, 57, 73, 92, 95, 111, 114, 120, 125, 128, 147, 152, 159, 161, 165, 175, 177, 186, 191, 204, 206, 214, 220, 223, 228, 231, 236, 248, 254, 259, 265, 281, 282, 285, 286, 290, 296, 306, 323, 338, 341, 358, 368, 369, 370, 375, 379, 388, 390, 395, 396, 409, 412, 427, 429, 431, 458, 459, 460, 462, 478, 487, 493, 498, 503, 506, 511, 516, 519, 540, 545, 546, 548, 555, 567, 574, 575, 576, 588, 595, 597, 603, 606, 612, 614, 638, 639, 645, 647, 648, 655, 656, 657, 659, 662, 663, 668, 669, 670, 673, 689, 693, 695, 707, 710, 711, 715, 723, 732, 744, 747, 753, 755],
+      "n_outlier_rows": 125,
+      "time_series": {
+        "status": "TODO",
+        "methods": [
+          "Moving Average Residual",
+          "STL Decomposition",
+          "Seasonal Decomposition",
+          "ARIMA Residual Analysis",
+          "CUSUM",
+          "Rolling Z-Score"
+        ]
+      },
+      "regression_residual": {
+        "status": "PLANNED (Models agent)",
+        "methods": [
+          "Standardized and studentized residuals",
+          "Leverage",
+          "Cook's Distance, DFFITS, DFBETAS, COVRATIO"
+        ],
+        "plan": "planner.json residual_analysis"
+      },
+      "notes": [
+        "Provisional: your answer on the categorical variables (R1.18) is pending, so the column types are the automatic ones. Rerun after answering."
+      ]
+    },
+    "multicollinearity": {
+      "columns_used": [
+        "DiabetesPedigreeFunction"
+      ],
+      "columns_left_out": {
+        "Pregnancies": 0.0221,
+        "Glucose": 0.1771,
+        "BloodPressure": 0.0612,
+        "SkinThickness": 0.0664,
+        "Insulin": 0.2422,
+        "BMI": 0.3229,
+        "Age": 0.0677
+      },
+      "n_columns_used": 1,
+      "computed_on": {
+        "data": "B5",
+        "rows": "train",
+        "n_train": 614,
+        "n_rows_used": 614,
+        "missing_values": "rows with a missing value in the columns used are skipped"
+      },
+      "Pearson Correlation": {
+        "correlation_matrix": null,
+        "pairs": null,
+        "plots": {}
+      },
+      "notes": []
     }
   },
   "schemas": {}

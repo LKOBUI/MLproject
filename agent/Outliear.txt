@@ -1,0 +1,101 @@
+OUTLIER DETECTION METHODS — NOTES
+=================================
+
+1. UNIVARIATE OUTLIER DETECTION
+Detects outliers by examining one variable at a time.
+
+No.  Method                  Python API / implementation                         Applicable data
+1    Z-Score                 scipy.stats.zscore()                                Continuous numerical
+2    Modified Z-Score        Median + MAD                                       Continuous numerical
+3    IQR Method              scipy.stats.iqr()                                  Numerical
+4    Tukey's Fences          Q1, Q3, IQR                                        Numerical
+5    Percentile Method       np.percentile()                                    Numerical
+6    MAD Method              scipy.stats.median_abs_deviation()                 Numerical
+7    Grubbs' Test            scipy.stats / custom implementation                Approximately normal numerical
+8    Generalized ESD Test    Custom implementation / suitable package           Approximately normal numerical
+
+2. MULTIVARIATE OUTLIER DETECTION
+Detects unusual observations by examining multiple variables together.
+
+A. Numerical-based methods
+1. Mahalanobis Distance — scipy.spatial.distance.mahalanobis()
+2. Robust Mahalanobis Distance — sklearn.covariance.MinCovDet
+3. Isolation Forest — sklearn.ensemble.IsolationForest
+4. Local Outlier Factor (LOF) — sklearn.neighbors.LocalOutlierFactor
+5. DBSCAN — sklearn.cluster.DBSCAN
+6. One-Class SVM — sklearn.svm.OneClassSVM
+7. Elliptic Envelope — sklearn.covariance.EllipticEnvelope
+8. PCA-based Detection — sklearn.decomposition.PCA
+9. k-Nearest Neighbors Distance — sklearn.neighbors.NearestNeighbors
+
+B. Mixed-type methods
+1. Gower Distance — Gower similarity/distance; numerical + categorical
+2. k-Prototypes — kmodes.kprototypes.KPrototypes; numerical + categorical
+3. HDBSCAN — hdbscan.HDBSCAN with suitable mixed-distance input
+4. Autoencoder-based Detection — PyTorch / TensorFlow with encoded mixed features
+
+3. REGRESSION RESIDUAL-BASED OUTLIER DETECTION
+Requires a fitted regression model.
+
+1. Standardized Residuals — OLSInfluence.resid_studentized_internal
+2. External Studentized Residuals — OLSInfluence.resid_studentized_external
+3. Cook's Distance — OLSInfluence.cooks_distance
+4. Leverage — OLSInfluence.hat_matrix_diag
+5. DFFITS — OLSInfluence.dffits
+6. DFBETAS — OLSInfluence.dfbetas
+7. COVRATIO — OLSInfluence.cov_ratio
+
+4. TIME-SERIES OUTLIER DETECTION
+1. Moving Average Residual — pandas rolling()
+2. STL Decomposition — statsmodels.tsa.seasonal.STL
+3. Seasonal Decomposition — statsmodels.tsa.seasonal.seasonal_decompose()
+4. ARIMA Residual Analysis — statsmodels.tsa.arima.model.ARIMA
+5. CUSUM — statsmodels / custom implementation
+6. Rolling Z-Score — custom implementation
+
+5. STATISTICAL DECISION RULES
+
+Method                  Common screening threshold
+Z-Score                 |Z| > 3
+Modified Z-Score        |Modified Z| > 3.5
+IQR                     x < Q1 - 1.5*IQR or x > Q3 + 1.5*IQR
+Extreme IQR             x < Q1 - 3*IQR or x > Q3 + 3*IQR
+Mahalanobis Distance    Compare squared distance with chi-square critical value;
+                        degrees of freedom = number of variables
+Isolation Forest        Model anomaly labels/scores and configured contamination
+LOF                     Negative outlier factor and selected threshold
+DBSCAN                  Noise label = -1
+Studentized Residual    |r| > 2: investigate; |r| > 3: stronger concern
+Cook's Distance         D_i > 4/n as a screening threshold
+Leverage                h_ii > 2*(k+1)/n as a screening threshold
+
+n = number of observations; k = number of regressors, excluding intercept.
+These are screening guidelines, not automatic deletion rules.
+
+6. RECOMMENDED IMPLEMENTATION ARCHITECTURE
+
+Module                         Input                                  Recommended methods
+Univariate Outlier Agent       Individual numerical variables         Z-Score, Modified Z-Score, IQR, Percentile
+Multivariate Outlier Agent     Multiple numerical regressors          Mahalanobis, Isolation Forest, LOF, DBSCAN
+Mixed-Type Outlier Agent       Numerical + categorical regressors     Gower Distance, k-Prototypes
+Regression Outlier Agent       Fitted regression model                Studentized Residuals, Cook's Distance,
+                                                                       Leverage, DFFITS, DFBETAS
+Time-Series Outlier Agent      Sequential/time-series data            STL, ARIMA residuals, Rolling Z-Score
+
+7. IMPLEMENTATION NOTES
+1. Univariate detection evaluates each variable independently.
+2. Multivariate detection evaluates combinations of variables. Scale numerical
+   features where the chosen method is scale-sensitive.
+3. Do not treat integer category codes as continuous measurements. Use suitable
+   categorical or mixed-data methods.
+4. Regression residual diagnostics require a fitted model and are distinct from
+   feature-only outlier detection.
+5. Time-series observations should be evaluated with temporal order and seasonality.
+6. A detected outlier is not automatically an error. Investigate data-entry errors,
+   measurement errors, unusual but valid observations, and model issues.
+7. Do not automatically delete every detected observation. Record method, threshold,
+   score, row identifier, decision, and rationale.
+8. Fit preprocessing and detection thresholds on training data only where applicable,
+   then apply the fitted procedure to validation/test data.
+
+END OF NOTES

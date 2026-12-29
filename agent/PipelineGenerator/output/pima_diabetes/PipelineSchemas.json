@@ -1,0 +1,391 @@
+{
+  "dataset": {
+    "name": "pima_diabetes",
+    "path": "ml_datasets/03_mixed_classification/pima_indians_diabetes.csv",
+    "target": "Outcome",
+    "target_type": "binary",
+    "n_rows": 768
+  },
+  "sources": {
+    "facts": "profile.json",
+    "choices": "planner.json"
+  },
+  "steps_included": [
+    "data_validation",
+    "duplicates",
+    "missing_treatment"
+  ],
+  "steps_not_included_yet": [
+    "categorical_cleaning",
+    "encoding",
+    "transformation",
+    "outliers",
+    "multicollinearity",
+    "scaling"
+  ],
+  "shared_steps": {
+    "data_validation": {
+      "source": "planner.json#data_validation (choices), profile.json#base.types (facts)",
+      "executor": "executor.apply_stage1",
+      "invalid_data": {
+        "n_nan_cells": 0,
+        "n_invalid_cells": 0,
+        "n_rows": 0,
+        "columns": {}
+      },
+      "invalid_to_nan": {},
+      "nan_at_read": {},
+      "sentinels_to_nan": {
+        "Glucose": [0],
+        "BloodPressure": [0],
+        "SkinThickness": [0],
+        "Insulin": [0],
+        "BMI": [0]
+      },
+      "range_to_nan": {},
+      "convert": {},
+      "exclude": {},
+      "columns": {
+        "Pregnancies": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "Glucose": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": false
+        },
+        "BloodPressure": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": false
+        },
+        "SkinThickness": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": false
+        },
+        "Insulin": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": false
+        },
+        "BMI": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": false
+        },
+        "DiabetesPedigreeFunction": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "Age": {
+          "type": "Numerical",
+          "rule_type": "continuous",
+          "role": "regressor",
+          "kind_of_column": "numeric",
+          "valid": true
+        },
+        "Outcome": {
+          "type": "Boolean",
+          "rule_type": "boolean",
+          "role": "target",
+          "kind_of_column": "numeric",
+          "valid": true
+        }
+      },
+      "rules": [
+        "R1.3",
+        "R1.16",
+        "R1.17",
+        "R1.18"
+      ]
+    },
+    "duplicates": {
+      "source": "planner.json#duplicates (choices), profile.json#base.duplicates (facts)",
+      "executor": "executor.apply_stage2",
+      "method": "none",
+      "n_exact_duplicates": 0,
+      "exact_groups": [],
+      "removed_row_ids": [],
+      "n_removed": 0,
+      "rules": [
+        "R2.2"
+      ]
+    },
+    "split": {
+      "source": "planner.json#split",
+      "method": "random",
+      "n_train": 614,
+      "n_test": 154,
+      "removed_missing_target_row_ids": [],
+      "split_file": {
+        "path": "split_info.pkl",
+        "format": "pickle: dict; train_row_ids and test_row_ids are sorted int64 numpy arrays",
+        "keys": [
+          "train_row_ids",
+          "test_row_ids",
+          "method",
+          "test_size",
+          "random_state",
+          "stratify_by",
+          "sort_by",
+          "dataset"
+        ],
+        "sha256": "c74535fe0f28073f116baa5b3a9ce97f5dbb3dd78e78aa19f7ce3bc1d2b15010",
+        "load": "from planner import load_split; split = load_split('output/<name>')"
+      },
+      "use": "fit every imputer on train rows, apply it to test rows (G3)"
+    }
+  },
+  "missing_treatment": {
+    "needs": [
+      "data_validation"
+    ],
+    "note": "The cells to fill come from data validation (step 1). The duplicates step is applied first, so rows it removes are not filled (removed_by_duplicates).",
+    "missing_values_found": true,
+    "locations": {
+      "Glucose": {
+        "row_ids": [75, 182, 342, 349, 502],
+        "n": 5,
+        "by_source": {
+          "nan_at_read": [],
+          "invalid": {},
+          "sentinel": [75, 182, 342, 349, 502],
+          "out_of_range": []
+        },
+        "removed_by_duplicates": 0,
+        "cells_to_fill": 5
+      },
+      "BloodPressure": {
+        "row_ids": [7, 15, 49, 60, 78, 81, 172, 193, 222, 261, 266, 269, 300, 332, 336, 347, 357, 426, 430, 435, 453, 468, 484, 494, 522, 533, 535, 589, 601, 604, 619, 643, 697, 703, 706],
+        "n": 35,
+        "by_source": {
+          "nan_at_read": [],
+          "invalid": {},
+          "sentinel": [7, 15, 49, 60, 78, 81, 172, 193, 222, 261, 266, 269, 300, 332, 336, 347, 357, 426, 430, 435, 453, 468, 484, 494, 522, 533, 535, 589, 601, 604, 619, 643, 697, 703, 706],
+          "out_of_range": []
+        },
+        "removed_by_duplicates": 0,
+        "cells_to_fill": 35
+      },
+      "SkinThickness": {
+        "row_ids": [2, 5, 7, 9, 10, 11, 12, 15, 17, 21, 22, 26, 29, 33, 36, 41, 44, 46, 49, 58, 60, 61, 62, 64, 67, 72, 76, 78, 81, 84, 90, 93, 100, 101, 102, 104, 106, 113, 115, 116, 117, 123, 124, 129, 131, 138, 140, 143, 148, 151, 154, 164, 167, 168, 170, 176, 178, 179, 180, 183, 184, 190, 192, 193, 196, 201, 207, 219, 221, 222, 226, 230, 233, 235, 239, 242, 246, 250, 251, 261, 264, 266, 268, 269, 272, 274, 278, 280, 283, 284, 294, 299, 300, 303, 304, 317, 319, 327, 332, 333, 336, 337, 339, 343, 344, 347, 350, 351, 354, 355, 361, 363, 366, 378, 391, 394, 398, 400, 401, 404, 406, 407, 408, 418, 426, 430, 433, 435, 437, 439, 443, 451, 453, 456, 461, 464, 468, 473, 474, 484, 489, 494, 495, 496, 505, 509, 512, 513, 517, 518, 522, 523, 524, 529, 531, 533, 535, 536, 537, 552, 557, 559, 560, 564, 570, 571, 577, 578, 583, 586, 587, 589, 592, 596, 598, 601, 604, 615, 616, 619, 622, 624, 626, 627, 628, 630, 632, 634, 635, 636, 641, 642, 643, 653, 658, 660, 674, 675, 676, 677, 678, 683, 684, 686, 690, 691, 694, 697, 699, 703, 706, 708, 714, 724, 728, 729, 731, 734, 739, 743, 749, 750, 757, 758, 759, 762, 766],
+        "n": 227,
+        "by_source": {
+          "nan_at_read": [],
+          "invalid": {},
+          "sentinel": [2, 5, 7, 9, 10, 11, 12, 15, 17, 21, 22, 26, 29, 33, 36, 41, 44, 46, 49, 58, 60, 61, 62, 64, 67, 72, 76, 78, 81, 84, 90, 93, 100, 101, 102, 104, 106, 113, 115, 116, 117, 123, 124, 129, 131, 138, 140, 143, 148, 151, 154, 164, 167, 168, 170, 176, 178, 179, 180, 183, 184, 190, 192, 193, 196, 201, 207, 219, 221, 222, 226, 230, 233, 235, 239, 242, 246, 250, 251, 261, 264, 266, 268, 269, 272, 274, 278, 280, 283, 284, 294, 299, 300, 303, 304, 317, 319, 327, 332, 333, 336, 337, 339, 343, 344, 347, 350, 351, 354, 355, 361, 363, 366, 378, 391, 394, 398, 400, 401, 404, 406, 407, 408, 418, 426, 430, 433, 435, 437, 439, 443, 451, 453, 456, 461, 464, 468, 473, 474, 484, 489, 494, 495, 496, 505, 509, 512, 513, 517, 518, 522, 523, 524, 529, 531, 533, 535, 536, 537, 552, 557, 559, 560, 564, 570, 571, 577, 578, 583, 586, 587, 589, 592, 596, 598, 601, 604, 615, 616, 619, 622, 624, 626, 627, 628, 630, 632, 634, 635, 636, 641, 642, 643, 653, 658, 660, 674, 675, 676, 677, 678, 683, 684, 686, 690, 691, 694, 697, 699, 703, 706, 708, 714, 724, 728, 729, 731, 734, 739, 743, 749, 750, 757, 758, 759, 762, 766],
+          "out_of_range": []
+        },
+        "removed_by_duplicates": 0,
+        "cells_to_fill": 227
+      },
+      "Insulin": {
+        "row_ids": [0, 1, 2, 5, 7, 9, 10, 11, 12, 15, 17, 21, 22, 23, 26, 29, 30, 33, 34, 36, 37, 38, 41, 42, 44, 45, 46, 47, 48, 49, 55, 58, 60, 61, 62, 64, 65, 66, 67, 72, 74, 75, 76, 77, 78, 79, 80, 81, 83, 84, 86, 89, 90, 93, 96, 100, 101, 102, 104, 106, 113, 115, 116, 117, 118, 121, 123, 124, 129, 131, 133, 138, 140, 141, 143, 145, 146, 148, 149, 151, 154, 155, 160, 163, 164, 166, 167, 168, 170, 172, 176, 178, 179, 180, 183, 184, 185, 190, 192, 193, 194, 196, 200, 201, 202, 205, 207, 209, 210, 211, 212, 218, 219, 221, 222, 226, 227, 230, 233, 235, 237, 238, 239, 240, 242, 245, 246, 249, 250, 251, 253, 255, 256, 257, 261, 262, 263, 264, 266, 267, 268, 269, 270, 272, 274, 276, 278, 280, 283, 284, 294, 299, 300, 303, 304, 310, 314, 317, 319, 321, 322, 324, 327, 330, 332, 333, 336, 337, 339, 342, 343, 344, 347, 349, 350, 351, 352, 354, 355, 357, 361, 362, 363, 366, 367, 378, 381, 386, 387, 391, 394, 397, 398, 399, 400, 401, 403, 404, 406, 407, 408, 410, 416, 417, 418, 423, 426, 430, 433, 434, 435, 436, 437, 438, 439, 440, 443, 444, 451, 453, 455, 456, 461, 463, 464, 468, 470, 471, 472, 473, 474, 475, 479, 481, 484, 488, 489, 491, 492, 494, 495, 496, 501, 502, 504, 505, 509, 510, 512, 513, 517, 518, 522, 523, 524, 525, 529, 531, 533, 535, 536, 537, 542, 549, 550, 552, 556, 557, 558, 559, 560, 564, 570, 571, 577, 578, 579, 580, 581, 582, 583, 585, 586, 587, 589, 590, 592, 596, 598, 600, 601, 602, 604, 605, 613, 615, 616, 618, 619, 621, 622, 624, 626, 627, 628, 629, 630, 632, 634, 635, 636, 641, 642, 643, 649, 653, 658, 660, 661, 664, 666, 667, 671, 674, 675, 676, 677, 678, 681, 683, 684, 686, 687, 690, 691, 694, 697, 699, 701, 702, 703, 705, 706, 708, 712, 714, 717, 719, 720, 724, 725, 727, 728, 729, 731, 734, 735, 737, 739, 743, 746, 749, 750, 752, 754, 756, 757, 758, 759, 761, 762, 764, 766, 767],
+        "n": 374,
+        "by_source": {
+          "nan_at_read": [],
+          "invalid": {},
+          "sentinel": [0, 1, 2, 5, 7, 9, 10, 11, 12, 15, 17, 21, 22, 23, 26, 29, 30, 33, 34, 36, 37, 38, 41, 42, 44, 45, 46, 47, 48, 49, 55, 58, 60, 61, 62, 64, 65, 66, 67, 72, 74, 75, 76, 77, 78, 79, 80, 81, 83, 84, 86, 89, 90, 93, 96, 100, 101, 102, 104, 106, 113, 115, 116, 117, 118, 121, 123, 124, 129, 131, 133, 138, 140, 141, 143, 145, 146, 148, 149, 151, 154, 155, 160, 163, 164, 166, 167, 168, 170, 172, 176, 178, 179, 180, 183, 184, 185, 190, 192, 193, 194, 196, 200, 201, 202, 205, 207, 209, 210, 211, 212, 218, 219, 221, 222, 226, 227, 230, 233, 235, 237, 238, 239, 240, 242, 245, 246, 249, 250, 251, 253, 255, 256, 257, 261, 262, 263, 264, 266, 267, 268, 269, 270, 272, 274, 276, 278, 280, 283, 284, 294, 299, 300, 303, 304, 310, 314, 317, 319, 321, 322, 324, 327, 330, 332, 333, 336, 337, 339, 342, 343, 344, 347, 349, 350, 351, 352, 354, 355, 357, 361, 362, 363, 366, 367, 378, 381, 386, 387, 391, 394, 397, 398, 399, 400, 401, 403, 404, 406, 407, 408, 410, 416, 417, 418, 423, 426, 430, 433, 434, 435, 436, 437, 438, 439, 440, 443, 444, 451, 453, 455, 456, 461, 463, 464, 468, 470, 471, 472, 473, 474, 475, 479, 481, 484, 488, 489, 491, 492, 494, 495, 496, 501, 502, 504, 505, 509, 510, 512, 513, 517, 518, 522, 523, 524, 525, 529, 531, 533, 535, 536, 537, 542, 549, 550, 552, 556, 557, 558, 559, 560, 564, 570, 571, 577, 578, 579, 580, 581, 582, 583, 585, 586, 587, 589, 590, 592, 596, 598, 600, 601, 602, 604, 605, 613, 615, 616, 618, 619, 621, 622, 624, 626, 627, 628, 629, 630, 632, 634, 635, 636, 641, 642, 643, 649, 653, 658, 660, 661, 664, 666, 667, 671, 674, 675, 676, 677, 678, 681, 683, 684, 686, 687, 690, 691, 694, 697, 699, 701, 702, 703, 705, 706, 708, 712, 714, 717, 719, 720, 724, 725, 727, 728, 729, 731, 734, 735, 737, 739, 743, 746, 749, 750, 752, 754, 756, 757, 758, 759, 761, 762, 764, 766, 767],
+          "out_of_range": []
+        },
+        "removed_by_duplicates": 0,
+        "cells_to_fill": 374
+      },
+      "BMI": {
+        "row_ids": [9, 49, 60, 81, 145, 371, 426, 494, 522, 684, 706],
+        "n": 11,
+        "by_source": {
+          "nan_at_read": [],
+          "invalid": {},
+          "sentinel": [9, 49, 60, 81, 145, 371, 426, 494, 522, 684, 706],
+          "out_of_range": []
+        },
+        "removed_by_duplicates": 0,
+        "cells_to_fill": 11
+      }
+    },
+    "methods": [
+      "mean",
+      "median",
+      "mode"
+    ],
+    "skipped": {
+      "knn": "KNNImputation: TODO (KNN imputer, distance-based: on hold (your decision). Moved to KNNImputerDistanceBasedMissingValueTreatment/ because it needs feature scaling / normalization, which does not exist yet when missing values are treated. The code works; your rule will add it to planner.json later.)",
+      "drop": "MissingValueRemoval: TODO (Drop missing values: on hold (your decision, R6.16). The code works; set status to READY and R6.16 kind to choice to use it.)",
+      "mice": "IterativeImputation: TODO (MICE: on hold (your decision, R6.21). The file is a TODO stub.)",
+      "regression": "PredictiveModelBasedImputation: TODO (Regression imputation: the code works but is on hold (your decision, R6.21). Set status to READY to use it.)"
+    },
+    "not_treated": {},
+    "checks": {
+      "Glucose": "match",
+      "BloodPressure": "match",
+      "SkinThickness": "match",
+      "Insulin": "match",
+      "BMI": "match"
+    }
+  },
+  "total_possible_datasets": 3,
+  "Ndtst": 3,
+  "schemas": [
+    {
+      "schema_id": "M01",
+      "parent": "base",
+      "missing_treatment": "mean",
+      "steps": [
+        {
+          "order": 1,
+          "stage": "data_validation",
+          "ref": "shared_steps.data_validation"
+        },
+        {
+          "order": 2,
+          "stage": "duplicates",
+          "ref": "shared_steps.duplicates"
+        },
+        {
+          "order": 3,
+          "stage": "missing_treatment",
+          "tool": "MeanMedianModeImputer",
+          "path": "MissingValueTreatmentMethods/MeanMedianModeImputer.py",
+          "function": "MeanMedianModeImputer",
+          "params": {
+            "method": "mean"
+          },
+          "columns": [
+            "Pregnancies",
+            "Glucose",
+            "BloodPressure",
+            "SkinThickness",
+            "Insulin",
+            "BMI",
+            "DiabetesPedigreeFunction",
+            "Age"
+          ],
+          "fill": {
+            "Glucose": "missing_treatment.locations.Glucose",
+            "BloodPressure": "missing_treatment.locations.BloodPressure",
+            "SkinThickness": "missing_treatment.locations.SkinThickness",
+            "Insulin": "missing_treatment.locations.Insulin",
+            "BMI": "missing_treatment.locations.BMI"
+          },
+          "fit_on": "train",
+          "apply_to": "test",
+          "split": "shared_steps.split"
+        }
+      ]
+    },
+    {
+      "schema_id": "M02",
+      "parent": "base",
+      "missing_treatment": "median",
+      "steps": [
+        {
+          "order": 1,
+          "stage": "data_validation",
+          "ref": "shared_steps.data_validation"
+        },
+        {
+          "order": 2,
+          "stage": "duplicates",
+          "ref": "shared_steps.duplicates"
+        },
+        {
+          "order": 3,
+          "stage": "missing_treatment",
+          "tool": "MeanMedianModeImputer",
+          "path": "MissingValueTreatmentMethods/MeanMedianModeImputer.py",
+          "function": "MeanMedianModeImputer",
+          "params": {
+            "method": "median"
+          },
+          "columns": [
+            "Pregnancies",
+            "Glucose",
+            "BloodPressure",
+            "SkinThickness",
+            "Insulin",
+            "BMI",
+            "DiabetesPedigreeFunction",
+            "Age"
+          ],
+          "fill": {
+            "Glucose": "missing_treatment.locations.Glucose",
+            "BloodPressure": "missing_treatment.locations.BloodPressure",
+            "SkinThickness": "missing_treatment.locations.SkinThickness",
+            "Insulin": "missing_treatment.locations.Insulin",
+            "BMI": "missing_treatment.locations.BMI"
+          },
+          "fit_on": "train",
+          "apply_to": "test",
+          "split": "shared_steps.split"
+        }
+      ]
+    },
+    {
+      "schema_id": "M03",
+      "parent": "base",
+      "missing_treatment": "mode",
+      "steps": [
+        {
+          "order": 1,
+          "stage": "data_validation",
+          "ref": "shared_steps.data_validation"
+        },
+        {
+          "order": 2,
+          "stage": "duplicates",
+          "ref": "shared_steps.duplicates"
+        },
+        {
+          "order": 3,
+          "stage": "missing_treatment",
+          "tool": "MeanMedianModeImputer",
+          "path": "MissingValueTreatmentMethods/MeanMedianModeImputer.py",
+          "function": "MeanMedianModeImputer",
+          "params": {
+            "method": "mode"
+          },
+          "columns": [
+            "Pregnancies",
+            "Glucose",
+            "BloodPressure",
+            "SkinThickness",
+            "Insulin",
+            "BMI",
+            "DiabetesPedigreeFunction",
+            "Age"
+          ],
+          "fill": {
+            "Glucose": "missing_treatment.locations.Glucose",
+            "BloodPressure": "missing_treatment.locations.BloodPressure",
+            "SkinThickness": "missing_treatment.locations.SkinThickness",
+            "Insulin": "missing_treatment.locations.Insulin",
+            "BMI": "missing_treatment.locations.BMI"
+          },
+          "fit_on": "train",
+          "apply_to": "test",
+          "split": "shared_steps.split"
+        }
+      ]
+    }
+  ],
+  "problems": []
+}

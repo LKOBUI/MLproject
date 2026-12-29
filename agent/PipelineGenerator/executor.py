@@ -6,9 +6,10 @@ recipe alone. It never measures (Profiler) and never decides (Planner).
 
 Phase 1 (stages 1-5) works on one dataset:
     load_raw      raw file -> DataFrame whose index is row_id (R1.1, G1)
-    apply_stage1  planner.json data_validation      -> B1  (placeholders, conversions, sentinels, ranges)
+    apply_stage1  planner.json data_validation      -> B1  (invalid cells, placeholders, conversions, text -> your
+                                                          numbers, sentinels, ranges); numbers only from here
     apply_stage2  planner.json duplicates           -> B2  (KeepFirst, key conflicts)
-    apply_stage3  planner.json categorical_cleaning -> B3  (label fixes, typo fixes, your mappings)
+    apply_stage3  planner.json categorical_cleaning -> B3  (your number -> number mappings)
     apply_stage5  planner.json split                -> B5  (rows with a missing target removed)
     Stage 4 changes nothing. The train/test row_ids stay in planner.json (R5.5).
 
@@ -20,6 +21,7 @@ rows (G3), and saves fitted model objects under output/<name>/fitted/<schema_id>
 
 import pandas as pd
 
+from categories import StringDataError, text_columns
 from rule_engine import AGENT_DIR
 
 CONVERT_TO = {"numeric": "Numerical", "datetime": "DateTime"}
@@ -31,6 +33,10 @@ def load_raw(cfg):
     if not path.exists():
         raise FileNotFoundError(f"{path} (the config path is relative to {AGENT_DIR})")
     read = dict(cfg.get("read") or {})
+    # R1.21: keep "NA", "N/A", "NULL", "" ... as text, so step 1 sees and records them with their
+    # row_ids instead of pandas turning them into NaN unseen. A config with na_values decides itself.
+    if "na_values" not in read:
+        read.setdefault("keep_default_na", False)
     if path.suffix.lower() in (".xls", ".xlsx"):
         df = pd.read_excel(path, **read)          # needs openpyxl (.xlsx) or xlrd (.xls)
     else:
@@ -45,9 +51,14 @@ def load_raw(cfg):
 
 
 def apply_stage1(df, ctx):
-    """R1.2 placeholders -> NaN, R1.4/R1.5 conversions, R1.3 sentinels -> NaN, R1.7 out of range -> NaN."""
+    """R1.22 invalid cells -> NaN (by row_id), R1.2 placeholders -> NaN, R1.4/R1.5 conversions,
+    R1.24 text labels -> your numbers, R1.26 no text left, R1.3 sentinels -> NaN, R1.7 out of range -> NaN."""
     dv = ctx.store.planner["data_validation"]
     out = df.copy()
+
+    for col, values in dv.get("invalid_to_nan", {}).items():         # R1.22 (row_ids from R1.21)
+        ids = {i for d in values.values() for i in d["row_ids"]}
+        out[col] = out[col].mask(pd.Series(out.index.isin(ids), index=out.index))
 
     for col, tokens in dv["placeholders_to_nan"].items():            # R1.2
         s = out[col]
@@ -59,12 +70,25 @@ def apply_stage1(df, ctx):
                                "subtype": "stored as text"}, index=cols)
         out = ctx.registry.call("convert_feature_types", out, report)
 
+    for col, codes in dv["category_codes"].items():                  # R1.24
+        # A label without a number would stay text, and check_numbers_only stops the run.
+        out[col] = out[col].astype(object).map(lambda v: codes.get(str(v), v), na_action="ignore").infer_objects()
+    check_numbers_only(out, ctx, "step 1")                           # R1.26
+
     for col, values in dv["sentinels_to_nan"].items():               # R1.3 (after conversion)
         out[col] = out[col].mask(out[col].isin(values))
 
     for col, row_ids in dv["range_to_nan"].items():                  # R1.7
         out[col] = out[col].mask(pd.Series(out.index.isin(row_ids), index=out.index))
     return out
+
+
+def check_numbers_only(df, ctx, where):
+    """R1.26: no column a step uses may hold text."""
+    types = ctx.store.profile["base"]["types"]["columns"]
+    bad = text_columns(df, [c for c in df.columns if types[c]["role"] != "exclude"])
+    if bad:
+        raise StringDataError(f"text left after {where} in {bad} (R1.26): the pipeline works on numbers only")
 
 
 def apply_stage2(df, ctx):
@@ -82,13 +106,15 @@ def apply_stage2(df, ctx):
 
 
 def apply_stage3(df, ctx):
-    """R3.2 label fixes, R3.3 typo fixes, R3.4 your consolidation mapping, in that order."""
+    """R3.2 label fixes, R3.3 typo fixes, R3.4 your number -> number mapping, in that order. The first two
+    are empty since R1.24: text labels are numbers from step 1 on."""
     cc = ctx.store.planner["categorical_cleaning"]
     out = df
     for key, case_insensitive in (("label_fixes", False), ("typo_fixes", False), ("consolidation", True)):
         if cc[key]:
             out, _ = ctx.registry.call("CategoryConsolidation", out, cc[key],
                                        case_insensitive=case_insensitive)
+    check_numbers_only(out, ctx, "step 3")                            # R1.26
     return out
 
 

@@ -1,0 +1,434 @@
+Feature transformation Rule
+following file has been modifided to modify  feature transformation Rule
+	- `Rule.ipynb`, cell "Step 8 – Feature Transformation"
+	- `rules/thresholds.json`
+	- `rules/rules.json`  
+	- `rules/registry.json`  
+	- `planner.py`, `profiler.py`, `run_pipeline.py`
+Types of statistical transformations:
+	Power transformations Implemented Steps 3 to 6
+        Distribution transformations ( not implemented keep all todo)
+		Quantile Transformation	QuantileTransformer
+		Normal Score Transformation	scipy.stats.norm.ppf()
+		Rank Transformation	scipy.stats.rankdata()
+		Empirical CDF Transformation	scipy.stats.ecdf()
+		Gaussian Transformation	QuantileTransformer(output_distribution='normal')
+		Uniform Transformation	QuantileTransformer(output_distribution='uniform')
+	Categorical transformations (Encoding):
+		Already Implemented
+	Mathematical transformations (Not planned yet)
+		Transformation	Formula
+		Absolute	\(|x|\)
+		Exponential	\(e^x\)
+		Square		\(x^2\)
+		Cube		\(x^3\)
+		Polynomial	\(x^n\)
+		Interaction	\(x_1 \times x_2\)
+		Spline		Piecewise polynomial
+		Binning / Discretization	Continuous to intervals
+	Time-series transformations (Not planned yet)
+		Transformation			Purpose
+		First Differencing		Remove linear trend
+		Seasonal Differencing		Remove seasonal patterns
+		Lag Transformation		Create historical features
+		Rolling Mean			Smooth fluctuations
+		Rolling Standard Deviation	Measure volatility
+		Percentage Change		Measure relative changes
+		Log Returns			Financial time-series analysis
+	Target variable transformations
+		Transformation			Purpose
+		Log				Reduce positive skewness
+		Square Root			Reduce moderate positive skewness
+		Box-Cox				Optimize power parameter for positive values
+		Yeo-Johnson(TODO)		Power transformation supporting zero and negative values
+		Quantile(Not planned)		Map distribution to normal or uniform
+        Keep this sections, I will letter ask which method is implemented of nor or TODO categorery
+3. Transformation Log, Square Root, Reciprocal,box-cox Transformation Implementations rule
+   Mandatory rule, included variable for transformations must be continuous and numerical. NO categorical variable
+   1. Rule for box-cox 
+	1. box-cox API scipy boxcox()
+	2. Find the optimal lambda automatically
+	3. All regressor variable must be continuous and numerical 
+	4. Apply on target variable must be continuous and numerical
+   2. Apply box-cox llf
+	1. select lambda [-3 to +3] with steps 0.25, Possible lambda = [[-3.   -2.75 -2.5  -2.25 -2.   -1.75 -1.5  -1.25 -1.
+           -0.75 -0.5  -0.25  0.    0.25  0.5   0.75  1.    1.25  1.5   1.75  2.    2.25  2.5   2.75  3.  ]]
+	2. lambda parameters
+	   \lambda=1: No change in the distribution's shape.
+	   \lambda=0: Logarithmic transformation.
+	   \lambda=0.5: Square-root-type transformation.
+	   \lambda=-1: Reciprocal-type transformation.
+	3. Select the lambda producing the highest log-likelihood
+ 	4. All regressor variable must be continuous and numerical 
+	5. Apply on target variable must be continuous and numerical
+   3. Statistical validation
+	3.1 Statistical tests after Box-Cox transformation
+		A. Distribution validation
+        No. | Statistical Test / Metric  | Python API                 | Purpose                                        | Priority
+        ----+----------------------------+----------------------------+------------------------------------------------+------------
+        1   | Skewness                   | scipy.stats.skew()         | Measure distribution asymmetry                 | Mandatory
+        2   | Kurtosis                   | scipy.stats.kurtosis()     | Measure distribution tail characteristics      | Mandatory
+        3   | Shapiro-Wilk Test          | scipy.stats.shapiro()      | Test normality                                 | Recommended
+        4   | D'Agostino-Pearson K^2 Test| scipy.stats.normaltest()   | Test normality using skewness and kurtosis     | Recommended
+        5   | Anderson-Darling Test      | scipy.stats.anderson()     | Evaluate goodness of fit to normal distribution| Recommended
+        6   | Jarque-Bera Test           | scipy.stats.jarque_bera()  | Test normality based on skewness and kurtosis  | Recommended
+        2. Additional distribution comparison methods
+        No. | Method              | Python API           | Purpose
+        ----+---------------------+----------------------+-----------------------------
+        1   | Mean                | np.mean()            | Compare central tendency
+        2   | Median              | np.median()          | Compare central tendency
+        3   | Standard Deviation  | np.std()             | Compare dispersion
+        4   | Interquartile Range | scipy.stats.iqr()    | Compare distribution spread
+        5   | Minimum / Maximum   | np.min(), np.max()   | Compare data range
+   
+   4. Regression validation
+        4.1. Regression validation:
+        After transforming the selected regressors, refit the regression model and compare the following:
+        
+        Test / Metric        | Purpose                       | Desired result
+        ---------------------+-------------------------------+--------------------------------------------------------
+        Breusch-Pagan        | Heteroscedasticity            | No significant evidence
+        White Test           | Heteroscedasticity            | No significant evidence
+        Ramsey RESET         | Functional-form specification | No significant evidence of misspecification
+        VIF                  | Multicollinearity             | Acceptable VIF
+        Cook's Distance      | Influential observations      | No problematic influence
+        Durbin-Watson        | Residual autocorrelation      | Around 2, where applicable
+        Residual normality   | Residual distribution         | Approximately normal, especially for small-sample inference
+
+  5. Plots After Box-Cox Transformation:
+        A. Distribution Validation Plots
+            No. | Plot Name                | Purpose                                           | Before vs After Comparison                 | Expected Observation
+            ----+--------------------------+---------------------------------------------------+--------------------------------------------+------------------------------------------------------------
+            1   | Histogram + KDE Plot     | Evaluate distribution shape and skewness          | Original vs Box-Cox transformed regressor  | Reduced skewness and more symmetric distribution
+            2   | Q-Q Plot                 | Evaluate deviation from normal distribution       | Original vs Box-Cox transformed regressor  | Points closer to theoretical reference line
+            3   | Box Plot                 | Compare median, IQR and outliers                  | Original vs Box-Cox transformed regressor  | Better visibility of distribution spread and extreme values
+            4   | Skewness Comparison Plot | Evaluate improvement in distribution asymmetry    | Original vs transformed skewness           | Absolute skewness closer to 0
+            5   | Kurtosis Comparison Plot | Evaluate changes in tail heaviness                | Original vs transformed kurtosis           | Kurtosis closer to 3 (Pearson)
+       B. Regression Diagnostic Plots
+            Generate these after applying transformations and refitting the regression model.            
+            No. | Plot Name                | Purpose                                    | Expected Observation
+            ----+--------------------------+--------------------------------------------+-------------------------------------------
+            6   | Residuals vs Fitted Plot | Detect nonlinearity and heteroscedasticity | Random scatter around zero
+            7   | Scale-Location Plot      | Evaluate constant residual variance        | Approximately horizontal pattern
+            8   | Residual Q-Q Plot        | Evaluate residual normality                | Points approximately follow reference line
+            9   | Cook's Distance Plot     | Identify influential observations          | No excessively influential observations
+ 
+  6. Yeo-Johnson
+	TODO
+
+4. BOX-COX TRANSFORMATION — POSSIBLE DATASET COMBINATIONS
+
+1. BASIC RULES
+
+Transformation methods: A. Box-Cox: scipy.stats.boxcox() - Estimates the
+optimal lambda automatically when lmbda is not supplied. B. Box-Cox LLF
+grid search: - Evaluate candidate lambda values using
+scipy.stats.boxcox_llf(). - Candidate range: -3 to +3, step 0.25 (25
+candidate values). - Select the lambda with the highest
+log-likelihood. - Apply the selected lambda to the variable using the
+Box-Cox formula or scipy.stats.boxcox() with that lambda.
+
+For either method, select lambda independently for each eligible
+variable. Then combine all transformed columns into one dataset. Do NOT
+create a separate dataset for every lambda candidate or every regressor.
+
+Eligibility: - Regressors: continuous numerical variables with strictly
+positive values. - Target: continuous numerical variable with strictly
+positive values. - Box-Cox does not directly accept zero or negative
+values.
+
+2. DATASET COMBINATION DEFINITIONS
+
+B = Box-Cox method selected (0/1) L = Box-Cox LLF grid-search method
+selected (0/1) R = Transform continuous regressor variables (0/1) T =
+Transform continuous target variable (0/1)
+
+B and L are alternative methods. Valid configurations must not have B=1
+and L=1 simultaneously.
+
+For each selected method, lambda is chosen independently for each
+eligible column. All selected transformed columns are assembled into a
+single dataset.
+
+3. POSSIBLE DATASET VARIANTS
+
+When a transformation method is selected and both regressors and target
+are available for consideration, the complete set of transformation
+variants is:
+
+Dataset 1: Original regressors + Original target Dataset 2: Transformed
+regressors + Original target Dataset 3: Original regressors +
+Transformed target Dataset 4: Transformed regressors + Transformed
+target
+
+Therefore, if you want to evaluate every independent combination of
+regressor and target transformation, there are 4 dataset variants
+INCLUDING the original baseline, or 3 transformed variants excluding it.
+
+If your pipeline is designed to produce only the specific requested
+configuration (rather than every optional subset), it produces: - No
+variables selected for transformation: 1 original dataset. - Regressors
+selected only: 1 transformed dataset (+ original baseline if the
+baseline is retained). - Target selected only: 1 transformed dataset (+
+original baseline if the baseline is retained). - Regressors and target
+selected: 1 combined transformed dataset (+ original baseline if
+retained).
+
+4. METHOD / VARIABLE COMBINATION TABLE
+
+  No.   Box-Cox   Box-Cox LLF   Regressors   Target   Valid?   Output
+  ----- --------- ------------- ------------ -------- -------- ---------------------------------
+  1     0         0             0            0        Yes      Original dataset only
+  2     0         0             0            1        No       No transformation method
+  3     0         0             1            0        No       No transformation method
+  4     0         0             1            1        No       No transformation method
+  5     0         1             0            0        Yes      Original dataset only
+  6     0         1             0            1        Yes      Target-transformed dataset
+  7     0         1             1            0        Yes      Regressor-transformed dataset
+  8     0         1             1            1        Yes      Regressors + target transformed
+  9     1         0             0            0        Yes      Original dataset only
+  10    1         0             0            1        Yes      Target-transformed dataset
+  11    1         0             1            0        Yes      Regressor-transformed dataset
+  12    1         0             1            1        Yes      Regressors + target transformed
+  13    1         1             0            0        No       Invalid: select one method only
+  14    1         1             0            1        No       Invalid: select one method only
+  15    1         1             1            0        No       Invalid: select one method only
+  16    1         1             1            1        No       Invalid: select one method only
+
+NOTE: - Rows 2–4 are invalid because no transformation method is
+selected. - Rows 13–16 are invalid because Box-Cox and Box-Cox LLF are
+alternatives. - “Regressors = 1” means transform all eligible continuous
+regressors, each with its own selected lambda. - “Target = 1” means
+transform the continuous target with its own lambda. - The output column
+describes the requested transformed dataset; it does not count the
+original baseline unless explicitly stated.
+
+Note* 
+- Box-Cox LLF python script is already implemented "FeatureEngAgent/Transformations/Box-Cox/boxcox_llf.py". Update file Box-Cox LLF if any medications required to box cox llf
+- You need to create box-cox.py in directory FeatureEngAgent/Transformations/Box-Cox/ and write python script as per given instructions.
+- Access sections Types of statistical transformations
+- so many Method are not planned or in todo. Create directory at path FeatureEngAgent/Transformations/ with Method name also create <method name>.py file and mentions todo or not planned yet
+
+5. EXAMPLE: BOX-COX LLF
+
+Suppose the LLF grid search selects:
+
+X1: lambda = 0.75 X2: lambda = -1.00 X3: lambda = 2.00 X4: lambda = 0.50
+
+Apply each selected lambda to its corresponding column, then combine X1,
+X2, X3 and X4 into ONE regressor-transformed dataset.
+
+If the target is also transformed, select its lambda independently and
+apply it to the target column. This produces ONE dataset containing all
+transformed regressors and the transformed target.
+
+The number of lambda candidates (25) does not multiply the number of
+datasets when using independent maximum-LLF selection.
+
+6. RECOMMENDED PIPELINE RULE
+
+For each selected method: 1. Identify eligible continuous numerical
+regressors and target. 2. Check that every selected variable is strictly
+positive. 3. Estimate/select lambda independently for each variable. 4.
+Transform each selected variable using its own lambda. 5. Combine
+transformed columns into one dataset. 6. Store each variable’s lambda
+and transformation metadata. 7. Retain the original dataset as a
+baseline for model comparison.
+
+IMPORTANT: Estimate lambda and fit any preprocessing parameters using
+training data only. Apply the same fitted transformation parameters to
+validation and test data to avoid data leakage.
+
+5. update file rule
+following file has been modifided to modify  feature transformation Rule
+	- `Rule.ipynb`, cell "Step 8 – Feature Transformation"
+	- `rules/thresholds.json`
+	- `rules/rules.json`  
+	- `rules/registry.json`  
+	- `planner.py`, `profiler.py`, `run_pipeline.py`
+	1. In sections 3. Statistical validation, I have Implemented validations and corresponding method.
+	2. Write python script to validate Statistical validation
+	3. Create file TransformanmtionsStatisticalValidation.py in directory FeatureEngAgent/Transformations/
+	4. However statical validations for all kind of transformations buy currently this implemented for box-cox. Letter I will implement for other transformations
+	5.  In JSON variable create sections for Statistical validation & Save result into required json file i.e. Planner.json file and corresponding change into other files.
+	6. In JSON variable create sections for Regression validation (Sections 4 Regression validation
+	) given method. Regressions validations currently i am not implanted. This sections will required by Models agen when they Models agent validate their models. At timer I will access Planner json for 	Regression validation. At time required all method & purpose & expected result
+6. Rule for Plot validations
+  Rule for sections 5 Plots After Box-Cox Transformation:
+	- two type of plot given Distribution Validation Plots  & Regression Diagnostic Plots. At time only distributions plot is possible. Regression Diagnostic Plots required models. So Regression Diagnostic 	Plots will run by models agent when model validations task run
+	- Create TransformationsDistributionValidationPlots.py in directory FeatureEngAgent/Transformations/
+	- write python script for Distribution Validation Plots as given in table & save plot. Remember Models agent or LLM reviewer will required these plot letter. So motions information in Planner.json file. 	Modify all required scripter to update Planner json file. 
+7. Rule to update Planner Json file with possible combinations dataset:
+BOX-COX TRANSFORMATION — DATASET COMBINATIONS AND VALIDATION TABLE
+====================================================================
+
+A. CONFIGURATION TABLE
+----------------------
+B = scipy.stats.boxcox() with automatic lambda estimation
+L = scipy.stats.boxcox_llf() grid search for lambda
+R = transform all eligible continuous numerical regressors
+T = transform the eligible continuous numerical target
+
+B and L are alternative methods; do not enable both in one configuration.
+
+No.  B  L  R  T  Valid?  Dataset output
+---  -  -  -  -  ------  -----------------------------------------------
+1    0  0  0  0  Yes     Original dataset only
+2    0  0  0  1  No      No transformation method selected
+3    0  0  1  0  No      No transformation method selected
+4    0  0  1  1  No      No transformation method selected
+5    0  1  0  0  Yes     Original dataset only
+6    0  1  0  1  Yes     Target-transformed dataset
+7    0  1  1  0  Yes     Regressor-transformed dataset
+8    0  1  1  1  Yes     Regressors + target transformed
+9    1  0  0  0  Yes     Original dataset only
+10   1  0  0  1  Yes     Target-transformed dataset
+11   1  0  1  0  Yes     Regressor-transformed dataset
+12   1  0  1  1  Yes     Regressors + target transformed
+13   1  1  0  0  No      Select only one method
+14   1  1  0  1  No      Select only one method
+15   1  1  1  0  No      Select only one method
+16   1  1  1  1  No      Select only one method
+
+Dataset count:
+- Each selected method/configuration creates ONE transformed dataset.
+- Each selected variable independently receives its own lambda.
+- Do not multiply dataset count by the number of variables or lambda candidates.
+- Retain the original dataset as a baseline.
+- If generating every optional subset, there are four variants including
+  baseline: (1) original X + original y; (2) transformed X + original y;
+  (3) original X + transformed y; (4) transformed X + transformed y.
+  This is a four-variant experiment, not one single R/T configuration.
+
+B. REQUIRED VARIABLE-LEVEL VALIDATION COLUMNS
+---------------------------------------------
+Store one record per dataset version and variable.
+
+IDENTIFICATION / TRANSFORMATION METADATA
+  dataset_id
+  dataset_variant
+  variable_name
+  variable_role (regressor / target)
+  transformation_method (none / boxcox / boxcox_llf)
+  transformation_applied (true / false)
+  lambda_value (final selected lambda)
+  lambda_search_min
+  lambda_search_max
+  lambda_search_step
+  max_llf (maximum LLF; applicable to boxcox_llf grid search;
+           otherwise N/A)
+  transformation_status (success / skipped / failed)
+  skip_or_failure_reason
+
+DISTRIBUTION STATISTICS — BEFORE AND AFTER
+  skewness_before, skewness_after
+  kurtosis_before, kurtosis_after
+  mean_before, mean_after
+  std_before, std_after
+  variance_before, variance_after
+  iqr_before, iqr_after
+  minimum_before, minimum_after
+  maximum_before, maximum_after
+
+NORMALITY TESTS — BEFORE AND AFTER
+For tests with statistic and p-value, store both.
+
+  shapiro_wilk_statistic_before
+  shapiro_wilk_pvalue_before
+  shapiro_wilk_statistic_after
+  shapiro_wilk_pvalue_after
+
+  dagostino_k2_statistic_before
+  dagostino_k2_pvalue_before
+  dagostino_k2_statistic_after
+  dagostino_k2_pvalue_after
+
+  anderson_darling_statistic_before
+  anderson_darling_critical_values_before
+  anderson_darling_significance_levels_before
+  anderson_darling_statistic_after
+  anderson_darling_critical_values_after
+  anderson_darling_significance_levels_after
+
+  jarque_bera_statistic_before
+  jarque_bera_pvalue_before
+  jarque_bera_statistic_after
+  jarque_bera_pvalue_after
+
+VALIDATION SUMMARY
+  absolute_skewness_reduced (true / false)
+  kurtosis_distance_to_3_reduced (true / false; Pearson kurtosis)
+  normality_test_summary_before
+  normality_test_summary_after
+  distribution_validation_result (improved / not_improved / inconclusive)
+  validation_notes
+
+C. COLUMN SUMMARY
+-----------------
+No.  Metric / Test          Before column          After column
+---  ---------------------  ---------------------  ---------------------
+1    Skewness               skewness_before        skewness_after
+2    Kurtosis               kurtosis_before        kurtosis_after
+3    Mean                   mean_before            mean_after
+4    Standard deviation     std_before             std_after
+5    Variance               variance_before        variance_after
+6    Shapiro-Wilk statistic shapiro_wilk_statistic_before / after
+7    Shapiro-Wilk p-value   shapiro_wilk_pvalue_before / after
+8    D'Agostino K2 statistic dagostino_k2_statistic_before / after
+9    D'Agostino K2 p-value  dagostino_k2_pvalue_before / after
+10   Anderson-Darling       statistic, critical values and significance
+                            levels before / after
+11   Jarque-Bera statistic  jarque_bera_statistic_before / after
+12   Jarque-Bera p-value    jarque_bera_pvalue_before / after
+13   IQR                    iqr_before             iqr_after
+14   Minimum                minimum_before         minimum_after
+15   Maximum                maximum_before         maximum_after
+16   Lambda                 lambda_value (final value per variable)
+17   Maximum LLF            max_llf (Box-Cox LLF grid-search only)
+
+D. LAMBDA SELECTION
+-------------------
+1. scipy.stats.boxcox():
+   - Estimate optimal lambda automatically for each variable.
+   - Save the final lambda returned by the API.
+
+2. scipy.stats.boxcox_llf():
+   - Candidate range: -3.00 to +3.00, step 0.25 (25 candidates).
+   - Evaluate LLF for every candidate separately for each variable.
+   - Select and save the lambda with maximum LLF.
+   - Save the corresponding max_llf.
+   - Apply that lambda to the corresponding variable.
+
+Example:
+  X1 lambda=0.75
+  X2 lambda=-1.00
+  X3 lambda=2.00
+  X4 lambda=0.50
+
+All four transformed columns together form ONE transformed dataset.
+
+E. IMPLEMENTATION NOTES
+-----------------------
+- Box-Cox requires strictly positive values. Check every selected column.
+  Do not silently shift zero/negative values; if shifting is supported,
+  record the shift and apply it consistently.
+- Keep the kurtosis convention consistent. Pearson kurtosis has reference
+  value 3. scipy.stats.kurtosis() defaults to Fisher excess kurtosis
+  (reference value 0); use fisher=False for Pearson kurtosis.
+- Shapiro-Wilk, D'Agostino-Pearson, Anderson-Darling and Jarque-Bera test
+  normality. p > 0.05 means fail to reject normality, not proof of normality.
+- scipy.stats.anderson() reports a statistic and critical values /
+  significance levels, not a standard p-value.
+- D'Agostino-Pearson requires a sufficiently large sample (at least 8).
+  Interpret all normality tests with sample size in mind.
+- Normality of individual regressors is not an OLS assumption. Treat these
+  tests as distribution diagnostics, not mandatory regression criteria.
+- Mean, standard deviation, variance, IQR, minimum and maximum are
+  descriptive statistics, not pass/fail tests.
+- Estimate lambda (and any shift) on training data only. Apply the same
+  fitted parameters to validation/test data to prevent data leakage.
+- Retain original data and transformation metadata for reproducibility.
+
+END OF SPECIFICATION
+	
+	 

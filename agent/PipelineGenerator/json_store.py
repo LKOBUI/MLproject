@@ -17,20 +17,34 @@ import datetime
 import json
 import math
 import os
+import re
+import shutil
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-# The sections each stage owns. Phases 2 and 3 add stages 6-11:
-#   6 -> profile schemas[M].imputation, planner missing_treatment;  7 -> encoding;  8 -> transformation; ...
+# The sections each stage owns. Step 6 options (planner missing_treatment) are planned right
+# after stage 4, so a rerun from stage 4 rewrites them too. Steps 7 (encoding), 8
+# (transformation) 9 (outliers on X) and
+# 10 (multicollinearity) run at the end of stage 5. Later phases add
+#   6 -> profile schemas[M].imputation; ...
 STAGE_SECTIONS = {
     1: [("profile", "base.types"), ("planner", "data_validation")],
     2: [("profile", "base.duplicates"), ("planner", "duplicates")],
     3: [("profile", "base.categories"), ("planner", "categorical_cleaning")],
-    4: [("profile", "base.missing")],
-    5: [("planner", "split")],
+    4: [("profile", "base.missing"), ("planner", "missing_treatment")],
+    5: [("planner", "split"), ("planner", "encoding"), ("planner", "transformation"),
+        ("profile", "base.encoding"), ("profile", "base.outliers_X"), ("planner", "outlier_detection"),
+        ("planner", "residual_analysis"),
+        ("profile", "base.multicollinearity"), ("planner", "multicollinearity"),
+        ("planner", "dimensionality_reduction")],
 }
+
+
+# Files and folders a stage writes next to the JSON files; removed with the stage's sections (G14).
+STAGE_FILES = {5: ["split_info.pkl", "PipelineSchemas.json"]}   # PipelineSchemas.json: from every stage
+STAGE_DIRS = {5: ["plots/step8", "plots/step10"]}
 
 
 def to_jsonable(obj):
@@ -61,11 +75,22 @@ def load_json(path):
     return json.loads(path.read_text()) if path.exists() else None
 
 
+# A list of numbers that indent=2 spread over many lines (e.g. row_ids). Line breaks never occur
+# inside a JSON string, so only real arrays match.
+_NUMBER_LIST = re.compile(r"\[\n\s*(-?\d[\d.eE+-]*(?:,\n\s*-?\d[\d.eE+-]*)*)\n\s*\]")
+
+
+def _compact_number_lists(text):
+    return _NUMBER_LIST.sub(lambda m: "[" + ", ".join(v.strip() for v in m.group(1).split(",")) + "]", text)
+
+
 def save_json(path, data):
-    """Write through a temporary file, so a crash never leaves half a file."""
+    """Write through a temporary file, so a crash never leaves half a file. Lists of numbers
+    (row_ids) are written on one line."""
     path = Path(path)
     tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text(json.dumps(to_jsonable(data), indent=2, ensure_ascii=False, allow_nan=False))
+    text = json.dumps(to_jsonable(data), indent=2, ensure_ascii=False, allow_nan=False)
+    tmp.write_text(_compact_number_lists(text))
     os.replace(tmp, path)
 
 
@@ -110,12 +135,23 @@ class JsonStore:
                 return
         node.pop(parts[-1], None)
 
-    def clear_from_stage(self, stage):
-        """G14: remove the sections of this stage and of every later stage."""
+    def clear_from_stage(self, stage, files=True):
+        """G14: remove the sections of this stage and of every later stage. files=False: only in memory,
+        so a run that may still stop (R1.18) leaves output/<name>/ as it was."""
         for s, sections in STAGE_SECTIONS.items():
             if s >= stage:
                 for file, path in sections:
                     self._delete(file, path)
+        if not files:
+            return
+        for s, names in STAGE_FILES.items():
+            if s >= stage:
+                for name in names:
+                    (self.dir / name).unlink(missing_ok=True)
+        for s, names in STAGE_DIRS.items():
+            if s >= stage:
+                for name in names:
+                    shutil.rmtree(self.dir / name, ignore_errors=True)
 
     def save(self):
         save_json(self.profile_path, self.profile)

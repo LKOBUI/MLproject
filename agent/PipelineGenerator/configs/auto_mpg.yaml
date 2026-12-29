@@ -18,7 +18,9 @@ exclude_columns: []         # R1.9   columns you exclude (IDs, columns that leak
 keep_columns: []            # R1.9   columns R1.9 would exclude but you keep
 duplicate_key_columns: []   # R2.4   key columns, if the data has an ID or key
 conflict_strategy: most_complete    # R2.4   most_complete | latest | earliest | most_frequent | combine
-valid_categories: {}        # R3.3   {column: [correct spellings]}; switches R3.3 to the valid-list mode
-category_mappings: {}       # R3.4   {column: {old: new}}
+valid_categories: {}        # R3.3   {column: [correct spellings]}; not used any more: text labels become numbers in step 1 (R1.24)
+category_mappings: {origin: {1: usa, 2: europe, 3: japan}}       # R1.25  {number: text} = labels for you only, the data keeps the numbers. Text column: {text: number}, REQUIRED (R1.24)
 mnar_suspected: {}          # R4.7   {column: true/false}, from your domain knowledge
 placeholder_tokens: null    # R1.2   null = the tool's default list ("?", "n/a", "unknown", ...)
+categorical_columns: [cylinders, origin]         # R1.18  REQUIRED: [your categorical regressors], or [] for none. null -> error. UVR >= 0.2 -> warning
+categorical_high_uvr_confirmed: [] # R1.18  your categorical variables with UVR >= 0.2 that you confirm (no warning)

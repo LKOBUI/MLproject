@@ -1,0 +1,1139 @@
+{
+  "dataset": {
+    "name": "titanic",
+    "path": "ml_datasets/03_mixed_classification/titanic.csv",
+    "target": "Survived",
+    "n_rows": 891,
+    "n_columns": 12
+  },
+  "base": {
+    "types": {
+      "n_rows": 891,
+      "n_columns": 12,
+      "target": "Survived",
+      "target_type": "binary",
+      "has_time_order": false,
+      "time_columns": [],
+      "invalid_data": {
+        "definition": "nan = NaN when read; invalid = empty, placeholder token, only special characters, or not a number in a numeric column (R1.21)",
+        "n_nan_cells": 0,
+        "n_invalid_cells": 866,
+        "columns": {
+          "Age": {
+            "nan": 0,
+            "invalid": 177,
+            "values": {
+              "(empty)": "177 empty"
+            }
+          },
+          "Cabin": {
+            "nan": 0,
+            "invalid": 687,
+            "values": {
+              "(empty)": "687 empty"
+            }
+          },
+          "Embarked": {
+            "nan": 0,
+            "invalid": 2,
+            "values": {
+              "(empty)": "2 empty"
+            }
+          }
+        },
+        "n_rows": 708,
+        "row_ids": [0, 2, 4, 5, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 24, 25, 26, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 53, 55, 56, 57, 58, 59, 60, 61, 63, 64, 65, 67, 68, 69, 70, 71, 72, 73, 74, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 89, 90, 91, 93, 94, 95, 98, 99, 100, 101, 103, 104, 105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 119, 120, 121, 122, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 138, 140, 141, 142, 143, 144, 145, 146, 147, 149, 150, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 171, 172, 173, 175, 176, 178, 179, 180, 181, 182, 184, 185, 186, 187, 188, 189, 190, 191, 192, 196, 197, 198, 199, 200, 201, 202, 203, 204, 206, 207, 208, 210, 211, 212, 213, 214, 216, 217, 219, 220, 221, 222, 223, 225, 226, 227, 228, 229, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 246, 247, 249, 250, 253, 254, 255, 256, 258, 259, 260, 261, 264, 265, 266, 267, 270, 271, 272, 274, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 293, 294, 295, 296, 298, 300, 301, 302, 303, 304, 306, 308, 312, 313, 314, 315, 316, 317, 320, 321, 322, 323, 324, 326, 328, 330, 333, 334, 335, 338, 342, 343, 344, 346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 357, 358, 359, 360, 361, 362, 363, 364, 365, 367, 368, 371, 372, 373, 374, 375, 376, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 391, 392, 395, 396, 397, 398, 399, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 431, 432, 433, 436, 437, 439, 440, 441, 442, 443, 444, 446, 447, 448, 450, 451, 454, 455, 457, 458, 459, 461, 463, 464, 465, 466, 467, 468, 469, 470, 471, 472, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 485, 488, 489, 490, 491, 493, 494, 495, 497, 499, 500, 501, 502, 503, 506, 507, 508, 509, 510, 511, 513, 514, 517, 518, 519, 521, 522, 524, 525, 526, 527, 528, 529, 530, 531, 532, 533, 534, 535, 537, 538, 541, 542, 543, 545, 546, 547, 548, 549, 551, 552, 553, 554, 555, 557, 559, 560, 561, 562, 563, 564, 565, 566, 567, 568, 569, 570, 573, 574, 575, 576, 578, 579, 580, 582, 584, 586, 588, 589, 590, 592, 593, 594, 595, 596, 597, 598, 600, 601, 602, 603, 604, 605, 606, 607, 608, 610, 611, 612, 613, 614, 615, 616, 617, 619, 620, 622, 623, 624, 626, 628, 629, 631, 633, 634, 635, 636, 637, 638, 639, 640, 642, 643, 644, 646, 648, 649, 650, 651, 652, 653, 654, 655, 656, 657, 658, 660, 661, 663, 664, 665, 666, 667, 668, 669, 670, 672, 673, 674, 675, 676, 677, 678, 680, 682, 683, 684, 685, 686, 687, 688, 691, 692, 693, 694, 695, 696, 697, 702, 703, 704, 705, 706, 708, 709, 711, 713, 714, 718, 719, 720, 721, 722, 723, 725, 726, 727, 728, 729, 731, 732, 733, 734, 735, 736, 738, 739, 740, 743, 744, 746, 747, 749, 750, 752, 753, 754, 755, 756, 757, 758, 760, 761, 762, 764, 766, 767, 768, 769, 770, 771, 773, 774, 775, 776, 777, 778, 780, 783, 784, 785, 786, 787, 788, 790, 791, 792, 793, 794, 795, 797, 798, 799, 800, 801, 803, 804, 805, 807, 808, 810, 811, 812, 813, 814, 815, 816, 817, 818, 819, 821, 822, 824, 825, 826, 827, 828, 829, 830, 831, 832, 833, 834, 836, 837, 838, 839, 840, 841, 842, 843, 844, 845, 846, 847, 848, 849, 850, 851, 852, 854, 855, 856, 858, 859, 860, 861, 863, 864, 865, 866, 868, 869, 870, 873, 874, 875, 876, 877, 878, 880, 881, 882, 883, 884, 885, 886, 888, 890]
+      },
+      "columns": {
+        "PassengerId": {
+          "dtype": "int64",
+          "feature_type": "Numerical",
+          "subtype": "discrete",
+          "type_reason": "int64 dtype, 891 unique values",
+          "n_unique": 891,
+          "n_non_missing": 891,
+          "unique_ratio": 1.0,
+          "is_text": false,
+          "numeric_parse_ratio": 0.0,
+          "datetime_parse_ratio": 0.0,
+          "kind_of_column": "numeric",
+          "nan_total": 0,
+          "nan_row_ids": [],
+          "invalid_total": 0,
+          "invalid_row_ids": [],
+          "invalid_values": {},
+          "placeholder_counts": {},
+          "placeholder_total": 0,
+          "placeholder_tokens_found": [],
+          "sentinel_counts": {},
+          "sentinel_total": 0,
+          "sentinel_row_ids": [],
+          "out_of_range_row_ids": [],
+          "is_target": false,
+          "is_ordered_category": false,
+          "config_ordinal": false,
+          "config_role": "exclude",
+          "role": "exclude",
+          "rule_type": "continuous",
+          "mixed_type": false,
+          "exclude_reason": "excluded in the config (R1.9, your confirmation)",
+          "uvr_band": null,
+          "uvr_message": null,
+          "categorical_source": null
+        },
+        "Survived": {
+          "dtype": "int64",
+          "feature_type": "Boolean",
+          "subtype": "binary",
+          "type_reason": "two values from yes/no vocabulary",
+          "n_unique": 2,
+          "n_non_missing": 891,
+          "unique_ratio": 0.0022,
+          "is_text": false,
+          "numeric_parse_ratio": 0.0,
+          "datetime_parse_ratio": 0.0,
+          "kind_of_column": "numeric",
+          "nan_total": 0,
+          "nan_row_ids": [],
+          "invalid_total": 0,
+          "invalid_row_ids": [],
+          "invalid_values": {},
+          "placeholder_counts": {},
+          "placeholder_total": 0,
+          "placeholder_tokens_found": [],
+          "sentinel_counts": {},
+          "sentinel_total": 0,
+          "sentinel_row_ids": [],
+          "out_of_range_row_ids": [],
+          "is_target": true,
+          "is_ordered_category": false,
+          "config_ordinal": false,
+          "config_role": "auto",
+          "role": "target",
+          "rule_type": "boolean",
+          "mixed_type": false,
+          "exclude_reason": null,
+          "uvr_band": null,
+          "uvr_message": null,
+          "categorical_source": null
+        },
+        "Pclass": {
+          "dtype": "int64",
+          "feature_type": "Categorical",
+          "subtype": "numeric-coded",
+          "type_reason": "integer with only 3 unique values (0.3% of rows)",
+          "n_unique": 3,
+          "n_non_missing": 891,
+          "unique_ratio": 0.0034,
+          "is_text": false,
+          "numeric_parse_ratio": 0.0,
+          "datetime_parse_ratio": 0.0,
+          "kind_of_column": "numeric",
+          "nan_total": 0,
+          "nan_row_ids": [],
+          "invalid_total": 0,
+          "invalid_row_ids": [],
+          "invalid_values": {},
+          "placeholder_counts": {},
+          "placeholder_total": 0,
+          "placeholder_tokens_found": [],
+          "sentinel_counts": {},
+          "sentinel_total": 0,
+          "sentinel_row_ids": [],
+          "out_of_range_row_ids": [],
+          "is_target": false,
+          "is_ordered_category": false,
+          "config_ordinal": false,
+          "config_role": "auto",
+          "role": "regressor",
+          "rule_type": "nominal",
+          "mixed_type": false,
+          "exclude_reason": null,
+          "uvr_band": "Very low UVR",
+          "uvr_message": "Higher categorical likelihood",
+          "categorical_source": null
+        },
+        "Name": {
+          "dtype": "str",
+          "feature_type": "Text",
+          "subtype": "free text",
+          "type_reason": "avg 4.1 words / 27 chars, 100% unique",
+          "n_unique": 891,
+          "n_non_missing": 891,
+          "unique_ratio": 1.0,
+          "is_text": true,
+          "numeric_parse_ratio": 0.0,
+          "datetime_parse_ratio": 0.0,
+          "kind_of_column": "categorical",
+          "nan_total": 0,
+          "nan_row_ids": [],
+          "invalid_total": 0,
+          "invalid_row_ids": [],
+          "invalid_values": {},
+          "placeholder_counts": {},
+          "placeholder_total": 0,
+          "placeholder_tokens_found": [],
+          "sentinel_counts": {},
+          "sentinel_total": 0,
+          "sentinel_row_ids": [],
+          "out_of_range_row_ids": [],
+          "is_target": false,
+          "is_ordered_category": false,
+          "config_ordinal": false,
+          "config_role": "auto",
+          "role": "exclude",
+          "rule_type": null,
+          "mixed_type": false,
+          "exclude_reason": "identifier or free text (R1.9); keep it with keep_columns in the config",
+          "uvr_band": null,
+          "uvr_message": null,
+          "categorical_source": null
+        },
+        "Sex": {
+          "dtype": "str",
+          "feature_type": "Categorical",
+          "subtype": "nominal",
+          "type_reason": "2 unique labels",
+          "n_unique": 2,
+          "n_non_missing": 891,
+          "unique_ratio": 0.0022,
+          "is_text": true,
+          "numeric_parse_ratio": 0.0,
+          "datetime_parse_ratio": 0.0,
+          "kind_of_column": "categorical",
+          "nan_total": 0,
+          "nan_row_ids": [],
+          "invalid_total": 0,
+          "invalid_row_ids": [],
+          "invalid_values": {},
+          "placeholder_counts": {},
+          "placeholder_total": 0,
+          "placeholder_tokens_found": [],
+          "sentinel_counts": {},
+          "sentinel_total": 0,
+          "sentinel_row_ids": [],
+          "out_of_range_row_ids": [],
+          "is_target": false,
+          "is_ordered_category": false,
+          "config_ordinal": false,
+          "config_role": "auto",
+          "role": "regressor",
+          "rule_type": "nominal",
+          "mixed_type": false,
+          "exclude_reason": null,
+          "uvr_band": "Very low UVR",
+          "uvr_message": "Higher categorical likelihood",
+          "categorical_source": null
+        },
+        "Age": {
+          "dtype": "str",
+          "feature_type": "Numerical",
+          "subtype": "stored as text",
+          "type_reason": "100% of values parse as numbers",
+          "n_unique": 88,
+          "n_non_missing": 714,
+          "unique_ratio": 0.0988,
+          "is_text": true,
+          "numeric_parse_ratio": 1.0,
+          "datetime_parse_ratio": 0.0,
+          "kind_of_column": "numeric",
+          "nan_total": 0,
+          "nan_row_ids": [],
+          "invalid_total": 177,
+          "invalid_row_ids": [5, 17, 19, 26, 28, 29, 31, 32, 36, 42, 45, 46, 47, 48, 55, 64, 65, 76, 77, 82, 87, 95, 101, 107, 109, 121, 126, 128, 140, 154, 158, 159, 166, 168, 176, 180, 181, 185, 186, 196, 198, 201, 214, 223, 229, 235, 240, 241, 250, 256, 260, 264, 270, 274, 277, 284, 295, 298, 300, 301, 303, 304, 306, 324, 330, 334, 335, 347, 351, 354, 358, 359, 364, 367, 368, 375, 384, 388, 409, 410, 411, 413, 415, 420, 425, 428, 431, 444, 451, 454, 457, 459, 464, 466, 468, 470, 475, 481, 485, 490, 495, 497, 502, 507, 511, 517, 522, 524, 527, 531, 533, 538, 547, 552, 557, 560, 563, 564, 568, 573, 578, 584, 589, 593, 596, 598, 601, 602, 611, 612, 613, 629, 633, 639, 643, 648, 650, 653, 656, 667, 669, 674, 680, 692, 697, 709, 711, 718, 727, 732, 738, 739, 740, 760, 766, 768, 773, 776, 778, 783, 790, 792, 793, 815, 825, 826, 828, 832, 837, 839, 846, 849, 859, 863, 868, 878, 888],
+          "invalid_values": {
+            "(empty)": {
+              "kind": "empty",
+              "count": 177,
+              "row_ids": [5, 17, 19, 26, 28, 29, 31, 32, 36, 42, 45, 46, 47, 48, 55, 64, 65, 76, 77, 82, 87, 95, 101, 107, 109, 121, 126, 128, 140, 154, 158, 159, 166, 168, 176, 180, 181, 185, 186, 196, 198, 201, 214, 223, 229, 235, 240, 241, 250, 256, 260, 264, 270, 274, 277, 284, 295, 298, 300, 301, 303, 304, 306, 324, 330, 334, 335, 347, 351, 354, 358, 359, 364, 367, 368, 375, 384, 388, 409, 410, 411, 413, 415, 420, 425, 428, 431, 444, 451, 454, 457, 459, 464, 466, 468, 470, 475, 481, 485, 490, 495, 497, 502, 507, 511, 517, 522, 524, 527, 531, 533, 538, 547, 552, 557, 560, 563, 564, 568, 573, 578, 584, 589, 593, 596, 598, 601, 602, 611, 612, 613, 629, 633, 639, 643, 648, 650, 653, 656, 667, 669, 674, 680, 692, 697, 709, 711, 718, 727, 732, 738, 739, 740, 760, 766, 768, 773, 776, 778, 783, 790, 792, 793, 815, 825, 826, 828, 832, 837, 839, 846, 849, 859, 863, 868, 878, 888]
+            }
+          },
+          "placeholder_counts": {},
+          "placeholder_total": 0,
+          "placeholder_tokens_found": [],
+          "sentinel_counts": {},
+          "sentinel_total": 0,
+          "sentinel_row_ids": [],
+          "out_of_range_row_ids": [],
+          "is_target": false,
+          "is_ordered_category": false,
+          "config_ordinal": false,
+          "config_role": "auto",
+          "role": "regressor",
+          "rule_type": "continuous",
+          "mixed_type": false,
+          "exclude_reason": null,
+          "uvr_band": "Moderate UVR",
+          "uvr_message": "Ambiguous",
+          "categorical_source": null
+        },
+        "SibSp": {
+          "dtype": "int64",
+          "feature_type": "Categorical",
+          "subtype": "numeric-coded",
+          "type_reason": "integer with only 7 unique values (0.8% of rows)",
+          "n_unique": 7,
+          "n_non_missing": 891,
+          "unique_ratio": 0.0079,
+          "is_text": false,
+          "numeric_parse_ratio": 0.0,
+          "datetime_parse_ratio": 0.0,
+          "kind_of_column": "numeric",
+          "nan_total": 0,
+          "nan_row_ids": [],
+          "invalid_total": 0,
+          "invalid_row_ids": [],
+          "invalid_values": {},
+          "placeholder_counts": {},
+          "placeholder_total": 0,
+          "placeholder_tokens_found": [],
+          "sentinel_counts": {},
+          "sentinel_total": 0,
+          "sentinel_row_ids": [],
+          "out_of_range_row_ids": [],
+          "is_target": false,
+          "is_ordered_category": false,
+          "config_ordinal": false,
+          "config_role": "auto",
+          "role": "regressor",
+          "rule_type": "nominal",
+          "mixed_type": false,
+          "exclude_reason": null,
+          "uvr_band": "Very low UVR",
+          "uvr_message": "Higher categorical likelihood",
+          "categorical_source": null
+        },
+        "Parch": {
+          "dtype": "int64",
+          "feature_type": "Categorical",
+          "subtype": "numeric-coded",
+          "type_reason": "integer with only 7 unique values (0.8% of rows)",
+          "n_unique": 7,
+          "n_non_missing": 891,
+          "unique_ratio": 0.0079,
+          "is_text": false,
+          "numeric_parse_ratio": 0.0,
+          "datetime_parse_ratio": 0.0,
+          "kind_of_column": "numeric",
+          "nan_total": 0,
+          "nan_row_ids": [],
+          "invalid_total": 0,
+          "invalid_row_ids": [],
+          "invalid_values": {},
+          "placeholder_counts": {},
+          "placeholder_total": 0,
+          "placeholder_tokens_found": [],
+          "sentinel_counts": {},
+          "sentinel_total": 0,
+          "sentinel_row_ids": [],
+          "out_of_range_row_ids": [],
+          "is_target": false,
+          "is_ordered_category": false,
+          "config_ordinal": false,
+          "config_role": "auto",
+          "role": "regressor",
+          "rule_type": "nominal",
+          "mixed_type": false,
+          "exclude_reason": null,
+          "uvr_band": "Very low UVR",
+          "uvr_message": "Higher categorical likelihood",
+          "categorical_source": null
+        },
+        "Ticket": {
+          "dtype": "str",
+          "feature_type": "Categorical",
+          "subtype": "high cardinality",
+          "type_reason": "681 unique labels",
+          "n_unique": 681,
+          "n_non_missing": 891,
+          "unique_ratio": 0.7643,
+          "is_text": true,
+          "numeric_parse_ratio": 0.744,
+          "datetime_parse_ratio": 0.0,
+          "kind_of_column": "categorical",
+          "nan_total": 0,
+          "nan_row_ids": [],
+          "invalid_total": 0,
+          "invalid_row_ids": [],
+          "invalid_values": {},
+          "placeholder_counts": {},
+          "placeholder_total": 0,
+          "placeholder_tokens_found": [],
+          "sentinel_counts": {},
+          "sentinel_total": 0,
+          "sentinel_row_ids": [],
+          "out_of_range_row_ids": [],
+          "is_target": false,
+          "is_ordered_category": false,
+          "config_ordinal": false,
+          "config_role": "auto",
+          "role": "exclude",
+          "rule_type": "nominal",
+          "mixed_type": true,
+          "exclude_reason": "identifier or free text (R1.9); keep it with keep_columns in the config",
+          "uvr_band": null,
+          "uvr_message": null,
+          "categorical_source": null
+        },
+        "Fare": {
+          "dtype": "float64",
+          "feature_type": "Numerical",
+          "subtype": "continuous",
+          "type_reason": "float64 dtype, 248 unique values",
+          "n_unique": 248,
+          "n_non_missing": 891,
+          "unique_ratio": 0.2783,
+          "is_text": false,
+          "numeric_parse_ratio": 0.0,
+          "datetime_parse_ratio": 0.0,
+          "kind_of_column": "numeric",
+          "nan_total": 0,
+          "nan_row_ids": [],
+          "invalid_total": 0,
+          "invalid_row_ids": [],
+          "invalid_values": {},
+          "placeholder_counts": {},
+          "placeholder_total": 0,
+          "placeholder_tokens_found": [],
+          "sentinel_counts": {},
+          "sentinel_total": 0,
+          "sentinel_row_ids": [],
+          "out_of_range_row_ids": [],
+          "is_target": false,
+          "is_ordered_category": false,
+          "config_ordinal": false,
+          "config_role": "auto",
+          "role": "regressor",
+          "rule_type": "continuous",
+          "mixed_type": false,
+          "exclude_reason": null,
+          "uvr_band": "Moderate UVR",
+          "uvr_message": "Ambiguous",
+          "categorical_source": null
+        },
+        "Cabin": {
+          "dtype": "str",
+          "feature_type": "Categorical",
+          "subtype": "high cardinality",
+          "type_reason": "147 unique labels",
+          "n_unique": 147,
+          "n_non_missing": 204,
+          "unique_ratio": 0.165,
+          "is_text": true,
+          "numeric_parse_ratio": 0.0,
+          "datetime_parse_ratio": 0.0,
+          "kind_of_column": "categorical",
+          "nan_total": 0,
+          "nan_row_ids": [],
+          "invalid_total": 687,
+          "invalid_row_ids": [0, 2, 4, 5, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 24, 25, 26, 28, 29, 30, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 53, 56, 57, 58, 59, 60, 63, 64, 65, 67, 68, 69, 70, 71, 72, 73, 74, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 89, 90, 91, 93, 94, 95, 98, 99, 100, 101, 103, 104, 105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 119, 120, 121, 122, 125, 126, 127, 129, 130, 131, 132, 133, 134, 135, 138, 140, 141, 142, 143, 144, 145, 146, 147, 149, 150, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 167, 168, 169, 171, 172, 173, 175, 176, 178, 179, 180, 181, 182, 184, 186, 187, 188, 189, 190, 191, 192, 196, 197, 198, 199, 200, 201, 202, 203, 204, 206, 207, 208, 210, 211, 212, 213, 214, 216, 217, 219, 220, 221, 222, 223, 225, 226, 227, 228, 229, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 246, 247, 249, 250, 253, 254, 255, 256, 258, 259, 260, 261, 264, 265, 266, 267, 270, 271, 272, 274, 276, 277, 278, 279, 280, 281, 282, 283, 285, 286, 287, 288, 289, 290, 293, 294, 295, 296, 300, 301, 302, 304, 306, 308, 312, 313, 314, 315, 316, 317, 320, 321, 322, 323, 324, 326, 328, 330, 333, 334, 335, 338, 342, 343, 344, 346, 347, 348, 349, 350, 352, 353, 354, 355, 357, 358, 359, 360, 361, 362, 363, 364, 365, 367, 368, 371, 372, 373, 374, 375, 376, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 391, 392, 395, 396, 397, 398, 399, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 431, 432, 433, 436, 437, 439, 440, 441, 442, 443, 444, 446, 447, 448, 450, 451, 454, 455, 458, 459, 461, 463, 464, 465, 466, 467, 468, 469, 470, 471, 472, 474, 476, 477, 478, 479, 480, 481, 482, 483, 485, 488, 489, 490, 491, 493, 494, 495, 497, 499, 500, 501, 502, 503, 506, 507, 508, 509, 510, 511, 513, 514, 517, 518, 519, 521, 522, 524, 525, 526, 528, 529, 530, 531, 532, 533, 534, 535, 537, 538, 541, 542, 543, 545, 546, 547, 548, 549, 551, 552, 553, 554, 555, 557, 559, 560, 561, 562, 563, 564, 565, 566, 567, 568, 569, 570, 573, 574, 575, 576, 578, 579, 580, 582, 584, 586, 588, 589, 590, 592, 593, 594, 595, 596, 597, 598, 600, 601, 602, 603, 604, 605, 606, 607, 608, 610, 611, 612, 613, 614, 615, 616, 617, 619, 620, 622, 623, 624, 626, 628, 629, 631, 633, 634, 635, 636, 637, 638, 639, 640, 642, 643, 644, 646, 648, 649, 650, 651, 652, 653, 654, 655, 656, 657, 658, 660, 661, 663, 664, 665, 666, 667, 668, 670, 672, 673, 674, 675, 676, 677, 678, 680, 682, 683, 684, 685, 686, 687, 688, 691, 692, 693, 694, 695, 696, 697, 702, 703, 704, 705, 706, 708, 709, 713, 714, 718, 719, 720, 721, 722, 723, 725, 726, 727, 728, 729, 731, 732, 733, 734, 735, 736, 738, 739, 743, 744, 746, 747, 749, 750, 752, 753, 754, 755, 756, 757, 758, 760, 761, 762, 764, 766, 767, 768, 769, 770, 771, 773, 774, 775, 777, 778, 780, 783, 784, 785, 786, 787, 788, 790, 791, 792, 793, 794, 795, 797, 798, 799, 800, 801, 803, 804, 805, 807, 808, 810, 811, 812, 813, 814, 816, 817, 818, 819, 821, 822, 824, 825, 826, 827, 828, 830, 831, 832, 833, 834, 836, 837, 838, 840, 841, 842, 843, 844, 845, 846, 847, 848, 850, 851, 852, 854, 855, 856, 858, 859, 860, 861, 863, 864, 865, 866, 868, 869, 870, 873, 874, 875, 876, 877, 878, 880, 881, 882, 883, 884, 885, 886, 888, 890],
+          "invalid_values": {
+            "(empty)": {
+              "kind": "empty",
+              "count": 687,
+              "row_ids": [0, 2, 4, 5, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 24, 25, 26, 28, 29, 30, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 53, 56, 57, 58, 59, 60, 63, 64, 65, 67, 68, 69, 70, 71, 72, 73, 74, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 89, 90, 91, 93, 94, 95, 98, 99, 100, 101, 103, 104, 105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 119, 120, 121, 122, 125, 126, 127, 129, 130, 131, 132, 133, 134, 135, 138, 140, 141, 142, 143, 144, 145, 146, 147, 149, 150, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 167, 168, 169, 171, 172, 173, 175, 176, 178, 179, 180, 181, 182, 184, 186, 187, 188, 189, 190, 191, 192, 196, 197, 198, 199, 200, 201, 202, 203, 204, 206, 207, 208, 210, 211, 212, 213, 214, 216, 217, 219, 220, 221, 222, 223, 225, 226, 227, 228, 229, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 246, 247, 249, 250, 253, 254, 255, 256, 258, 259, 260, 261, 264, 265, 266, 267, 270, 271, 272, 274, 276, 277, 278, 279, 280, 281, 282, 283, 285, 286, 287, 288, 289, 290, 293, 294, 295, 296, 300, 301, 302, 304, 306, 308, 312, 313, 314, 315, 316, 317, 320, 321, 322, 323, 324, 326, 328, 330, 333, 334, 335, 338, 342, 343, 344, 346, 347, 348, 349, 350, 352, 353, 354, 355, 357, 358, 359, 360, 361, 362, 363, 364, 365, 367, 368, 371, 372, 373, 374, 375, 376, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 391, 392, 395, 396, 397, 398, 399, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 431, 432, 433, 436, 437, 439, 440, 441, 442, 443, 444, 446, 447, 448, 450, 451, 454, 455, 458, 459, 461, 463, 464, 465, 466, 467, 468, 469, 470, 471, 472, 474, 476, 477, 478, 479, 480, 481, 482, 483, 485, 488, 489, 490, 491, 493, 494, 495, 497, 499, 500, 501, 502, 503, 506, 507, 508, 509, 510, 511, 513, 514, 517, 518, 519, 521, 522, 524, 525, 526, 528, 529, 530, 531, 532, 533, 534, 535, 537, 538, 541, 542, 543, 545, 546, 547, 548, 549, 551, 552, 553, 554, 555, 557, 559, 560, 561, 562, 563, 564, 565, 566, 567, 568, 569, 570, 573, 574, 575, 576, 578, 579, 580, 582, 584, 586, 588, 589, 590, 592, 593, 594, 595, 596, 597, 598, 600, 601, 602, 603, 604, 605, 606, 607, 608, 610, 611, 612, 613, 614, 615, 616, 617, 619, 620, 622, 623, 624, 626, 628, 629, 631, 633, 634, 635, 636, 637, 638, 639, 640, 642, 643, 644, 646, 648, 649, 650, 651, 652, 653, 654, 655, 656, 657, 658, 660, 661, 663, 664, 665, 666, 667, 668, 670, 672, 673, 674, 675, 676, 677, 678, 680, 682, 683, 684, 685, 686, 687, 688, 691, 692, 693, 694, 695, 696, 697, 702, 703, 704, 705, 706, 708, 709, 713, 714, 718, 719, 720, 721, 722, 723, 725, 726, 727, 728, 729, 731, 732, 733, 734, 735, 736, 738, 739, 743, 744, 746, 747, 749, 750, 752, 753, 754, 755, 756, 757, 758, 760, 761, 762, 764, 766, 767, 768, 769, 770, 771, 773, 774, 775, 777, 778, 780, 783, 784, 785, 786, 787, 788, 790, 791, 792, 793, 794, 795, 797, 798, 799, 800, 801, 803, 804, 805, 807, 808, 810, 811, 812, 813, 814, 816, 817, 818, 819, 821, 822, 824, 825, 826, 827, 828, 830, 831, 832, 833, 834, 836, 837, 838, 840, 841, 842, 843, 844, 845, 846, 847, 848, 850, 851, 852, 854, 855, 856, 858, 859, 860, 861, 863, 864, 865, 866, 868, 869, 870, 873, 874, 875, 876, 877, 878, 880, 881, 882, 883, 884, 885, 886, 888, 890]
+            }
+          },
+          "placeholder_counts": {},
+          "placeholder_total": 0,
+          "placeholder_tokens_found": [],
+          "sentinel_counts": {},
+          "sentinel_total": 0,
+          "sentinel_row_ids": [],
+          "out_of_range_row_ids": [],
+          "is_target": false,
+          "is_ordered_category": false,
+          "config_ordinal": false,
+          "config_role": "auto",
+          "role": "regressor",
+          "rule_type": "nominal",
+          "mixed_type": false,
+          "exclude_reason": null,
+          "uvr_band": "Moderate UVR",
+          "uvr_message": "Ambiguous",
+          "categorical_source": null
+        },
+        "Embarked": {
+          "dtype": "str",
+          "feature_type": "Categorical",
+          "subtype": "nominal",
+          "type_reason": "3 unique labels",
+          "n_unique": 3,
+          "n_non_missing": 889,
+          "unique_ratio": 0.0034,
+          "is_text": true,
+          "numeric_parse_ratio": 0.0,
+          "datetime_parse_ratio": 0.0,
+          "kind_of_column": "categorical",
+          "nan_total": 0,
+          "nan_row_ids": [],
+          "invalid_total": 2,
+          "invalid_row_ids": [61, 829],
+          "invalid_values": {
+            "(empty)": {
+              "kind": "empty",
+              "count": 2,
+              "row_ids": [61, 829]
+            }
+          },
+          "placeholder_counts": {},
+          "placeholder_total": 0,
+          "placeholder_tokens_found": [],
+          "sentinel_counts": {},
+          "sentinel_total": 0,
+          "sentinel_row_ids": [],
+          "out_of_range_row_ids": [],
+          "is_target": false,
+          "is_ordered_category": false,
+          "config_ordinal": false,
+          "config_role": "auto",
+          "role": "regressor",
+          "rule_type": "nominal",
+          "mixed_type": false,
+          "exclude_reason": null,
+          "uvr_band": "Very low UVR",
+          "uvr_message": "Higher categorical likelihood",
+          "categorical_source": null
+        }
+      },
+      "notes": []
+    },
+    "duplicates": {
+      "columns_compared": [
+        "Pclass",
+        "Sex",
+        "Age",
+        "SibSp",
+        "Parch",
+        "Fare",
+        "Cabin",
+        "Embarked"
+      ],
+      "n_exact_duplicates": 119,
+      "exact_groups": [
+        [4, 614],
+        [26, 354, 522, 598, 773],
+        [28, 358, 359],
+        [29, 76, 101, 223, 335, 384, 410, 601, 650, 656, 738, 739, 878],
+        [32, 47, 198, 264, 274, 300, 368, 573],
+        [36, 524, 531, 568, 832, 859],
+        [37, 494],
+        [42, 420],
+        [45, 77, 87, 95, 121, 304, 454, 464, 511, 563, 589, 837],
+        [46, 364],
+        [53, 133],
+        [64, 295],
+        [65, 709],
+        [74, 838],
+        [91, 640],
+        [105, 313],
+        [107, 667],
+        [112, 588],
+        [115, 173],
+        [126, 196, 260, 428, 459, 560, 613, 790, 828],
+        [134, 343, 666],
+        [144, 757],
+        [149, 288],
+        [157, 488],
+        [159, 201, 324, 846],
+        [163, 500, 844],
+        [178, 213, 418],
+        [180, 792, 863],
+        [186, 241, 612],
+        [200, 355],
+        [212, 320],
+        [220, 574],
+        [221, 886],
+        [226, 238],
+        [229, 409, 485],
+        [250, 425, 470],
+        [267, 442],
+        [277, 413, 466, 481, 674, 732],
+        [283, 372],
+        [287, 521],
+        [347, 431],
+        [369, 641],
+        [382, 579, 636],
+        [400, 528],
+        [405, 476],
+        [415, 564],
+        [443, 635],
+        [451, 490],
+        [458, 526],
+        [461, 758],
+        [469, 644],
+        [538, 760],
+        [566, 646, 877],
+        [603, 696],
+        [628, 870],
+        [643, 692, 826],
+        [658, 733, 734],
+        [722, 800],
+        [784, 884],
+        [795, 808]
+      ],
+      "extra_copy_row_ids": [47, 76, 77, 87, 95, 101, 121, 133, 173, 196, 198, 201, 213, 223, 238, 241, 260, 264, 274, 288, 295, 300, 304, 313, 320, 324, 335, 343, 354, 355, 358, 359, 364, 368, 372, 384, 409, 410, 413, 418, 420, 425, 428, 431, 442, 454, 459, 464, 466, 470, 476, 481, 485, 488, 490, 494, 500, 511, 521, 522, 524, 526, 528, 531, 560, 563, 564, 568, 573, 574, 579, 588, 589, 598, 601, 612, 613, 614, 635, 636, 640, 641, 644, 646, 650, 656, 666, 667, 674, 692, 696, 709, 732, 733, 734, 738, 739, 757, 758, 760, 773, 790, 792, 800, 808, 826, 828, 832, 837, 838, 844, 846, 859, 863, 870, 877, 878, 884, 886],
+      "n_partial_only": null,
+      "partial_groups": null,
+      "key_conflicts": null,
+      "notes": [
+        "PartialDuplicateDetection: TODO -> fact stored as null (G9)",
+        "No duplicate_key_columns in the config: key conflicts not checked (R2.4)"
+      ]
+    },
+    "categories": {
+      "columns_checked": [
+        "Sex",
+        "Cabin",
+        "Embarked"
+      ],
+      "label_variants": {},
+      "label_mapping": {},
+      "typo_candidates": {
+        "Cabin": [
+          {
+            "label": "B4",
+            "closest": "B49",
+            "similarity": 0.8,
+            "rows": 1,
+            "mode": "frequency"
+          },
+          {
+            "label": "D7",
+            "closest": "D17",
+            "similarity": 0.8,
+            "rows": 1,
+            "mode": "frequency"
+          },
+          {
+            "label": "C7",
+            "closest": "C78",
+            "similarity": 0.8,
+            "rows": 1,
+            "mode": "frequency"
+          },
+          {
+            "label": "C32",
+            "closest": "C2",
+            "similarity": 0.8,
+            "rows": 1,
+            "mode": "frequency"
+          },
+          {
+            "label": "B35",
+            "closest": "B5",
+            "similarity": 0.8,
+            "rows": 1,
+            "mode": "frequency"
+          },
+          {
+            "label": "C82",
+            "closest": "C2",
+            "similarity": 0.8,
+            "rows": 1,
+            "mode": "frequency"
+          },
+          {
+            "label": "E10",
+            "closest": "E101",
+            "similarity": 0.857,
+            "rows": 1,
+            "mode": "frequency"
+          },
+          {
+            "label": "E38",
+            "closest": "E8",
+            "similarity": 0.8,
+            "rows": 1,
+            "mode": "frequency"
+          },
+          {
+            "label": "E12",
+            "closest": "E121",
+            "similarity": 0.857,
+            "rows": 1,
+            "mode": "frequency"
+          },
+          {
+            "label": "E68",
+            "closest": "E8",
+            "similarity": 0.8,
+            "rows": 1,
+            "mode": "frequency"
+          },
+          {
+            "label": "B50",
+            "closest": "B5",
+            "similarity": 0.8,
+            "rows": 1,
+            "mode": "frequency"
+          },
+          {
+            "label": "E58",
+            "closest": "E8",
+            "similarity": 0.8,
+            "rows": 1,
+            "mode": "frequency"
+          },
+          {
+            "label": "F G63",
+            "closest": "F G73",
+            "similarity": 0.8,
+            "rows": 1,
+            "mode": "frequency"
+          },
+          {
+            "label": "D6",
+            "closest": "D26",
+            "similarity": 0.8,
+            "rows": 1,
+            "mode": "frequency"
+          }
+        ]
+      },
+      "typo_mapping": {
+        "Cabin": {
+          "B4": "B49",
+          "D7": "D17",
+          "C7": "C78",
+          "C32": "C2",
+          "B35": "B5",
+          "C82": "C2",
+          "E10": "E101",
+          "E38": "E8",
+          "E12": "E121",
+          "E68": "E8",
+          "B50": "B5",
+          "E58": "E8",
+          "F G63": "F G73",
+          "D6": "D26"
+        }
+      },
+      "category_counts": {
+        "Sex": {
+          "male": 480,
+          "female": 292
+        },
+        "Cabin": {
+          "G6": 4,
+          "C23 C25 C27": 4,
+          "B96 B98": 4,
+          "F33": 3,
+          "E101": 3,
+          "F2": 3,
+          "D": 3,
+          "C22 C26": 3,
+          "C123": 2,
+          "D33": 2,
+          "C52": 2,
+          "B28": 2,
+          "C83": 2,
+          "F G73": 2,
+          "D26": 2,
+          "B58 B60": 2,
+          "C2": 2,
+          "E33": 2,
+          "F4": 2,
+          "D36": 2,
+          "C93": 2,
+          "C78": 2,
+          "D35": 2,
+          "B77": 2,
+          "E67": 2,
+          "C125": 2,
+          "B49": 2,
+          "C65": 2,
+          "B57 B59 B63 B66": 2,
+          "B18": 2,
+          "C124": 2,
+          "E44": 2,
+          "C92": 2,
+          "D20": 2,
+          "E25": 2,
+          "B22": 2,
+          "C68": 2,
+          "C126": 2,
+          "B51 B53 B55": 2,
+          "B5": 2,
+          "B20": 2,
+          "E24": 2,
+          "E8": 2,
+          "E121": 2,
+          "D17": 2,
+          "C85": 1,
+          "E46": 1,
+          "C103": 1,
+          "D56": 1,
+          "A6": 1
+        },
+        "Embarked": {
+          "S": 559,
+          "C": 154,
+          "Q": 57
+        }
+      },
+      "notes": []
+    },
+    "missing": {
+      "columns_analysed": [
+        "Survived",
+        "Pclass",
+        "Sex",
+        "Age",
+        "SibSp",
+        "Parch",
+        "Fare",
+        "Cabin",
+        "Embarked"
+      ],
+      "total_missing_cells": 672,
+      "rows_with_missing": 590,
+      "rows_with_missing_pct": 76.42,
+      "columns": {
+        "Age": {
+          "missing_count": 101,
+          "missing_pct": 13.08,
+          "missing_row_ids": [5, 17, 19, 26, 28, 29, 31, 32, 36, 42, 45, 46, 48, 55, 64, 65, 82, 107, 109, 126, 128, 140, 154, 158, 159, 166, 168, 176, 180, 181, 185, 186, 214, 229, 235, 240, 250, 256, 270, 277, 284, 298, 301, 303, 306, 330, 334, 347, 351, 367, 375, 388, 411, 415, 444, 451, 457, 468, 475, 495, 497, 502, 507, 517, 527, 533, 538, 547, 552, 557, 578, 584, 593, 596, 602, 611, 629, 633, 639, 643, 648, 653, 669, 680, 697, 711, 718, 727, 740, 766, 768, 776, 778, 783, 793, 815, 825, 839, 849, 868, 888],
+          "mnar_suspected": null
+        },
+        "Cabin": {
+          "missing_count": 569,
+          "missing_pct": 73.7,
+          "missing_row_ids": [0, 2, 4, 5, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 24, 25, 26, 28, 29, 30, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 48, 49, 50, 51, 53, 56, 57, 58, 59, 60, 63, 64, 65, 67, 68, 69, 70, 71, 72, 73, 74, 78, 79, 80, 81, 82, 83, 84, 85, 86, 89, 90, 91, 93, 94, 98, 99, 100, 103, 104, 105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 119, 120, 122, 125, 126, 127, 129, 130, 131, 132, 134, 135, 138, 140, 141, 142, 143, 144, 145, 146, 147, 149, 150, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 167, 168, 169, 171, 172, 175, 176, 178, 179, 180, 181, 182, 184, 186, 187, 188, 189, 190, 191, 192, 197, 199, 200, 202, 203, 204, 206, 207, 208, 210, 211, 212, 214, 216, 217, 219, 220, 221, 222, 225, 226, 227, 228, 229, 231, 232, 233, 234, 235, 236, 237, 239, 240, 242, 243, 244, 246, 247, 249, 250, 253, 254, 255, 256, 258, 259, 261, 265, 266, 267, 270, 271, 272, 276, 277, 278, 279, 280, 281, 282, 283, 285, 286, 287, 289, 290, 293, 294, 296, 301, 302, 306, 308, 312, 314, 315, 316, 317, 321, 322, 323, 326, 328, 330, 333, 334, 338, 342, 344, 346, 347, 348, 349, 350, 352, 353, 357, 360, 361, 362, 363, 365, 367, 371, 373, 374, 375, 376, 378, 379, 380, 381, 382, 383, 385, 386, 387, 388, 389, 391, 392, 395, 396, 397, 398, 399, 400, 401, 402, 403, 404, 405, 406, 407, 408, 411, 414, 415, 416, 417, 419, 421, 422, 423, 424, 426, 427, 432, 433, 436, 437, 439, 440, 441, 443, 444, 446, 447, 448, 450, 451, 455, 458, 461, 463, 465, 467, 468, 469, 471, 472, 474, 477, 478, 479, 480, 482, 483, 489, 491, 493, 495, 497, 499, 501, 502, 503, 506, 507, 508, 509, 510, 513, 514, 517, 518, 519, 525, 529, 530, 532, 533, 534, 535, 537, 538, 541, 542, 543, 545, 546, 547, 548, 549, 551, 552, 553, 554, 555, 557, 559, 561, 562, 565, 566, 567, 569, 570, 575, 576, 578, 580, 582, 584, 586, 590, 592, 593, 594, 595, 596, 597, 600, 602, 603, 604, 605, 606, 607, 608, 610, 611, 615, 616, 617, 619, 620, 622, 623, 624, 626, 628, 629, 631, 633, 634, 637, 638, 639, 642, 643, 648, 649, 651, 652, 653, 654, 655, 657, 658, 660, 661, 663, 664, 665, 668, 670, 672, 673, 675, 676, 677, 678, 680, 682, 683, 684, 685, 686, 687, 688, 691, 693, 694, 695, 697, 702, 703, 704, 705, 706, 708, 713, 714, 718, 719, 720, 721, 722, 723, 725, 726, 727, 728, 729, 731, 735, 736, 743, 744, 746, 747, 749, 750, 752, 753, 754, 755, 756, 761, 762, 764, 766, 767, 768, 769, 770, 771, 774, 775, 777, 778, 780, 783, 784, 785, 786, 787, 788, 791, 793, 794, 795, 797, 798, 799, 801, 803, 804, 805, 807, 810, 811, 812, 813, 814, 816, 817, 818, 819, 821, 822, 824, 825, 827, 830, 831, 833, 834, 836, 840, 841, 842, 843, 845, 847, 848, 850, 851, 852, 854, 855, 856, 858, 860, 861, 864, 865, 866, 868, 869, 873, 874, 875, 876, 880, 881, 882, 883, 885, 888, 890],
+          "mnar_suspected": null
+        },
+        "Embarked": {
+          "missing_count": 2,
+          "missing_pct": 0.26,
+          "missing_row_ids": [61, 829],
+          "mnar_suspected": null
+        }
+      },
+      "numeric_has_missing": true,
+      "categorical_has_missing": true,
+      "target_missing_row_ids": [],
+      "missing_together": [],
+      "patterns": {
+        "n_patterns": 5,
+        "top": [
+          {
+            "missing_in": [
+              "Cabin"
+            ],
+            "rows": 487
+          },
+          {
+            "missing_in": [],
+            "rows": 182
+          },
+          {
+            "missing_in": [
+              "Age",
+              "Cabin"
+            ],
+            "rows": 82
+          },
+          {
+            "missing_in": [
+              "Age"
+            ],
+            "rows": 19
+          },
+          {
+            "missing_in": [
+              "Embarked"
+            ],
+            "rows": 2
+          }
+        ]
+      },
+      "is_mcar": null,
+      "mcar": {
+        "test": "Little",
+        "alpha": 0.05,
+        "p_value": null,
+        "note": "MCARAssessment: NEEDS PACKAGE -> fact stored as null (G9)"
+      },
+      "mar": {
+        "status": "TODO",
+        "note": "R4.6: rule written later"
+      },
+      "plots": {
+        "pie": {
+          "Age": "plots/step4/base/pie_Age.png",
+          "Cabin": "plots/step4/base/pie_Cabin.png",
+          "Embarked": "plots/step4/base/pie_Embarked.png"
+        },
+        "bar": "plots/step4/base/missing_pct_bar.png"
+      },
+      "notes": [
+        "MCARAssessment: NEEDS PACKAGE -> fact stored as null (G9)"
+      ]
+    },
+    "outliers_X": {
+      "columns_used": [
+        "Age",
+        "Fare"
+      ],
+      "categorical_columns_used": [
+        "Pclass",
+        "Sex",
+        "SibSp",
+        "Parch",
+        "Embarked"
+      ],
+      "columns_left_out": {
+        "Cabin": "73.7% missing (R9.14)"
+      },
+      "n_continuous": 2,
+      "n_categorical": 5,
+      "computed_on": {
+        "data": "B5",
+        "rows": "train",
+        "n_train": 617,
+        "missing_values": "rows with a missing value in the columns used are skipped"
+      },
+      "index": "row_id (original dataset index)",
+      "variable_rule": "a flagged row is listed under each variable with abs(z) > 3.0 (Z_THRESHOLD)",
+      "multivariate": {
+        "numerical_based": {
+          "Mahalanobis Distance": {
+            "variables": {
+              "Age": [630],
+              "Fare": [88, 118, 299, 311, 341, 380, 438, 716, 730, 737, 742, 779]
+            },
+            "joint_outlier_index": [116, 195, 297, 318, 672, 745],
+            "outlier_indices": [88, 116, 118, 195, 297, 299, 311, 318, 341, 380, 438, 630, 672, 716, 730, 737, 742, 745, 779],
+            "n_outliers": 19,
+            "pct_of_rows_used": 3.54,
+            "n_rows_used": 537,
+            "n_rows_skipped_missing": 80,
+            "thresholds": {
+              "alpha": 0.025
+            },
+            "computed_cutoff": 7.377758908227872
+          },
+          "Robust Mahalanobis Distance": {
+            "variables": {
+              "Age": [630],
+              "Fare": [88, 118, 299, 311, 341, 380, 438, 716, 730, 737, 742, 779]
+            },
+            "joint_outlier_index": [1, 3, 6, 33, 34, 35, 43, 50, 52, 54, 59, 61, 71, 72, 74, 78, 83, 102, 110, 116, 119, 124, 137, 139, 151, 155, 183, 195, 215, 218, 224, 230, 248, 252, 257, 261, 262, 269, 290, 297, 307, 309, 310, 318, 325, 326, 329, 332, 337, 356, 366, 369, 370, 373, 383, 385, 386, 390, 393, 412, 434, 435, 453, 456, 462, 496, 498, 504, 505, 509, 513, 520, 523, 537, 539, 540, 544, 545, 549, 555, 556, 558, 570, 571, 587, 608, 609, 615, 618, 621, 625, 627, 638, 645, 647, 659, 660, 665, 670, 672, 681, 683, 684, 686, 698, 712, 720, 724, 741, 745, 748, 754, 759, 763, 781, 789, 809, 820, 824, 827, 829, 835, 853, 871, 879],
+            "outlier_indices": [1, 3, 6, 33, 34, 35, 43, 50, 52, 54, 59, 61, 71, 72, 74, 78, 83, 88, 102, 110, 116, 118, 119, 124, 137, 139, 151, 155, 183, 195, 215, 218, 224, 230, 248, 252, 257, 261, 262, 269, 290, 297, 299, 307, 309, 310, 311, 318, 325, 326, 329, 332, 337, 341, 356, 366, 369, 370, 373, 380, 383, 385, 386, 390, 393, 412, 434, 435, 438, 453, 456, 462, 496, 498, 504, 505, 509, 513, 520, 523, 537, 539, 540, 544, 545, 549, 555, 556, 558, 570, 571, 587, 608, 609, 615, 618, 621, 625, 627, 630, 638, 645, 647, 659, 660, 665, 670, 672, 681, 683, 684, 686, 698, 712, 716, 720, 724, 730, 737, 741, 742, 745, 748, 754, 759, 763, 779, 781, 789, 809, 820, 824, 827, 829, 835, 853, 871, 879],
+            "n_outliers": 138,
+            "pct_of_rows_used": 25.7,
+            "n_rows_used": 537,
+            "n_rows_skipped_missing": 80,
+            "thresholds": {
+              "alpha": 0.025
+            },
+            "computed_cutoff": 7.377758908227872
+          },
+          "Isolation Forest": {
+            "variables": {
+              "Age": [630],
+              "Fare": [88, 118, 299, 311, 341, 380, 438, 716, 730, 737, 742, 779]
+            },
+            "joint_outlier_index": [6, 33, 43, 50, 52, 54, 59, 72, 78, 102, 116, 119, 124, 155, 172, 183, 195, 205, 215, 224, 232, 252, 257, 262, 263, 269, 297, 307, 310, 318, 325, 326, 329, 332, 337, 348, 366, 373, 381, 385, 386, 390, 393, 412, 434, 435, 453, 456, 469, 479, 487, 496, 498, 504, 505, 513, 520, 537, 544, 545, 549, 555, 570, 571, 587, 609, 618, 625, 627, 645, 647, 659, 660, 672, 683, 684, 691, 694, 698, 720, 745, 751, 754, 755, 759, 763, 777, 781, 788, 789, 803, 806, 820, 822, 824, 827, 829, 831, 869, 879],
+            "outlier_indices": [6, 33, 43, 50, 52, 54, 59, 72, 78, 88, 102, 116, 118, 119, 124, 155, 172, 183, 195, 205, 215, 224, 232, 252, 257, 262, 263, 269, 297, 299, 307, 310, 311, 318, 325, 326, 329, 332, 337, 341, 348, 366, 373, 380, 381, 385, 386, 390, 393, 412, 434, 435, 438, 453, 456, 469, 479, 487, 496, 498, 504, 505, 513, 520, 537, 544, 545, 549, 555, 570, 571, 587, 609, 618, 625, 627, 630, 645, 647, 659, 660, 672, 683, 684, 691, 694, 698, 716, 720, 730, 737, 742, 745, 751, 754, 755, 759, 763, 777, 779, 781, 788, 789, 803, 806, 820, 822, 824, 827, 829, 831, 869, 879],
+            "n_outliers": 113,
+            "pct_of_rows_used": 21.04,
+            "n_rows_used": 537,
+            "n_rows_skipped_missing": 80,
+            "thresholds": {
+              "contamination": "auto"
+            },
+            "computed_cutoff": null
+          },
+          "Local Outlier Factor (LOF)": {
+            "variables": {
+              "Age": [630],
+              "Fare": [88, 118, 299, 311, 341, 438, 737, 742]
+            },
+            "joint_outlier_index": [14, 116, 125, 136, 195, 271, 297, 302, 386, 427, 435, 546, 622, 651, 672, 745, 780],
+            "outlier_indices": [14, 88, 116, 118, 125, 136, 195, 271, 297, 299, 302, 311, 341, 386, 427, 435, 438, 546, 622, 630, 651, 672, 737, 742, 745, 780],
+            "n_outliers": 26,
+            "pct_of_rows_used": 4.84,
+            "n_rows_used": 537,
+            "n_rows_skipped_missing": 80,
+            "thresholds": {
+              "n_neighbors": 20,
+              "contamination": "auto"
+            },
+            "computed_cutoff": null
+          },
+          "DBSCAN": {
+            "variables": {
+              "Age": [630],
+              "Fare": [299, 380, 438, 716, 730, 737, 779]
+            },
+            "joint_outlier_index": [195, 297, 318, 373, 498, 659, 660, 745],
+            "outlier_indices": [195, 297, 299, 318, 373, 380, 438, 498, 630, 659, 660, 716, 730, 737, 745, 779],
+            "n_outliers": 16,
+            "pct_of_rows_used": 2.98,
+            "n_rows_used": 537,
+            "n_rows_skipped_missing": 80,
+            "thresholds": {
+              "eps_percentile": 95
+            },
+            "computed_cutoff": 0.48073545763558195
+          },
+          "One-Class SVM": {
+            "variables": {
+              "Age": [630],
+              "Fare": [88, 299, 311, 438, 737, 742, 779]
+            },
+            "joint_outlier_index": [61, 116, 172, 195, 263, 271, 297, 302, 326, 386, 435, 498, 504, 631, 659, 672, 745, 755, 803],
+            "outlier_indices": [61, 88, 116, 172, 195, 263, 271, 297, 299, 302, 311, 326, 386, 435, 438, 498, 504, 630, 631, 659, 672, 737, 742, 745, 755, 779, 803],
+            "n_outliers": 27,
+            "pct_of_rows_used": 5.03,
+            "n_rows_used": 537,
+            "n_rows_skipped_missing": 80,
+            "thresholds": {
+              "nu": 0.05
+            },
+            "computed_cutoff": null
+          },
+          "Elliptic Envelope": {
+            "variables": {
+              "Age": [],
+              "Fare": [88, 118, 299, 311, 341, 380, 438, 716, 730, 737, 742, 779]
+            },
+            "joint_outlier_index": [195, 269, 297, 318, 325, 332, 337, 373, 390, 393, 435, 498, 609, 660, 763],
+            "outlier_indices": [88, 118, 195, 269, 297, 299, 311, 318, 325, 332, 337, 341, 373, 380, 390, 393, 435, 438, 498, 609, 660, 716, 730, 737, 742, 763, 779],
+            "n_outliers": 27,
+            "pct_of_rows_used": 5.03,
+            "n_rows_used": 537,
+            "n_rows_skipped_missing": 80,
+            "thresholds": {
+              "contamination": 0.05
+            },
+            "computed_cutoff": null
+          },
+          "PCA-based Detection": {
+            "variables": {
+              "Age": [],
+              "Fare": [716]
+            },
+            "joint_outlier_index": [659],
+            "outlier_indices": [659, 716],
+            "n_outliers": 2,
+            "pct_of_rows_used": 0.37,
+            "n_rows_used": 537,
+            "n_rows_skipped_missing": 80,
+            "thresholds": {
+              "n_components": 0.95,
+              "threshold": "chi2",
+              "alpha": 0.01
+            },
+            "computed_cutoff": 2.434359155319126e-31
+          },
+          "k-Nearest Neighbors Distance": {
+            "variables": {
+              "Age": [],
+              "Fare": [299, 438, 737]
+            },
+            "joint_outlier_index": [],
+            "outlier_indices": [299, 438, 737],
+            "n_outliers": 3,
+            "pct_of_rows_used": 0.56,
+            "n_rows_used": 537,
+            "n_rows_skipped_missing": 80,
+            "thresholds": {
+              "k": 5,
+              "threshold": "chi2",
+              "alpha": 0.01
+            },
+            "computed_cutoff": 1.6100060353679198
+          }
+        },
+        "mixed_type": {
+          "HDBSCAN": {
+            "variables": {
+              "Age": [],
+              "Fare": [88, 118, 299, 311, 341, 380, 438, 716, 730, 737, 742, 779]
+            },
+            "joint_outlier_index": [7, 9, 10, 11, 13, 16, 24, 25, 34, 39, 43, 50, 54, 58, 59, 63, 67, 69, 71, 73, 74, 78, 85, 86, 93, 98, 102, 103, 108, 111, 114, 116, 122, 124, 125, 132, 136, 138, 148, 152, 153, 155, 157, 162, 163, 165, 167, 171, 172, 177, 179, 182, 183, 184, 188, 189, 195, 202, 205, 215, 231, 237, 247, 248, 251, 254, 255, 259, 261, 262, 271, 273, 278, 281, 282, 292, 297, 302, 307, 308, 312, 314, 318, 323, 326, 328, 329, 332, 333, 350, 352, 356, 360, 361, 362, 363, 370, 373, 374, 381, 382, 386, 389, 390, 393, 394, 400, 406, 412, 417, 422, 423, 429, 433, 435, 436, 440, 446, 448, 450, 453, 465, 469, 471, 472, 473, 479, 482, 498, 505, 506, 508, 509, 523, 530, 532, 539, 540, 544, 558, 565, 567, 569, 571, 575, 580, 587, 590, 592, 606, 608, 609, 615, 618, 622, 626, 631, 637, 638, 642, 651, 657, 659, 660, 663, 665, 670, 683, 684, 686, 691, 698, 702, 713, 715, 720, 735, 736, 744, 745, 748, 750, 751, 752, 753, 754, 763, 764, 769, 771, 780, 785, 787, 788, 796, 799, 803, 804, 805, 810, 817, 819, 820, 821, 823, 824, 827, 830, 833, 835, 845, 848, 853, 855, 858, 860, 862, 866, 871, 874, 875, 879, 880, 881, 885],
+            "outlier_indices": [7, 9, 10, 11, 13, 16, 24, 25, 34, 39, 43, 50, 54, 58, 59, 63, 67, 69, 71, 73, 74, 78, 85, 86, 88, 93, 98, 102, 103, 108, 111, 114, 116, 118, 122, 124, 125, 132, 136, 138, 148, 152, 153, 155, 157, 162, 163, 165, 167, 171, 172, 177, 179, 182, 183, 184, 188, 189, 195, 202, 205, 215, 231, 237, 247, 248, 251, 254, 255, 259, 261, 262, 271, 273, 278, 281, 282, 292, 297, 299, 302, 307, 308, 311, 312, 314, 318, 323, 326, 328, 329, 332, 333, 341, 350, 352, 356, 360, 361, 362, 363, 370, 373, 374, 380, 381, 382, 386, 389, 390, 393, 394, 400, 406, 412, 417, 422, 423, 429, 433, 435, 436, 438, 440, 446, 448, 450, 453, 465, 469, 471, 472, 473, 479, 482, 498, 505, 506, 508, 509, 523, 530, 532, 539, 540, 544, 558, 565, 567, 569, 571, 575, 580, 587, 590, 592, 606, 608, 609, 615, 618, 622, 626, 631, 637, 638, 642, 651, 657, 659, 660, 663, 665, 670, 683, 684, 686, 691, 698, 702, 713, 715, 716, 720, 730, 735, 736, 737, 742, 744, 745, 748, 750, 751, 752, 753, 754, 763, 764, 769, 771, 779, 780, 785, 787, 788, 796, 799, 803, 804, 805, 810, 817, 819, 820, 821, 823, 824, 827, 830, 833, 835, 845, 848, 853, 855, 858, 860, 862, 866, 871, 874, 875, 879, 880, 881, 885],
+            "n_outliers": 237,
+            "pct_of_rows_used": 44.3,
+            "n_rows_used": 535,
+            "n_rows_skipped_missing": 82,
+            "thresholds": {
+              "min_cluster_size": 5
+            },
+            "computed_cutoff": null
+          },
+          "Autoencoder-based Detection": {
+            "variables": {
+              "Age": [],
+              "Fare": [88, 311, 341, 438, 737, 742]
+            },
+            "joint_outlier_index": [],
+            "outlier_indices": [88, 311, 341, 438, 737, 742],
+            "n_outliers": 6,
+            "pct_of_rows_used": 1.12,
+            "n_rows_used": 535,
+            "n_rows_skipped_missing": 82,
+            "thresholds": {
+              "threshold": "chi2",
+              "alpha": 0.01
+            },
+            "computed_cutoff": 1.2135154436546116
+          }
+        }
+      },
+      "variable_outlier_index": {
+        "Age": [630],
+        "Fare": [88, 118, 299, 311, 341, 380, 438, 716, 730, 737, 742, 779]
+      },
+      "outlier_indices": [1, 3, 6, 7, 9, 10, 11, 13, 14, 16, 24, 25, 33, 34, 35, 39, 43, 50, 52, 54, 58, 59, 61, 63, 67, 69, 71, 72, 73, 74, 78, 83, 85, 86, 88, 93, 98, 102, 103, 108, 110, 111, 114, 116, 118, 119, 122, 124, 125, 132, 136, 137, 138, 139, 148, 151, 152, 153, 155, 157, 162, 163, 165, 167, 171, 172, 177, 179, 182, 183, 184, 188, 189, 195, 202, 205, 215, 218, 224, 230, 231, 232, 237, 247, 248, 251, 252, 254, 255, 257, 259, 261, 262, 263, 269, 271, 273, 278, 281, 282, 290, 292, 297, 299, 302, 307, 308, 309, 310, 311, 312, 314, 318, 323, 325, 326, 328, 329, 332, 333, 337, 341, 348, 350, 352, 356, 360, 361, 362, 363, 366, 369, 370, 373, 374, 380, 381, 382, 383, 385, 386, 389, 390, 393, 394, 400, 406, 412, 417, 422, 423, 427, 429, 433, 434, 435, 436, 438, 440, 446, 448, 450, 453, 456, 462, 465, 469, 471, 472, 473, 479, 482, 487, 496, 498, 504, 505, 506, 508, 509, 513, 520, 523, 530, 532, 537, 539, 540, 544, 545, 546, 549, 555, 556, 558, 565, 567, 569, 570, 571, 575, 580, 587, 590, 592, 606, 608, 609, 615, 618, 621, 622, 625, 626, 627, 630, 631, 637, 638, 642, 645, 647, 651, 657, 659, 660, 663, 665, 670, 672, 681, 683, 684, 686, 691, 694, 698, 702, 712, 713, 715, 716, 720, 724, 730, 735, 736, 737, 741, 742, 744, 745, 748, 750, 751, 752, 753, 754, 755, 759, 763, 764, 769, 771, 777, 779, 780, 781, 785, 787, 788, 789, 796, 799, 803, 804, 805, 806, 809, 810, 817, 819, 820, 821, 822, 823, 824, 827, 829, 830, 831, 833, 835, 845, 848, 853, 855, 858, 860, 862, 866, 869, 871, 874, 875, 879, 880, 881, 885],
+      "n_outlier_rows": 309,
+      "time_series": {
+        "status": "TODO",
+        "methods": [
+          "Moving Average Residual",
+          "STL Decomposition",
+          "Seasonal Decomposition",
+          "ARIMA Residual Analysis",
+          "CUSUM",
+          "Rolling Z-Score"
+        ]
+      },
+      "regression_residual": {
+        "status": "PLANNED (Models agent)",
+        "methods": [
+          "Standardized and studentized residuals",
+          "Leverage",
+          "Cook's Distance, DFFITS, DFBETAS, COVRATIO"
+        ],
+        "plan": "planner.json residual_analysis"
+      },
+      "notes": [
+        "Provisional: your answer on the categorical variables (R1.18) is pending, so the column types are the automatic ones. Rerun after answering."
+      ]
+    },
+    "multicollinearity": {
+      "columns_used": [],
+      "columns_left_out": {
+        "Age": 0.0988,
+        "Fare": 0.2783
+      },
+      "n_columns_used": 0,
+      "computed_on": {
+        "data": "B5",
+        "rows": "train",
+        "n_train": 617,
+        "n_rows_used": 617,
+        "missing_values": "rows with a missing value in the columns used are skipped"
+      },
+      "Pearson Correlation": {
+        "correlation_matrix": null,
+        "pairs": null,
+        "plots": {}
+      },
+      "notes": []
+    }
+  },
+  "schemas": {}
+}

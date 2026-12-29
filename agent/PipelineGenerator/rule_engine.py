@@ -222,15 +222,16 @@ def _items(view, rule, target):
     return list(coll) if isinstance(coll, (dict, list)) else []
 
 
-def apply_rules(rules, step, kind, view, thresholds, writable, target):
+def apply_rules(rules, step, kind, view, thresholds, writable, target, phase=None):
     """
-    Apply every rule of this step and kind, in file order. view = {"profile": ..., "planner": ...,
+    Apply every rule of this step and kind, in file order. A row with a "phase" (e.g.
+    "categorical_review") runs only when that phase is passed; rows without one run otherwise. view = {"profile": ..., "planner": ...,
     "config": ...}; the dicts are changed in place. Returns [{"id", "column"}] of the rows that fired.
     For choice rules, the rule ids and their facts are added to the section's "rules" and "facts_used".
     """
     fired = []
     for rule in rules:
-        if rule["step"] != step or rule["kind"] != kind:
+        if rule["step"] != step or rule["kind"] != kind or rule.get("phase") != phase:
             continue
         hit = False
         for item in _items(view, rule, target):

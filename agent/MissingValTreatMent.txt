@@ -1,0 +1,36 @@
+Missing Value Treatment
+Missing value treatment for numerical values (float or integer) must be applied to continuous variables.
+•	Add KNN imputer parameters for possible datasets.
+1. KNN Imputer
+1.	KNNImputer(n_neighbors=5, weights="uniform", metric="nan_euclidean")
+2.	KNNImputer(n_neighbors=5, weights="uniform", metric="nan_manhattan")
+3.	KNNImputer(n_neighbors=5, weights="uniform", metric="nan_chebyshev")
+4.	KNNImputer(n_neighbors=5, weights="uniform", metric="nan_minkowski", metric_params={"p": 3})
+5.	KNNImputer(n_neighbors=5, weights="uniform", metric="nan_cosine")
+6.	KNNImputer(n_neighbors=5, weights="uniform", metric="nan_hamming")
+7.	KNNImputer(n_neighbors=5, weights="uniform", metric="nan_jaccard")
+8.	KNNImputer(n_neighbors=5, weights="uniform", metric="nan_seuclidean")
+9.	KNNImputer(n_neighbors=5, weights="uniform", metric="nan_wminkowski", metric_params={"w": [1, 2, 1]})
+10.	KNNImputer(n_neighbors=5, weights="uniform", metric="nan_mahalanobis", metric_params={"VI": cov_inv})
+Calculate mean, median, and mode, and apply them to missing values.
+•	Total possible datasets: 10
+2. Drop Missing Values
+•	Drop all NaN values from any row and any column.
+•	Possible datasets: 1
+3. KNN, Mean, Median, and Mode Imputation
+•	KNN imputer, mean, median, and mode imputers must be implemented on continuous variables.
+•	Possible datasets: 3
+4. Continuous Variables
+•	Continuous variables can be integer or float.
+5. Identify Categorical Variables
+Unique Value Ratio (UVR) indicates a higher likelihood of a low-cardinality variable, which may be categorical. So calculate_unique_ratio() and write value with regressor varible. With following message
+Very low UVR
+Higher categorical likelihood
+0.00 – 0.05
+Moderate UVR
+Ambiguous
+0.05 – 0.50
+High UVR
+Often numerical / identifier
+0.50 – 1.00
+When apply Missing value imputer you must have Implement high UVR and mentions JSON file where the <varible>:<uvr value>
