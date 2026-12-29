@@ -1,0 +1,21 @@
+#!/bin/sh
+# Blocks commits that contain .env files or API keys (including notebook outputs).
+# Enable once per clone: git config core.hooksPath .githooks
+
+envs=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '(^|/)\.env(\.[^/]*)?$' | grep -v '\.env\.example$')
+if [ -n "$envs" ]; then
+    echo "COMMIT BLOCKED - .env file staged:"
+    echo "$envs"
+    echo "Fix: git rm --cached <file>"
+    exit 1
+fi
+
+pattern='hf_[A-Za-z0-9]{30,}|sk-(proj|svcacct|admin|ant)-[A-Za-z0-9_-]{40,}|sk-[A-Za-z0-9]{40,}|gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{50,}|(^|[^A-Za-z0-9+/])AKIA[0-9A-Z]{16}([^A-Za-z0-9+/]|$)'
+keys=$(git grep --cached -I -l -E "$pattern")
+if [ -n "$keys" ]; then
+    echo "COMMIT BLOCKED - API key found in:"
+    echo "$keys"
+    echo "Fix: remove the key (in notebooks, clear the cell output), then git add again."
+    exit 1
+fi
+exit 0
